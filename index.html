@@ -9,11 +9,6 @@
   <meta name="description"
     content="CyberPath — Học viện nghiên cứu an ninh mạng học thuật và phòng thí nghiệm thực hành cô lập." />
   <meta name="theme-color" content="#FAF9F6" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&display=swap"
-    rel="stylesheet" />
   <title>CyberPath — Học Viện An Ninh Mạng &amp; Phòng Thí Nghiệm Thực Hành</title>
 
   <!-- Instant 2-Theme Resolver: Editorial Light (default) & Deep Obsidian Dark -->
@@ -69,7 +64,7 @@
       align-items: center;
       justify-content: center;
       z-index: 999999;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: var(--font-sans, system-ui, sans-serif);
       user-select: none;
       will-change: opacity, transform;
       transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1),
@@ -162,7 +157,7 @@
     }
 
     .app-preloader-title {
-      font-family: 'Newsreader', Georgia, serif;
+      font-family: var(--font-serif, Georgia, serif);
       font-size: 1.25rem;
       font-weight: 600;
       color: #0F172A;
@@ -176,7 +171,6 @@
     }
 
     .app-preloader-status {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       font-size: 0.75rem;
       color: #64748B;
       letter-spacing: 0.01em;
