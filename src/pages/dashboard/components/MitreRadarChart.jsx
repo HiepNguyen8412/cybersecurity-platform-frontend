@@ -11,7 +11,14 @@ import {
 import { Shield, Award } from "lucide-react"
 import { CountUp } from "../../../components/common"
 import useThemeStore from "../../../stores/useThemeStore"
-import { mockMitreRadarData } from "../../../data/dashboardMockData"
+
+const EMPTY_MITRE_DATA = [
+  { domain: "Web & App", fullLabel: "Bảo mật Ứng dụng Web", score: 0 },
+  { domain: "SOC & SIEM", fullLabel: "Phòng thủ SOC & SIEM", score: 0 },
+  { domain: "Mạng & PCAP", fullLabel: "Pháp chứng Mạng", score: 0 },
+  { domain: "Cloud IAM", fullLabel: "Bảo mật Đám mây", score: 0 },
+  { domain: "Reverse/Pwn", fullLabel: "Dịch ngược & Khai thác", score: 0 },
+]
 
 function renderMitreTooltip({ active, payload, isDark }) {
   if (!active || !payload || !payload.length) return null
@@ -42,11 +49,11 @@ function renderMitreTooltip({ active, payload, isDark }) {
  * Biểu đồ radar đánh giá năng lực phòng thủ theo khung phân loại MITRE ATT&CK.
  * Hiệu chỉnh tương phản cho cả Editorial Light và Deep Obsidian Dark.
  */
-export function MitreRadarChart({ data = mockMitreRadarData, className = "" }) {
+export function MitreRadarChart({ data = [], className = "" }) {
   const theme = useThemeStore((state) => state.theme)
   const isDark = theme === "dark"
 
-  const chartData = data && data.length > 0 ? data : mockMitreRadarData
+  const chartData = Array.isArray(data) && data.length > 0 ? data : EMPTY_MITRE_DATA
 
   const summary = useMemo(() => {
     const highest = chartData.reduce((best, cur) => (cur.score > best.score ? cur : best), chartData[0])

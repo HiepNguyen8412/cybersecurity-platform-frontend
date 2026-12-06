@@ -904,10 +904,11 @@ export function SecurityWorkbench() {
       if (requestSeqRef.current !== seq) return
 
       if (apiResult?.success && apiResult.data) {
+        const resolvedMode = apiResult.data.source === "LIVE_AI" ? "live" : "fallback"
         recordTabResult(
           targetTab,
           apiResult.data,
-          "live",
+          resolvedMode,
           targetTab === "chat" ? effectiveChatMsg : null
         )
         if (targetTab === "chat") {
@@ -951,7 +952,7 @@ export function SecurityWorkbench() {
     if (!currentResult) return
     const text = [
       `# ${currentResult.title}`,
-      `Provider: ${currentResult.provider} | Model: ${currentResult.modelName} | Latency: ${currentResult.processingTimeMs} ms`,
+      `Source: ${currentResult.source || (currentExecutionMode === "live" ? "LIVE_AI" : "LOCAL_RULES")} | Provider: ${currentResult.provider} | Model: ${currentResult.modelName} | Latency: ${currentResult.processingTimeMs} ms`,
       "",
       "## Phát hiện Trọng tâm (Key Findings)",
       ...(currentResult.keyFindings || []).map((f) => `- ${f}`),
@@ -1010,9 +1011,13 @@ export function SecurityWorkbench() {
                 }`}
               />
               <span>
-                {isAuthenticated
-                  ? "Phiên đã xác thực · Backend Live AI"
-                  : "Chế độ Khách · Phân tích Mẫu"}
+                {!isAuthenticated
+                  ? "Chế độ Khách · Phân tích Mẫu"
+                  : currentResult?.source === "LIVE_AI"
+                    ? "Phiên đã xác thực · Backend Live AI"
+                    : currentResult?.source === "LOCAL_RULES"
+                      ? "Phiên đã xác thực · Backend Local Rules"
+                      : "Phiên đã xác thực · AI Router Sẵn sàng"}
               </span>
             </div>
 
@@ -1594,12 +1599,16 @@ export function SecurityWorkbench() {
                   <div className="flex items-center gap-2">
                     <span
                       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-mono-tech font-medium ${
-                        currentExecutionMode === "live"
+                        currentResult.source === "LIVE_AI"
                           ? "bg-emerald-50 dark:bg-emerald-500/12 border-emerald-200 dark:border-emerald-500/25 text-emerald-700 dark:text-emerald-300"
                           : "bg-amber-50 dark:bg-amber-500/12 border-amber-200 dark:border-amber-500/25 text-amber-800 dark:text-amber-300"
                       }`}
                     >
-                      {currentExecutionMode === "live" ? "Backend Live AI" : "Mẫu Học Thuật"}
+                      {currentResult.source === "LIVE_AI"
+                        ? "Backend Live AI"
+                        : currentResult.source === "LOCAL_RULES"
+                          ? "Backend Local Rules"
+                          : "Mẫu Học Thuật"}
                     </span>
 
                     <button

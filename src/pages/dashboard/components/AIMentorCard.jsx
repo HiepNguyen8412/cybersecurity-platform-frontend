@@ -4,7 +4,6 @@ import { Cpu, ArrowRight, BookOpen, Terminal, X, Send, Loader2 } from "lucide-re
 import { Card, Button } from "../../../components/common"
 import useAuth from "../../../hooks/useAuth"
 import aiService from "../../../services/aiService"
-import { mockAIMentorGuidance } from "../../../data/dashboardMockData"
 
 function buildInlineAcademicReply(questionText) {
   const lower = String(questionText || "").toLowerCase()
@@ -47,17 +46,17 @@ function buildInlineAcademicReply(questionText) {
  * Thẻ Trợ lý Nghiên cứu AI Học thuật tích hợp hành động hỏi nhanh nội tuyến
  * và liên kết trực tiếp tới AI Security Workbench (/workbench).
  */
-export function AIMentorCard({ guidance = mockAIMentorGuidance, className = "" }) {
+export function AIMentorCard({ guidance = {}, className = "" }) {
   const { isAuthenticated } = useAuth()
 
   const {
-    contextTopic = mockAIMentorGuidance.contextTopic,
-    recommendationMessage = mockAIMentorGuidance.recommendationMessage,
-    contextDetail = mockAIMentorGuidance.contextDetail,
+    contextTopic = "Chưa có dữ liệu phiên học",
+    recommendationMessage = "Ghi danh khóa học hoặc hoàn thành bài thực hành đầu tiên để nhận gợi ý chuyên sâu theo tiến độ thực tế của bạn.",
+    contextDetail = "Hệ thống đồng bộ trực tiếp từ hồ sơ tiến độ học tập.",
     suggestedAction = { label: "Mở AI Security Workbench", path: "/workbench" },
     secondaryAction = { label: "Vào phòng Lab", path: "/labs" },
-    quickPrompts = mockAIMentorGuidance.quickPrompts,
-  } = guidance
+    quickPrompts = [],
+  } = guidance || {}
 
   const [selectedPromptId, setSelectedPromptId] = useState(null)
   const [askQuestion, setAskQuestion] = useState("")

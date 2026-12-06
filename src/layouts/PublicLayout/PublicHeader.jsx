@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { Link, NavLink, useNavigate } from "react-router-dom"
 import {
   ShieldCheck,
@@ -32,6 +32,7 @@ const NAV_LINKS = [
 
 export function PublicHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const menuButtonRef = useRef(null)
   const { user, isAuthenticated, logout } = useAuth()
   const navigate = useNavigate()
 
@@ -40,6 +41,7 @@ export function PublicHeader() {
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
         setMobileMenuOpen(false)
+        menuButtonRef.current?.focus()
       }
     }
     window.addEventListener("keydown", handleKeyDown)
@@ -202,6 +204,7 @@ export function PublicHeader() {
         <div className="flex items-center gap-2 shrink-0 lg:hidden">
           <ThemeToggle />
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:bg-[#F3F1EC] dark:hover:bg-[#161C2A] border border-transparent hover:border-[#E5E2DC] dark:hover:border-white/[0.08] transition-colors cursor-pointer"

@@ -16,19 +16,15 @@ import {
 import { Card, Button, CountUp } from "../../components/common"
 import progressService from "../../services/progressService"
 import challengeService from "../../services/challengeService"
-import useLearningStore from "../../stores/useLearningStore"
-import useLabStore from "../../stores/useLabStore"
+import courseService from "../../services/courseService"
 import useAuth from "../../hooks/useAuth"
 
-const BASELINE_DOMAINS = [
+const NIST_DOMAINS = [
   {
     id: "web",
     categoryKeys: ["web"],
     name: "Bảo mật Ứng dụng Web (OWASP Top 10)",
     code: "OWASP A01–A10 · CWE-89",
-    baselineScore: 84,
-    baselineLabsDone: 14,
-    totalLabs: 16,
     recommendedCode: "WEB-201",
     color: "bg-[#1D4ED8] dark:bg-[#3B82F6]",
   },
@@ -37,9 +33,6 @@ const BASELINE_DOMAINS = [
     categoryKeys: ["defensive", "soc"],
     name: "Phòng thủ SOC, SIEM & Săn lùng Mối đe dọa",
     code: "MITRE ATT&CK · Sigma",
-    baselineScore: 72,
-    baselineLabsDone: 9,
-    totalLabs: 12,
     recommendedCode: "SOC-101",
     color: "bg-emerald-600 dark:bg-emerald-500",
   },
@@ -48,9 +41,6 @@ const BASELINE_DOMAINS = [
     categoryKeys: ["network"],
     name: "Pháp chứng Gói tin & Giao thức Mạng",
     code: "PCAP · RFC 8446",
-    baselineScore: 68,
-    baselineLabsDone: 8,
-    totalLabs: 12,
     recommendedCode: "NET-301",
     color: "bg-sky-600 dark:bg-sky-400",
   },
@@ -59,9 +49,6 @@ const BASELINE_DOMAINS = [
     categoryKeys: ["cloud"],
     name: "Bảo mật Hạ tầng Đám mây & AWS IAM",
     code: "IMDSv2 · NIST NICE",
-    baselineScore: 45,
-    baselineLabsDone: 4,
-    totalLabs: 10,
     recommendedCode: "CLD-401",
     color: "bg-indigo-600 dark:bg-indigo-400",
   },
@@ -70,120 +57,10 @@ const BASELINE_DOMAINS = [
     categoryKeys: ["reverse", "crypto", "pwn"],
     name: "Khai thác Nhị phân & Dịch ngược Mã nguồn",
     code: "CWE-121 · x86_64",
-    baselineScore: 28,
-    baselineLabsDone: 2,
-    totalLabs: 8,
     recommendedCode: "PWN-301",
     color: "bg-amber-600 dark:bg-amber-400",
   },
 ]
-
-const SAMPLE_FLAG_RECORDS = [
-  {
-    id: "sample-f1",
-    title: "Vượt bộ lọc SQLi & Tham số hóa truy vấn",
-    cve: "CWE-89",
-    date: "Hôm nay · 14:22",
-    xp: "+450 XP",
-    flag: "FLAG{SQLi_P4TCH3D_V2}",
-    isLive: false,
-  },
-  {
-    id: "sample-f2",
-    title: "Kiểm toán điểm sink XSS DOM-Based",
-    cve: "CWE-79",
-    date: "Hôm qua · 21:05",
-    xp: "+300 XP",
-    flag: "FLAG{XSS_DOM_BYP4SS}",
-    isLive: false,
-  },
-  {
-    id: "sample-f3",
-    title: "Quy tắc phát hiện Suricata IDS cho lưu lượng C2",
-    cve: "MITRE T1071",
-    date: "06/10/2026 · 18:40",
-    xp: "+350 XP",
-    flag: "FLAG{SURIC4T4_C2_RUL3}",
-    isLive: false,
-  },
-  {
-    id: "sample-f4",
-    title: "Khai thác nhầm lẫn thuật toán JWT RS256 sang HS256",
-    cve: "MITRE T1556",
-    date: "04/10/2026 · 11:15",
-    xp: "+600 XP",
-    flag: "FLAG{JWT_HM4C_F0RG3D}",
-    isLive: false,
-  },
-  {
-    id: "sample-f5",
-    title: "Phân tích PCAP trích xuất kênh ngầm DNS Tunneling",
-    cve: "MITRE T1048",
-    date: "02/10/2026 · 16:30",
-    xp: "+500 XP",
-    flag: "FLAG{PCAP_DNS_STREAM_REC}",
-    isLive: false,
-  },
-]
-
-const KNOWN_LAB_META = {
-  "lab-01": {
-    title: "SQL Injection: Evasion Filter & Tham số hóa",
-    cve: "CWE-89",
-    category: "web",
-    xp: 450,
-    flag: "FLAG{SQLi_P4TCH3D_V2}",
-  },
-  "lab-02": {
-    title: "Tấn công XSS DOM-Based & Bypass CSP",
-    cve: "CWE-79",
-    category: "web",
-    xp: 300,
-    flag: "FLAG{XSS_DOM_BYP4SS}",
-  },
-  "lab-03": {
-    title: "Thao túng JWT & Nhầm lẫn Thuật toán",
-    cve: "CWE-347",
-    category: "web",
-    xp: 600,
-    flag: "FLAG{JWT_HM4C_F0RG3D}",
-  },
-  "lab-04": {
-    title: "Pháp chứng Bộ nhớ RAM với Volatility 3",
-    cve: "MITRE T1055",
-    category: "soc",
-    xp: 500,
-    flag: "FLAG{V0L4T1L1TY_M3M_C2}",
-  },
-  "lab-05": {
-    title: "Quy tắc Suricata & Phát hiện Lưu lượng C2",
-    cve: "MITRE T1071",
-    category: "soc",
-    xp: 350,
-    flag: "FLAG{SURIC4T4_C2_RUL3}",
-  },
-  "lab-06": {
-    title: "Phân tích Gói tin & Chống Đầu độc ARP",
-    cve: "MITRE T1557.002",
-    category: "network",
-    xp: 400,
-    flag: "FLAG{4RP_SP00F_D3T3CT}",
-  },
-  "lab-07": {
-    title: "Leo thang Đặc quyền AWS IAM & Cloud Metadata",
-    cve: "MITRE T1078.004",
-    category: "cloud",
-    xp: 650,
-    flag: "FLAG{CL0UD_IAM_PR1V3SC}",
-  },
-  "lab-08": {
-    title: "Bắt tay TLS 1.3 & Kiểm toán Cipher Suite",
-    cve: "RFC 8446",
-    category: "network",
-    xp: 450,
-    flag: "FLAG{TLS_13_F0RW4RD_S3C}",
-  },
-}
 
 function getMasteryLevelLabel(score) {
   if (score >= 80) return "Chuyên sâu"
@@ -192,27 +69,33 @@ function getMasteryLevelLabel(score) {
   return "Nền tảng"
 }
 
+function unwrapList(res) {
+  if (!res?.success || !res.data) return []
+  if (Array.isArray(res.data)) return res.data
+  if (Array.isArray(res.data.content)) return res.data.content
+  return []
+}
+
+function formatActivityDate(raw) {
+  if (!raw) return "Vừa xong"
+  const date = new Date(raw)
+  if (Number.isNaN(date.getTime())) return String(raw)
+  return new Intl.DateTimeFormat("vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date)
+}
+
 export function Progress() {
   const { isAuthenticated } = useAuth()
-  const {
-    courses,
-    enrolledCourses,
-    completedLessons,
-    userXp,
-    syncStatus,
-    fetchCoursesFromApi,
-    fetchUserEnrollments,
-  } = useLearningStore()
 
-  const {
-    completedLabs,
-    userPoints,
-    labCatalog,
-    setLabCatalog,
-    syncSolvedLabs,
-  } = useLabStore()
-
+  const [summary, setSummary] = useState(null)
+  const [courses, setCourses] = useState([])
   const [enrollments, setEnrollments] = useState([])
+  const [challenges, setChallenges] = useState([])
   const [serverConnected, setServerConnected] = useState(false)
   const [isSyncing, setIsSyncing] = useState(true)
   const [selectedDomainId, setSelectedDomainId] = useState("web")
@@ -220,47 +103,33 @@ export function Progress() {
   const loadProgressTelemetry = useCallback(async () => {
     setIsSyncing(true)
     try {
-      await Promise.allSettled([fetchCoursesFromApi(), fetchUserEnrollments()])
-
-      const [enrollRes, challengeRes] = await Promise.allSettled([
-        progressService.getMyEnrollments(),
+      const [summaryRes, enrollRes, courseRes, challengeRes] = await Promise.allSettled([
+        isAuthenticated ? progressService.getSummary() : Promise.resolve({ success: false }),
+        isAuthenticated ? progressService.getMyEnrollments() : Promise.resolve({ success: false }),
+        courseService.getCourses(),
         challengeService.getChallenges(),
       ])
 
       let liveReachable = false
 
-      if (enrollRes.status === "fulfilled" && enrollRes.value?.success) {
-        const list = Array.isArray(enrollRes.value.data) ? enrollRes.value.data : []
-        setEnrollments(list)
+      if (summaryRes.status === "fulfilled" && summaryRes.value?.success && summaryRes.value.data) {
+        setSummary(summaryRes.value.data)
         liveReachable = true
       }
 
-      if (
-        challengeRes.status === "fulfilled" &&
-        challengeRes.value?.success &&
-        Array.isArray(challengeRes.value.data)
-      ) {
-        const challenges = challengeRes.value.data
+      if (enrollRes.status === "fulfilled" && enrollRes.value?.success) {
+        setEnrollments(unwrapList(enrollRes.value))
         liveReachable = true
-        if (challenges.length > 0 && labCatalog.length === 0) {
-          setLabCatalog(
-            challenges.map((ch) => ({
-              id: ch.slug || `lab-${ch.id}`,
-              backendId: ch.id,
-              title: ch.title,
-              category: String(ch.category || "web").toLowerCase(),
-              points: ch.points || 400,
-              solved: Boolean(ch.solved),
-              mitre: ch.category?.toUpperCase() || "MITRE ATT&CK",
-            }))
-          )
-        }
-        const solvedIds = challenges
-          .filter((ch) => ch.solved)
-          .map((ch) => ch.slug || `lab-${ch.id}`)
-        if (solvedIds.length > 0) {
-          syncSolvedLabs(solvedIds)
-        }
+      }
+
+      if (courseRes.status === "fulfilled" && courseRes.value?.success) {
+        setCourses(unwrapList(courseRes.value))
+        liveReachable = true
+      }
+
+      if (challengeRes.status === "fulfilled" && challengeRes.value?.success) {
+        setChallenges(unwrapList(challengeRes.value))
+        liveReachable = true
       }
 
       setServerConnected(liveReachable)
@@ -269,7 +138,7 @@ export function Progress() {
     } finally {
       setIsSyncing(false)
     }
-  }, [fetchCoursesFromApi, fetchUserEnrollments, labCatalog.length, setLabCatalog, syncSolvedLabs])
+  }, [isAuthenticated])
 
   useEffect(() => {
     let active = true
@@ -283,61 +152,45 @@ export function Progress() {
     }
   }, [loadProgressTelemetry])
 
-  // Hợp nhất tiến độ từng học phần từ backend enrollments + Zustand useLearningStore
   const mergedCourseProgress = useMemo(() => {
     const rows = []
-    const seenIds = new Set()
+    const seenCourseIds = new Set()
 
     courses.forEach((course) => {
-      seenIds.add(course.id)
       const matchedEnrollment = enrollments.find(
         (e) =>
-          e.courseSlug === course.id ||
-          (course.backendId && e.courseId === course.backendId) ||
-          (e.courseTitle && e.courseTitle.toLowerCase() === course.title?.toLowerCase())
+          e.courseId === course.id ||
+          (course.slug && e.courseSlug === course.slug) ||
+          (e.courseTitle && course.title && e.courseTitle.toLowerCase() === course.title.toLowerCase())
       )
-      const localDone = (completedLessons[course.id] || []).length
-      const totalLessons =
-        matchedEnrollment?.totalLessons || course.syllabus?.length || course.lessonsCount || 5
-      const doneLessons = Math.min(
-        totalLessons,
-        Math.max(localDone, matchedEnrollment?.completedLessons || 0)
-      )
-      const percentage =
-        matchedEnrollment?.progressPercentage !== undefined
-          ? Math.max(
-              matchedEnrollment.progressPercentage,
-              Math.round((localDone / Math.max(1, totalLessons)) * 100)
-            )
-          : Math.round((doneLessons / Math.max(1, totalLessons)) * 100)
-      const isEnrolled =
-        Boolean(matchedEnrollment) || enrolledCourses.includes(course.id) || localDone > 0
+      if (!matchedEnrollment) return
+
+      seenCourseIds.add(matchedEnrollment.courseId)
+      const totalLessons = Number(matchedEnrollment.totalLessons) || 0
+      const doneLessons = Number(matchedEnrollment.completedLessons) || 0
+      const percentage = Number(matchedEnrollment.progressPercentage) || 0
 
       rows.push({
-        id: course.id,
-        code: course.code || "SEC-101",
-        category: course.category || "web",
-        title: matchedEnrollment?.courseTitle || course.title,
+        id: course.slug || `course-${course.id}`,
+        code: course.code || (course.slug ? course.slug.toUpperCase().slice(0, 8) : `SEC-${course.id}`),
+        category: String(course.category || "web").toLowerCase(),
+        title: matchedEnrollment.courseTitle || course.title,
         doneLessons,
         totalLessons,
         percentage,
-        isEnrolled,
+        isEnrolled: true,
         status:
-          percentage >= 100 || matchedEnrollment?.status === "COMPLETED"
-            ? "Hoàn thành"
-            : isEnrolled
-            ? "Đang học"
-            : "Chưa ghi danh",
-        syncedFromServer: Boolean(matchedEnrollment),
+          percentage >= 100 || matchedEnrollment.status === "COMPLETED" ? "Hoàn thành" : "Đang học",
+        syncedFromServer: true,
       })
     })
 
-    // Thêm các enrollment từ server chưa ánh xạ vào danh mục cục bộ
     enrollments.forEach((e) => {
-      const slug = e.courseSlug || `course-${e.courseId}`
-      if (!seenIds.has(slug)) {
-        const totalLessons = e.totalLessons || 1
-        const doneLessons = e.completedLessons || 0
+      if (!seenCourseIds.has(e.courseId)) {
+        const totalLessons = Number(e.totalLessons) || 0
+        const doneLessons = Number(e.completedLessons) || 0
+        const percentage = Number(e.progressPercentage) || 0
+        const slug = e.courseSlug || `course-${e.courseId}`
         rows.push({
           id: slug,
           code: slug.toUpperCase().slice(0, 8),
@@ -345,94 +198,62 @@ export function Progress() {
           title: e.courseTitle || `Học phần #${e.courseId}`,
           doneLessons,
           totalLessons,
-          percentage: e.progressPercentage ?? Math.round((doneLessons / totalLessons) * 100),
+          percentage,
           isEnrolled: true,
-          status: e.status === "COMPLETED" ? "Hoàn thành" : "Đang học",
+          status: e.status === "COMPLETED" || percentage >= 100 ? "Hoàn thành" : "Đang học",
           syncedFromServer: true,
         })
       }
     })
 
     return rows
-  }, [courses, enrollments, completedLessons, enrolledCourses])
-
-  const activeEnrollments = useMemo(
-    () => mergedCourseProgress.filter((item) => item.isEnrolled),
-    [mergedCourseProgress]
-  )
+  }, [courses, enrollments])
 
   const lessonTotals = useMemo(() => {
-    return mergedCourseProgress.reduce(
-      (acc, item) => ({
-        done: acc.done + item.doneLessons,
-        total: acc.total + item.totalLessons,
-      }),
-      { done: 0, total: 0 }
-    )
-  }, [mergedCourseProgress])
+    return {
+      done: Number(summary?.completedLessons ?? 0),
+      total: Number(summary?.totalLessons ?? 0),
+    }
+  }, [summary])
 
-  const hasLiveUserActivity = useMemo(() => {
-    return (
-      enrollments.length > 0 ||
-      lessonTotals.done > 0 ||
-      completedLabs.length > 1 ||
-      userXp > 0
-    )
-  }, [enrollments.length, lessonTotals.done, completedLabs.length, userXp])
+  const solvedChallenges = useMemo(
+    () => challenges.filter((c) => Boolean(c.solved)),
+    [challenges]
+  )
 
-  // Ma trận năng lực 5 miền kiến thức: kết hợp dữ liệu thực tế với khung tham chiếu học thuật
   const domainMastery = useMemo(() => {
-    return BASELINE_DOMAINS.map((domain) => {
+    return NIST_DOMAINS.map((domain) => {
       const matchingCourses = mergedCourseProgress.filter((c) =>
         domain.categoryKeys.includes(c.category)
       )
       const courseLessonsDone = matchingCourses.reduce((s, c) => s + c.doneLessons, 0)
       const courseLessonsTotal = matchingCourses.reduce((s, c) => s + c.totalLessons, 0)
 
-      const matchingLabCatalog = labCatalog.filter((l) =>
-        domain.categoryKeys.includes(l.category)
+      const matchingLabs = challenges.filter((l) =>
+        domain.categoryKeys.includes(String(l.category || "").toLowerCase())
       )
-      const liveLabsInDomain = completedLabs.filter((labId) => {
-        const fromCat = matchingLabCatalog.find((l) => l.id === labId)
-        if (fromCat) return true
-        const fromKnown = KNOWN_LAB_META[labId]
-        return fromKnown ? domain.categoryKeys.includes(fromKnown.category) : false
-      })
-
-      const liveRatio =
-        courseLessonsTotal > 0
-          ? Math.round(
-              ((courseLessonsDone + liveLabsInDomain.length * 2) /
-                (courseLessonsTotal + Math.max(2, domain.totalLabs))) *
-                100
-            )
-          : 0
-
-      // Khi người dùng có tiến độ thực ở miền này, hòa trộn mượt với mức nền học thuật để phản ánh tiến bộ trực tiếp
-      const score = hasLiveUserActivity
-        ? Math.min(100, Math.max(liveRatio, Math.min(100, domain.baselineScore + courseLessonsDone * 4 + liveLabsInDomain.length * 5 - 10)))
-        : domain.baselineScore
-
-      const labsDone = hasLiveUserActivity
-        ? Math.min(domain.totalLabs, Math.max(liveLabsInDomain.length, domain.baselineLabsDone))
-        : domain.baselineLabsDone
+      const solvedInDomain = matchingLabs.filter((l) => Boolean(l.solved)).length
+      const totalItems = courseLessonsTotal + matchingLabs.length
+      const doneItems = courseLessonsDone + solvedInDomain
+      const score = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0
 
       return {
         ...domain,
         score,
         level: getMasteryLevelLabel(score),
-        labsDone,
+        labsDone: solvedInDomain,
+        totalLabs: matchingLabs.length,
         lessonsDone: courseLessonsDone,
         lessonsTotal: courseLessonsTotal,
       }
     })
-  }, [mergedCourseProgress, labCatalog, completedLabs, hasLiveUserActivity])
+  }, [mergedCourseProgress, challenges])
 
   const selectedDomain =
     domainMastery.find((d) => d.id === selectedDomainId) || domainMastery[0]
 
   const averageMastery = useMemo(() => {
-    if (domainMastery.length === 0) return 0
+    if (domainMastery.length === 0) return "0.0"
     const sum = domainMastery.reduce((acc, d) => acc + d.score, 0)
     return (sum / domainMastery.length).toFixed(1)
   }, [domainMastery])
@@ -441,58 +262,59 @@ export function Progress() {
     return [...domainMastery].sort((a, b) => a.score - b.score)[0] || domainMastery[0]
   }, [domainMastery])
 
-  // Nhật ký 28 ngày: ngày 28 phản ánh trực tiếp hoạt động hiện tại của học viên
   const activityDays = useMemo(() => {
-    const todayBoost = Math.min(4, lessonTotals.done + completedLabs.length)
+    const items = Array.isArray(summary?.recentActivities) ? summary.recentActivities : []
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+
+    const countsByDayOffset = new Map()
+    items.forEach((item) => {
+      if (!item.occurredAt) return
+      const dt = new Date(item.occurredAt)
+      if (Number.isNaN(dt.getTime())) return
+      dt.setHours(0, 0, 0, 0)
+      const diffDays = Math.round((today.getTime() - dt.getTime()) / (1000 * 60 * 60 * 24))
+      if (diffDays >= 0 && diffDays < 28) {
+        countsByDayOffset.set(diffDays, (countsByDayOffset.get(diffDays) || 0) + 1)
+      }
+    })
+
     return Array.from({ length: 28 }, (_, i) => {
-      const baseIntensity = (i * 7 + 3) % 5
-      const level = i === 27 ? Math.max(baseIntensity, todayBoost || 2) : baseIntensity
-      return { day: i + 1, level }
+      const offset = 27 - i
+      const count = countsByDayOffset.get(offset) || 0
+      const level = Math.min(4, count)
+      return { day: i + 1, level, count }
     })
-  }, [lessonTotals.done, completedLabs.length])
+  }, [summary])
 
-  // Danh sách Flag đã giải: ưu tiên các lab thực từ useLabStore, bổ sung mẫu tham khảo nếu cần
   const validatedFlags = useMemo(() => {
-    const liveEntries = completedLabs.map((labId) => {
-      const fromCatalog = labCatalog.find((l) => l.id === labId)
-      const known = KNOWN_LAB_META[labId]
-      return {
-        id: `live-${labId}`,
-        title: fromCatalog?.title || known?.title || `Phòng thí nghiệm ${labId.toUpperCase()}`,
-        cve: fromCatalog?.mitre || known?.cve || "MITRE ATT&CK",
-        date: "Ghi nhận phiên hiện tại",
-        xp: `+${fromCatalog?.points || known?.xp || 350} XP`,
-        flag: known?.flag || `VERIFIED::${labId.toUpperCase()}`,
-        isLive: true,
-      }
-    })
+    const items = Array.isArray(summary?.recentActivities) ? summary.recentActivities : []
+    const labActivities = items.filter((a) => a.type === "lab")
 
-    const combined = [...liveEntries]
-    SAMPLE_FLAG_RECORDS.forEach((sample) => {
-      if (combined.length < 5 && !combined.some((c) => c.flag === sample.flag)) {
-        combined.push(sample)
-      }
-    })
-    return combined
-  }, [completedLabs, labCatalog])
-
-  const totalXp = userPoints + userXp
-  const practiceHours = useMemo(() => {
-    if (hasLiveUserActivity) {
-      return Math.max(24, lessonTotals.done * 2 + completedLabs.length * 4 + 18)
+    if (labActivities.length > 0) {
+      return labActivities.map((item) => ({
+        id: item.id,
+        title: item.title,
+        cve: item.description,
+        date: formatActivityDate(item.occurredAt),
+        xp: item.badgeText || `+${item.xp || 0} XP`,
+      }))
     }
-    return 142
-  }, [hasLiveUserActivity, lessonTotals.done, completedLabs.length])
 
-  const overallCompletionPct = useMemo(() => {
-    if (lessonTotals.total > 0 && lessonTotals.done > 0) {
-      return Math.min(
-        100,
-        Math.round(((lessonTotals.done + completedLabs.length) / (lessonTotals.total + 12)) * 100)
-      )
-    }
-    return 64
-  }, [lessonTotals.done, lessonTotals.total, completedLabs.length])
+    return solvedChallenges.map((ch) => ({
+      id: `solved-${ch.id}`,
+      title: ch.title,
+      cve: String(ch.category || "CTF").toUpperCase(),
+      date: "Đã xác thực trên máy chủ",
+      xp: `+${ch.points || 0} XP`,
+    }))
+  }, [summary, solvedChallenges])
+
+  const totalXp = Number(summary?.totalXp ?? 0)
+  const streakDays = Number(summary?.streakDays ?? 0)
+  const solvedLabsCount = Number(summary?.solvedLabsCount ?? solvedChallenges.length)
+  const overallCompletionPct = Number(summary?.percentage ?? 0)
+  const practiceHours = lessonTotals.done + solvedLabsCount * 2
 
   const researcherTier =
     totalXp >= 5000
@@ -518,28 +340,26 @@ export function Progress() {
               </span>
               <span className="font-mono-tech text-[11px] font-semibold px-2.5 py-1 rounded-md bg-amber-50 dark:bg-amber-500/12 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/25 inline-flex items-center gap-1.5">
                 <Flame className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
-                <span>CHUỖI 7 NGÀY</span>
+                <span>CHUỖI {streakDays} NGÀY</span>
               </span>
               <span
                 className={`font-mono-tech text-[11px] font-medium px-2.5 py-1 rounded-md border inline-flex items-center gap-1.5 ${
-                  serverConnected && syncStatus === "synced"
+                  serverConnected
                     ? "bg-emerald-50 dark:bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/25"
                     : "bg-[#FAF9F6] dark:bg-[#161C2A] text-[#475569] dark:text-[#94A3B8] border-[#E5E2DC] dark:border-white/[0.08]"
                 }`}
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
-                    serverConnected && syncStatus === "synced"
-                      ? "bg-emerald-500"
-                      : "bg-[#1D4ED8] dark:bg-[#38BDF8]"
+                    serverConnected ? "bg-emerald-500" : "bg-[#1D4ED8] dark:bg-[#38BDF8]"
                   }`}
                 />
                 <span>
-                  {serverConnected && syncStatus === "synced"
+                  {serverConnected
                     ? "Đồng bộ Sổ cái Trực tuyến"
                     : isAuthenticated
-                    ? "Dữ liệu Cục bộ & Mẫu Học thuật"
-                    : "Chế độ Tham khảo Học thuật"}
+                    ? "Đang kết nối máy chủ"
+                    : "Chưa đăng nhập"}
                 </span>
               </span>
             </div>
@@ -573,9 +393,9 @@ export function Progress() {
               </span>
               <span className="text-lg font-mono-tech font-bold text-emerald-700 dark:text-emerald-400 mt-0.5 block">
                 <CountUp
-                  key={`labs-${completedLabs.length}`}
-                  end={completedLabs.length}
-                  start={completedLabs.length}
+                  key={`labs-${solvedLabsCount}`}
+                  end={solvedLabsCount}
+                  start={solvedLabsCount}
                   duration={300}
                 />
               </span>
@@ -620,7 +440,7 @@ export function Progress() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* CỘT TRÁI (7 CỘT) */}
         <div className="lg:col-span-7 space-y-6">
-          {/* 1. TIẾN ĐỘ HỌC PHẦN ĐÃ GHI DANH (LIVE PROGRESS SERVICE + LEARNING STORE) */}
+          {/* 1. TIẾN ĐỘ HỌC PHẦN ĐÃ GHI DANH */}
           <Card variant="flat" padding="lg" className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -643,7 +463,7 @@ export function Progress() {
               </button>
             </div>
 
-            {activeEnrollments.length === 0 ? (
+            {mergedCourseProgress.length === 0 ? (
               <div className="rounded-xl bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <p className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
@@ -661,7 +481,7 @@ export function Progress() {
               </div>
             ) : (
               <div className="space-y-3">
-                {activeEnrollments.map((course) => (
+                {mergedCourseProgress.map((course) => (
                   <div
                     key={course.id}
                     className="p-4 rounded-xl bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] space-y-2.5"
@@ -681,12 +501,10 @@ export function Progress() {
                           >
                             {course.status}
                           </span>
-                          {course.syncedFromServer && (
-                            <span className="font-mono-tech text-[10px] text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1">
-                              <CheckCircle2 className="h-3 w-3" />
-                              <span>Máy chủ</span>
-                            </span>
-                          )}
+                          <span className="font-mono-tech text-[10px] text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1">
+                            <CheckCircle2 className="h-3 w-3" />
+                            <span>Máy chủ</span>
+                          </span>
                         </div>
                         <h3 className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-snug">
                           {course.title}
@@ -741,7 +559,7 @@ export function Progress() {
                   <span>Phân rã Năng lực An ninh mạng (NIST NICE)</span>
                 </h2>
                 <p className="text-xs text-[#475569] dark:text-[#94A3B8] mt-0.5">
-                  Tính toán từ tiến độ bài học, bài tập trắc nghiệm và kết quả thực chiến trong Sandbox.
+                  Tính toán trực tiếp từ tiến độ bài học và phòng Lab đã giải trong cơ sở dữ liệu.
                 </p>
               </div>
               <span className="font-mono-tech text-xs text-[#1D4ED8] dark:text-[#38BDF8] font-bold">
@@ -833,11 +651,11 @@ export function Progress() {
                   <span>Nhịp độ Thực nghiệm 28 Ngày</span>
                 </h3>
                 <p className="text-xs text-[#475569] dark:text-[#94A3B8] mt-0.5">
-                  Tần suất thực hành phòng máy ảo Sandbox và hoàn thành học phần trong 4 tuần gần nhất.
+                  Tần suất thực hành và hoàn thành bài học trong 4 tuần gần nhất.
                 </p>
               </div>
               <span className="text-[11px] font-mono-tech text-emerald-700 dark:text-emerald-300 font-semibold bg-emerald-50 dark:bg-emerald-500/12 px-2.5 py-1 rounded-md border border-emerald-200 dark:border-emerald-500/25">
-                CHU KỲ ĐANG MỞ
+                {streakDays > 0 ? `CHUỖI ${streakDays} NGÀY` : "CHƯA CÓ HOẠT ĐỘNG"}
               </span>
             </div>
 
@@ -859,7 +677,7 @@ export function Progress() {
                     <div
                       key={d.day}
                       className={`h-8 rounded-md ${bgClass} transition-transform hover:scale-105 flex items-center justify-center text-[11px] font-mono-tech font-semibold tabular-nums`}
-                      title={`Ngày ${d.day}: Cường độ thực hành mức ${d.level}/4`}
+                      title={`Ngày ${d.day}: ${d.count} hoạt động`}
                     >
                       {d.day}
                     </div>
@@ -893,48 +711,48 @@ export function Progress() {
                 </h3>
               </div>
               <span className="font-mono-tech text-[11px] text-[#64748B] dark:text-[#94A3B8]">
-                ĐÃ KIỂM ĐỊNH
+                {validatedFlags.length} BẢN GHI
               </span>
             </div>
 
-            <div className="space-y-3">
-              {validatedFlags.map((flag) => (
-                <div
-                  key={flag.id}
-                  className="p-3.5 rounded-xl bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] space-y-2"
-                >
-                  <div className="flex items-start justify-between gap-2 text-xs font-semibold">
-                    <span className="text-[#0F172A] dark:text-[#F1F5F9] leading-snug">
-                      {flag.title}
-                    </span>
-                    <span className="font-mono-tech text-emerald-700 dark:text-emerald-400 font-bold shrink-0">
-                      {flag.xp}
-                    </span>
-                  </div>
+            {validatedFlags.length === 0 ? (
+              <div className="rounded-xl bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] p-4 text-center space-y-1">
+                <p className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                  Chưa có Flag nào được xác thực
+                </p>
+                <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                  Hoàn thành bài thực hành CTF để ghi nhận điểm XP và lịch sử xác thực tại đây.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {validatedFlags.map((flag) => (
+                  <div
+                    key={flag.id}
+                    className="p-3.5 rounded-xl bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] space-y-2"
+                  >
+                    <div className="flex items-start justify-between gap-2 text-xs font-semibold">
+                      <span className="text-[#0F172A] dark:text-[#F1F5F9] leading-snug">
+                        {flag.title}
+                      </span>
+                      <span className="font-mono-tech text-emerald-700 dark:text-emerald-400 font-bold shrink-0">
+                        {flag.xp}
+                      </span>
+                    </div>
 
-                  <div className="flex items-center justify-between text-[11px] text-[#64748B] dark:text-[#94A3B8] font-mono-tech">
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center justify-between text-[11px] text-[#64748B] dark:text-[#94A3B8] font-mono-tech">
                       <span className="px-1.5 py-0.5 rounded bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] text-[#475569] dark:text-[#94A3B8]">
                         {flag.cve}
                       </span>
-                      {flag.isLive && (
-                        <span className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/25 text-[10px]">
-                          Thực tế
-                        </span>
-                      )}
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="h-3 w-3" />
+                        {flag.date}
+                      </span>
                     </div>
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="h-3 w-3" />
-                      {flag.date}
-                    </span>
                   </div>
-
-                  <div className="font-mono-tech text-[10px] text-[#1D4ED8] dark:text-[#93C5FD] bg-blue-50/80 dark:bg-blue-500/10 px-2.5 py-1 rounded border border-blue-200/80 dark:border-blue-500/20 truncate">
-                    {flag.flag}
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
 
             <Link to="/labs" className="block pt-1">
               <Button variant="outline" size="sm" fullWidth rightIcon={<ArrowRight className="h-3.5 w-3.5" />}>

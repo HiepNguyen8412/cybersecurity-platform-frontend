@@ -124,7 +124,7 @@ export function PublicFooter() {
                   to="/verify"
                   className="text-[#475569] dark:text-[#94A3B8] hover:text-[#1D4ED8] dark:hover:text-[#38BDF8] transition-colors"
                 >
-                  Xác thực Chứng chỉ (PGP/SHA-256)
+                  Xác thực Chứng chỉ (Ed25519/SHA-256)
                 </Link>
               </li>
               <li>
@@ -254,7 +254,7 @@ export function PublicFooter() {
           <div className="flex items-center gap-3 font-mono-tech text-[11px] text-[#475569] dark:text-[#94A3B8]">
             <span className="text-[#1D4ED8] dark:text-[#38BDF8]">KHU VỰC: AP-SOUTHEAST (VN)</span>
             <span className="text-[#CBD5E1] dark:text-white/20">&bull;</span>
-            <span className="text-emerald-700 dark:text-emerald-400">TLS 1.3 &middot; PGP / SHA-256</span>
+            <span className="text-emerald-700 dark:text-emerald-400">TLS 1.3 &middot; Ed25519 / SHA-256</span>
           </div>
         </div>
       </div>

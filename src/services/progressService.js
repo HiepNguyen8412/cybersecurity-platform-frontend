@@ -2,6 +2,18 @@ import api, { parseApiError } from "./api"
 
 export const progressService = {
   /**
+   * Get aggregated learning summary (progress, XP, streak, recent activities)
+   */
+  async getSummary() {
+    try {
+      const response = await api.get("/progress/summary")
+      return { success: true, data: response.data }
+    } catch (err) {
+      return { success: false, error: parseApiError(err) }
+    }
+  },
+
+  /**
    * Enroll user into a course
    */
   async enrollCourse(courseId) {

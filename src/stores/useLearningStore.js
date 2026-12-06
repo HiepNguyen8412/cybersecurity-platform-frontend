@@ -1255,6 +1255,17 @@ function clampScore(value, min, max, fallback) {
   return Math.min(max, Math.max(min, Math.round(num)))
 }
 
+const hasAuthToken = () => {
+  try {
+    return Boolean(
+      sessionStorage.getItem("cyberpath_auth_token") ||
+        localStorage.getItem("cyberpath_auth_token")
+    )
+  } catch {
+    return false
+  }
+}
+
 /**
  * useLearningStore
  * Quản lý danh mục giáo trình, tiến độ bài học, điểm thưởng XP, đồ án Capstone và tương tác Sandbox.
@@ -1290,6 +1301,7 @@ export const useLearningStore = create((set, get) => {
     // Synchronization state with Backend API ("idle" | "syncing" | "synced" | "local" | "error")
     syncStatus: "idle",
     syncError: null,
+    loadingCourseIds: {}, // { [courseId]: boolean }
 
     // Interactive Lesson Modal state
     activeLessonModal: null, // { course, lesson, lessonIndex }
@@ -1322,6 +1334,7 @@ export const useLearningStore = create((set, get) => {
 
     // Submit Quiz Attempt to Backend
     submitQuizAttempt: async (lesson, selectedOption, correctOption) => {
+      if (!hasAuthToken()) return
       try {
         const lessonBackendId = lesson?.backendId
         if (isNumericBackendId(lessonBackendId)) {
@@ -1334,7 +1347,7 @@ export const useLearningStore = create((set, get) => {
 
     // Fetch quiz summary for course from server
     fetchQuizSummary: async (courseId, backendCourseId) => {
-      if (!isNumericBackendId(backendCourseId)) return null
+      if (!hasAuthToken() || !isNumericBackendId(backendCourseId)) return null
       try {
         const summary = await certificationService.getCourseQuizSummary(backendCourseId)
         if (summary) {
@@ -1351,7 +1364,7 @@ export const useLearningStore = create((set, get) => {
 
     // Fetch existing capstone submission from backend
     fetchCapstoneStatus: async (courseId, backendCourseId) => {
-      if (!isNumericBackendId(backendCourseId)) return null
+      if (!hasAuthToken() || !isNumericBackendId(backendCourseId)) return null
       try {
         const sub = await certificationService.getCapstoneStatus(backendCourseId)
         if (sub) {
@@ -1448,7 +1461,7 @@ export const useLearningStore = create((set, get) => {
 
       set({ isSubmittingCapstone: true })
 
-      if (!isNumericBackendId(backendCourseId)) {
+      if (!isNumericBackendId(backendCourseId) || !hasAuthToken()) {
         return saveLocalFallback(
           `Điểm Rubric NIST NICE: ${reconScore + exploitScore + remediationScore + reportScore}/100. Khóa học đang chạy ở chế độ cục bộ nên hồ sơ được lưu trên trình duyệt.`
         )
@@ -1502,7 +1515,7 @@ export const useLearningStore = create((set, get) => {
 
     // Claim official verifiable digital certificate from backend
     claimOfficialCertificate: async (courseId, backendCourseId) => {
-      if (!isNumericBackendId(backendCourseId)) {
+      if (!isNumericBackendId(backendCourseId) || !hasAuthToken()) {
         const msg = "Cần kết nối máy chủ và đăng nhập để cấp chứng chỉ số SHA-256 / PGP chính thức."
         useNotificationStore.getState().warning("Yêu Cầu Xác Thực Máy Chủ", msg)
         throw new Error(msg)
@@ -1534,7 +1547,7 @@ export const useLearningStore = create((set, get) => {
 
     // Fetch existing certificate if already issued
     fetchCertificateForCourse: async (courseId, backendCourseId) => {
-      if (!isNumericBackendId(backendCourseId)) return null
+      if (!hasAuthToken() || !isNumericBackendId(backendCourseId)) return null
       try {
         const cert = await certificationService.getCertificateForCourse(backendCourseId)
         if (cert) {
@@ -1575,9 +1588,9 @@ export const useLearningStore = create((set, get) => {
       return await get().fetchCoursesFromApi()
     },
 
-    // Sync progress from Backend API
+    // Sync progress from Backend API (authenticated users only)
     syncCourseProgress: async (courseId, backendCourseId) => {
-      if (!isNumericBackendId(backendCourseId)) return { success: false }
+      if (!hasAuthToken() || !isNumericBackendId(backendCourseId)) return { success: false }
       set({ syncStatus: "syncing", syncError: null })
       try {
         const res = await progressService.getCourseProgress(backendCourseId)
@@ -1618,95 +1631,63 @@ export const useLearningStore = create((set, get) => {
       }
     },
 
-    // Fetch live courses from Backend API and map REAL backendId/slug into each lesson
+    // Fetch live course metadata from Backend API (lessons/modules are lazy-loaded per course on demand)
     fetchCoursesFromApi: async () => {
       set({ syncStatus: "syncing", syncError: null })
       try {
         const res = await courseService.getCourses()
         if (res.success && Array.isArray(res.data) && res.data.length > 0) {
-          const liveCourses = await Promise.all(
-            res.data.map(async (c, idx) => {
-              const aliasedId = BACKEND_SLUG_ALIAS[c.slug] || c.slug
-              const matched = INITIAL_COURSES.find(
-                (m) =>
-                  m.id === c.slug ||
-                  m.id === aliasedId ||
-                  m.code?.toLowerCase() === c.slug?.toLowerCase()
-              )
-              const template = matched || INITIAL_COURSES[idx % INITIAL_COURSES.length]
+          const existingCourses = get().courses
+          const liveCourses = res.data.map((c, idx) => {
+            const aliasedId = BACKEND_SLUG_ALIAS[c.slug] || c.slug
+            const matched = INITIAL_COURSES.find(
+              (m) =>
+                m.id === c.slug ||
+                m.id === aliasedId ||
+                m.code?.toLowerCase() === c.slug?.toLowerCase()
+            )
+            const template = matched || INITIAL_COURSES[idx % INITIAL_COURSES.length]
+            const courseId = c.slug || `course-${c.id}`
+            const existing = existingCourses.find((ec) => ec.id === courseId)
 
-              let realLessons = []
-              try {
-                const lessonRes = await courseService.getLessonsByCourseId(c.id)
-                if (lessonRes.success && Array.isArray(lessonRes.data) && lessonRes.data.length > 0) {
-                  realLessons = lessonRes.data
-                } else {
-                  const modRes = await courseService.getModulesByCourseId(c.id)
-                  if (modRes.success && Array.isArray(modRes.data)) {
-                    for (const mod of modRes.data) {
-                      const modLessonsRes = await courseService.getLessonsByModuleId(mod.id)
-                      if (modLessonsRes.success && Array.isArray(modLessonsRes.data)) {
-                        realLessons.push(...modLessonsRes.data)
-                      }
-                    }
-                  }
-                }
-              } catch (e) {
-                console.warn(`Could not load real lessons for course ${c.id}:`, e)
-              }
+            const rawDiff = c.difficulty?.toUpperCase()
+            const mappedDifficulty =
+              rawDiff === "BEGINNER"
+                ? "Cơ Bản"
+                : rawDiff === "HARD"
+                ? "Chuyên Gia"
+                : template.difficulty || "Trung Cấp"
+            const mappedDifficultyKey =
+              rawDiff === "BEGINNER"
+                ? "novice"
+                : rawDiff === "HARD"
+                ? "specialist"
+                : template.difficultyKey || "intermediate"
 
-              const mappedSyllabus = template.syllabus.map((s, sIdx) => {
-                const matchedReal =
-                  realLessons.find(
-                    (rl) =>
-                      (s.slug && rl.slug === s.slug) ||
-                      (rl.position && rl.position === sIdx + 1)
-                  ) || realLessons[sIdx]
-
-                return {
-                  ...s,
-                  backendId: matchedReal ? matchedReal.id : null,
-                  backendSlug: matchedReal?.slug || s.slug || null,
-                  backendModuleId: matchedReal?.moduleId || null,
-                  realTitle: matchedReal?.title || s.title,
-                }
-              })
-
-              const rawDiff = c.difficulty?.toUpperCase()
-              const mappedDifficulty =
-                rawDiff === "BEGINNER"
-                  ? "Cơ Bản"
-                  : rawDiff === "HARD"
-                  ? "Chuyên Gia"
-                  : template.difficulty || "Trung Cấp"
-              const mappedDifficultyKey =
-                rawDiff === "BEGINNER"
-                  ? "novice"
-                  : rawDiff === "HARD"
-                  ? "specialist"
-                  : template.difficultyKey || "intermediate"
-
-              return {
-                ...template,
-                id: c.slug || `course-${c.id}`,
-                backendId: c.id,
-                code: template.code || (c.slug ? c.slug.toUpperCase().slice(0, 8) : `SEC-${c.id}`),
-                title: c.title,
-                description: c.description || template.description,
-                difficulty: mappedDifficulty,
-                difficultyKey: mappedDifficultyKey,
-                syllabus: mappedSyllabus,
-              }
-            })
-          )
+            return {
+              ...template,
+              id: courseId,
+              backendId: c.id,
+              code: template.code || (c.slug ? c.slug.toUpperCase().slice(0, 8) : `SEC-${c.id}`),
+              title: c.title,
+              description: c.description || template.description,
+              difficulty: mappedDifficulty,
+              difficultyKey: mappedDifficultyKey,
+              lessonsCount: c.lessonsCount ?? template.lessonsCount ?? template.syllabus.length,
+              syllabus: existing?.lessonsLoaded ? existing.syllabus : template.syllabus,
+              lessonsLoaded: Boolean(existing?.lessonsLoaded),
+            }
+          })
 
           set({ courses: liveCourses, syncStatus: "synced", syncError: null })
 
-          const { enrolledCourses } = get()
-          for (const enc of enrolledCourses) {
-            const found = liveCourses.find((lc) => lc.id === enc)
-            if (isNumericBackendId(found?.backendId)) {
-              await get().syncCourseProgress(found.id, found.backendId)
+          if (hasAuthToken()) {
+            const { enrolledCourses } = get()
+            for (const enc of enrolledCourses) {
+              const found = liveCourses.find((lc) => lc.id === enc)
+              if (isNumericBackendId(found?.backendId)) {
+                await get().syncCourseProgress(found.id, found.backendId)
+              }
             }
           }
         } else {
@@ -1718,8 +1699,99 @@ export const useLearningStore = create((set, get) => {
       }
     },
 
-    // Fetch user enrollments from Backend API
+    // Lazy-load modules/lessons for a single course when user opens its drawer, syllabus, or lesson modal
+    fetchCourseDetails: async (courseId) => {
+      const { courses, loadingCourseIds } = get()
+      const course = courses.find((c) => c.id === courseId)
+      if (!course || !isNumericBackendId(course.backendId)) return course || null
+      if (course.lessonsLoaded || loadingCourseIds[courseId]) return course
+
+      set((state) => ({
+        loadingCourseIds: { ...state.loadingCourseIds, [courseId]: true },
+      }))
+
+      try {
+        let realLessons = []
+        const lessonRes = await courseService.getLessonsByCourseId(course.backendId)
+        if (lessonRes.success && Array.isArray(lessonRes.data) && lessonRes.data.length > 0) {
+          realLessons = lessonRes.data
+        } else {
+          const modRes = await courseService.getModulesByCourseId(course.backendId)
+          if (modRes.success && Array.isArray(modRes.data)) {
+            for (const mod of modRes.data) {
+              const modLessonsRes = await courseService.getLessonsByModuleId(mod.id)
+              if (modLessonsRes.success && Array.isArray(modLessonsRes.data)) {
+                realLessons.push(...modLessonsRes.data)
+              }
+            }
+          }
+        }
+
+        const mappedSyllabus = course.syllabus.map((s, sIdx) => {
+          const matchedReal =
+            realLessons.find(
+              (rl) =>
+                (s.slug && rl.slug === s.slug) ||
+                (rl.position && rl.position === sIdx + 1)
+            ) || realLessons[sIdx]
+
+          return {
+            ...s,
+            backendId: matchedReal ? matchedReal.id : null,
+            backendSlug: matchedReal?.slug || s.slug || null,
+            backendModuleId: matchedReal?.moduleId || null,
+            realTitle: matchedReal?.title || s.title,
+          }
+        })
+
+        const updatedCourse = {
+          ...course,
+          syllabus: mappedSyllabus,
+          lessonsLoaded: true,
+        }
+
+        set((state) => {
+          const nextCourses = state.courses.map((c) => (c.id === courseId ? updatedCourse : c))
+          const nextModal =
+            state.activeLessonModal?.course?.id === courseId
+              ? {
+                  ...state.activeLessonModal,
+                  course: updatedCourse,
+                  lesson:
+                    mappedSyllabus[state.activeLessonModal.lessonIndex] ||
+                    state.activeLessonModal.lesson,
+                }
+              : state.activeLessonModal
+
+          const nextLoading = { ...state.loadingCourseIds }
+          delete nextLoading[courseId]
+
+          return {
+            courses: nextCourses,
+            activeLessonModal: nextModal,
+            loadingCourseIds: nextLoading,
+          }
+        })
+
+        if (hasAuthToken() && get().enrolledCourses.includes(courseId)) {
+          await get().syncCourseProgress(updatedCourse.id, updatedCourse.backendId)
+        }
+
+        return updatedCourse
+      } catch (e) {
+        console.warn(`Could not load real lessons for course ${course.backendId}:`, e)
+        set((state) => {
+          const nextLoading = { ...state.loadingCourseIds }
+          delete nextLoading[courseId]
+          return { loadingCourseIds: nextLoading }
+        })
+        return course
+      }
+    },
+
+    // Fetch user enrollments from Backend API (authenticated users only)
     fetchUserEnrollments: async () => {
+      if (!hasAuthToken()) return
       try {
         const res = await progressService.getMyEnrollments()
         if (res.success && Array.isArray(res.data)) {
@@ -1744,7 +1816,7 @@ export const useLearningStore = create((set, get) => {
       set({ enrolledCourses: updated })
 
       const course = courses.find((c) => c.id === courseId)
-      if (isNumericBackendId(course?.backendId)) {
+      if (hasAuthToken() && isNumericBackendId(course?.backendId)) {
         try {
           await progressService.enrollCourse(course.backendId)
           await get().syncCourseProgress(course.id, course.backendId)
@@ -1820,12 +1892,8 @@ export const useLearningStore = create((set, get) => {
       }
 
       const targetBackendLessonId = lesson?.backendId
-      const hasAuthToken = Boolean(
-        sessionStorage.getItem("cyberpath_auth_token") ||
-          localStorage.getItem("cyberpath_auth_token")
-      )
 
-      if (!isNumericBackendId(targetBackendLessonId) || !hasAuthToken) {
+      if (!isNumericBackendId(targetBackendLessonId) || !hasAuthToken()) {
         return applyLocalProgress("local")
       }
 
@@ -1864,6 +1932,10 @@ export const useLearningStore = create((set, get) => {
 
       if (!enrolledCourses.includes(courseId)) {
         enrollCourse(courseId)
+      }
+
+      if (!course.lessonsLoaded && isNumericBackendId(course.backendId)) {
+        get().fetchCourseDetails(courseId)
       }
 
       const completed = completedLessons[courseId] || []

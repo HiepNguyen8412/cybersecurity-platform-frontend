@@ -1,5 +1,20 @@
 import api, { parseApiError } from "./api"
 
+function normalizeAiResponse(data) {
+  if (!data || typeof data !== "object") return data
+  const source =
+    data.source === "LIVE_AI" || data.source === "LOCAL_RULES"
+      ? data.source
+      : "LOCAL_RULES"
+  const provider =
+    data.provider || (source === "LOCAL_RULES" ? "local" : "AI_ROUTER")
+  return {
+    ...data,
+    source,
+    provider,
+  }
+}
+
 export const aiService = {
   /**
    * Get exploit hints for lab challenge
@@ -7,7 +22,7 @@ export const aiService = {
   async getExploitHint(prompt, contextCode = "") {
     try {
       const response = await api.post("/ai/exploit-hint", { prompt, contextCode })
-      return { success: true, data: response.data }
+      return { success: true, data: normalizeAiResponse(response.data) }
     } catch (err) {
       return { success: false, error: parseApiError(err) }
     }
@@ -19,7 +34,7 @@ export const aiService = {
   async auditCode(sourceCode, language = "java") {
     try {
       const response = await api.post("/ai/audit-code", { sourceCode, language })
-      return { success: true, data: response.data }
+      return { success: true, data: normalizeAiResponse(response.data) }
     } catch (err) {
       return { success: false, error: parseApiError(err) }
     }
@@ -31,7 +46,7 @@ export const aiService = {
   async analyzeLogs(logContent) {
     try {
       const response = await api.post("/ai/analyze-logs", { logContent })
-      return { success: true, data: response.data }
+      return { success: true, data: normalizeAiResponse(response.data) }
     } catch (err) {
       return { success: false, error: parseApiError(err) }
     }
@@ -43,7 +58,7 @@ export const aiService = {
   async generateThreatScenario(topic) {
     try {
       const response = await api.post("/ai/threat-scenario", { topic })
-      return { success: true, data: response.data }
+      return { success: true, data: normalizeAiResponse(response.data) }
     } catch (err) {
       return { success: false, error: parseApiError(err) }
     }
@@ -55,7 +70,7 @@ export const aiService = {
   async analyzeCve(cveId) {
     try {
       const response = await api.post("/ai/cve-intel", { cveId })
-      return { success: true, data: response.data }
+      return { success: true, data: normalizeAiResponse(response.data) }
     } catch (err) {
       return { success: false, error: parseApiError(err) }
     }
@@ -67,7 +82,7 @@ export const aiService = {
   async chat(message, provider = "gemini") {
     try {
       const response = await api.post("/ai/chat", { message, provider })
-      return { success: true, data: response.data }
+      return { success: true, data: normalizeAiResponse(response.data) }
     } catch (err) {
       return { success: false, error: parseApiError(err) }
     }

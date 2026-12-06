@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react"
+import { useState, useMemo, useEffect, useRef } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import {
   BookOpen,
@@ -279,10 +279,10 @@ function analyzeSqlAst(input) {
     tokens,
     rawQueryAst: isInjection
       ? `WhereClause(BinaryExpr(Eq(col:user, "..."), InjectedBranch(${tokens
-          .filter((t) => t.danger)
-          .map((t) => t.text)
-          .slice(0, 4)
-          .join(" ")})))`
+        .filter((t) => t.danger)
+        .map((t) => t.text)
+        .slice(0, 4)
+        .join(" ")})))`
       : `WhereClause(Eq(col:user, LiteralString("${source}")))`,
   }
 }
@@ -416,6 +416,31 @@ export function LandingPage() {
 
   // Hero Interactive Workbench Tabs: 'ast' | 'tls' | 'stack'
   const [workbenchTab, setWorkbenchTab] = useState("tls")
+  const workbenchTabRefs = useRef({})
+  const workbenchTabs = [
+    { id: "tls", label: "Bắt tay TLS", icon: Lock },
+    { id: "ast", label: "Cú pháp SQL", icon: Code2 },
+    { id: "stack", label: "Bộ nhớ", icon: Layers },
+  ]
+
+  const handleWorkbenchTabKeyDown = (event, currentIndex) => {
+    let nextIndex = null
+    if (event.key === "ArrowRight") {
+      nextIndex = (currentIndex + 1) % workbenchTabs.length
+    } else if (event.key === "ArrowLeft") {
+      nextIndex = (currentIndex - 1 + workbenchTabs.length) % workbenchTabs.length
+    } else if (event.key === "Home") {
+      nextIndex = 0
+    } else if (event.key === "End") {
+      nextIndex = workbenchTabs.length - 1
+    }
+
+    if (nextIndex === null) return
+    event.preventDefault()
+    const nextTab = workbenchTabs[nextIndex]
+    setWorkbenchTab(nextTab.id)
+    workbenchTabRefs.current[nextTab.id]?.focus()
+  }
 
   // Tab 1: AST SQLi Inspector State
   const [sqlInput, setSqlInput] = useState("' OR 1=1 --")
@@ -561,25 +586,27 @@ export function LandingPage() {
                   aria-label="Mô phỏng kỹ thuật tương tác"
                   className="px-4 sm:px-5 pt-3 bg-[#FAF9F6] dark:bg-[#0B0E14]/60 border-b border-[#E5E2DC] dark:border-white/[0.08] flex items-center gap-1 overflow-x-auto"
                 >
-                  {[
-                    { id: "tls", label: "Bắt tay TLS", icon: Lock },
-                    { id: "ast", label: "Cú pháp SQL", icon: Code2 },
-                    { id: "stack", label: "Bộ nhớ", icon: Layers },
-                  ].map((tab) => {
+                  {workbenchTabs.map((tab, index) => {
                     const Icon = tab.icon
                     const isActive = workbenchTab === tab.id
                     return (
                       <button
                         key={tab.id}
+                        ref={(el) => {
+                          workbenchTabRefs.current[tab.id] = el
+                        }}
+                        id={`workbench-tab-${tab.id}`}
                         type="button"
                         role="tab"
                         aria-selected={isActive}
+                        aria-controls={`workbench-panel-${tab.id}`}
+                        tabIndex={isActive ? 0 : -1}
                         onClick={() => setWorkbenchTab(tab.id)}
-                        className={`inline-flex items-center gap-2 px-3.5 py-2.5 text-xs font-sans font-medium whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
-                          isActive
+                        onKeyDown={(e) => handleWorkbenchTabKeyDown(e, index)}
+                        className={`inline-flex items-center gap-2 px-3.5 py-2.5 text-xs font-sans font-medium whitespace-nowrap border-b-2 transition-colors cursor-pointer ${isActive
                             ? "border-[#1D4ED8] dark:border-[#3B82F6] text-[#1D4ED8] dark:text-[#38BDF8] bg-white dark:bg-[#121722] rounded-t-md"
                             : "border-transparent text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]"
-                        }`}
+                          }`}
                       >
                         <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
                         <span>{tab.label}</span>
@@ -594,7 +621,12 @@ export function LandingPage() {
                       TAB 1: AST SQL INJECTION INSPECTOR (CWE-89)
                      -------------------------------------------------------- */}
                   {workbenchTab === "ast" && (
-                    <div className="space-y-5">
+                    <div
+                      id="workbench-panel-ast"
+                      role="tabpanel"
+                      aria-labelledby="workbench-tab-ast"
+                      className="space-y-5"
+                    >
                       <div className="space-y-2.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <label
@@ -604,11 +636,10 @@ export function LandingPage() {
                             Đầu vào tham số <code className="text-[#1D4ED8] dark:text-[#38BDF8]">username</code>
                           </label>
                           <span
-                            className={`inline-flex items-center gap-1.5 font-mono-tech text-[10px] font-semibold px-2.5 py-0.5 rounded border ${
-                              astAnalysis.isInjection
+                            className={`inline-flex items-center gap-1.5 font-mono-tech text-[10px] font-semibold px-2.5 py-0.5 rounded border ${astAnalysis.isInjection
                                 ? "bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30"
                                 : "bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30"
-                            }`}
+                              }`}
                           >
                             {astAnalysis.isInjection ? (
                               <>
@@ -646,11 +677,10 @@ export function LandingPage() {
                                 key={preset.label}
                                 type="button"
                                 onClick={() => setSqlInput(preset.value)}
-                                className={`font-mono-tech text-[11px] px-2.5 py-1 rounded border transition-colors cursor-pointer ${
-                                  selected
+                                className={`font-mono-tech text-[11px] px-2.5 py-1 rounded border transition-colors cursor-pointer ${selected
                                     ? "bg-[#1D4ED8]/10 dark:bg-[#3B82F6]/15 text-[#1D4ED8] dark:text-[#38BDF8] border-[#1D4ED8]/40 dark:border-[#3B82F6]/40 font-semibold"
                                     : "bg-[#F3F1EC] dark:bg-[#161C2A] text-[#475569] dark:text-[#94A3B8] border-[#E5E2DC] dark:border-white/[0.08] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]"
-                                }`}
+                                  }`}
                               >
                                 {preset.label}
                               </button>
@@ -668,11 +698,10 @@ export function LandingPage() {
                           {astAnalysis.tokens.map((tok, idx) => (
                             <div
                               key={`${tok.type}-${idx}`}
-                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded border font-mono-tech text-[11px] ${
-                                tok.danger
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded border font-mono-tech text-[11px] ${tok.danger
                                   ? "bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-200"
                                   : "bg-white dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.1] text-[#0F172A] dark:text-[#F1F5F9]"
-                              }`}
+                                }`}
                             >
                               <span className="font-semibold">{tok.text}</span>
                               <span className="text-[9px] opacity-75">[{tok.type}]</span>
@@ -716,7 +745,12 @@ export function LandingPage() {
                       TAB 2: TLS 1.3 HANDSHAKE STEPPER (RFC 8446)
                      -------------------------------------------------------- */}
                   {workbenchTab === "tls" && (
-                    <div className="space-y-5">
+                    <div
+                      id="workbench-panel-tls"
+                      role="tabpanel"
+                      aria-labelledby="workbench-tab-tls"
+                      className="space-y-5"
+                    >
                       {/* 4-Step Selector */}
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                         {TLS_HANDSHAKE_STEPS.map((item, idx) => {
@@ -726,11 +760,10 @@ export function LandingPage() {
                               key={item.step}
                               type="button"
                               onClick={() => setTlsStepIndex(idx)}
-                              className={`p-2.5 rounded-lg border text-left transition-colors cursor-pointer ${
-                                active
+                              className={`p-2.5 rounded-lg border text-left transition-colors cursor-pointer ${active
                                   ? "bg-[#1D4ED8]/8 dark:bg-[#3B82F6]/15 border-[#1D4ED8] dark:border-[#3B82F6] text-[#0F172A] dark:text-[#F1F5F9]"
                                   : "bg-[#FAF9F6] dark:bg-[#0B0E14] border-[#E5E2DC] dark:border-white/[0.08] text-[#475569] dark:text-[#94A3B8] hover:border-[#D0CCC3] dark:hover:border-white/[0.16]"
-                              }`}
+                                }`}
                             >
                               <div className="font-mono-tech text-[10px] font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">
                                 BƯỚC {item.step}
@@ -820,7 +853,12 @@ export function LandingPage() {
                       TAB 3: STACK MEMORY FRAME SIMULATOR
                      -------------------------------------------------------- */}
                   {workbenchTab === "stack" && (
-                    <div className="space-y-4">
+                    <div
+                      id="workbench-panel-stack"
+                      role="tabpanel"
+                      aria-labelledby="workbench-tab-stack"
+                      className="space-y-4"
+                    >
                       {/* Controls */}
                       <div className="flex flex-col gap-2.5 pb-3 border-b border-[#E5E2DC] dark:border-white/[0.08]">
                         <div className="flex flex-wrap items-center justify-between gap-2.5">
@@ -831,22 +869,20 @@ export function LandingPage() {
                             <button
                               type="button"
                               onClick={() => setStackOverflowPayload(false)}
-                              className={`px-2.5 py-1 rounded font-mono-tech text-[11px] border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                                !stackOverflowPayload
+                              className={`px-2.5 py-1 rounded font-mono-tech text-[11px] border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${!stackOverflowPayload
                                   ? "bg-[#1D4ED8] dark:bg-[#3B82F6] text-white border-transparent"
                                   : "bg-[#FAF9F6] dark:bg-[#0B0E14] text-[#475569] dark:text-slate-300 border-[#E5E2DC] dark:border-white/[0.08]"
-                              }`}
+                                }`}
                             >
                               12 bytes
                             </button>
                             <button
                               type="button"
                               onClick={() => setStackOverflowPayload(true)}
-                              className={`px-2.5 py-1 rounded font-mono-tech text-[11px] border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                                stackOverflowPayload
+                              className={`px-2.5 py-1 rounded font-mono-tech text-[11px] border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${stackOverflowPayload
                                   ? "bg-[#1D4ED8] dark:bg-[#3B82F6] text-white border-transparent"
                                   : "bg-[#FAF9F6] dark:bg-[#0B0E14] text-[#475569] dark:text-slate-300 border-[#E5E2DC] dark:border-white/[0.08]"
-                              }`}
+                                }`}
                             >
                               32 bytes (Tràn biên)
                             </button>
@@ -857,22 +893,20 @@ export function LandingPage() {
                             <button
                               type="button"
                               onClick={() => setStackMitigated(false)}
-                              className={`px-2.5 py-1 rounded-md font-mono-tech text-[11px] whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                                !stackMitigated
+                              className={`px-2.5 py-1 rounded-md font-mono-tech text-[11px] whitespace-nowrap shrink-0 cursor-pointer transition-colors ${!stackMitigated
                                   ? "bg-white dark:bg-[#121722] text-rose-700 dark:text-rose-300 font-semibold shadow-2xs"
                                   : "text-[#475569] dark:text-slate-300"
-                              }`}
+                                }`}
                             >
                               strcpy (Không kiểm tra)
                             </button>
                             <button
                               type="button"
                               onClick={() => setStackMitigated(true)}
-                              className={`px-2.5 py-1 rounded-md font-mono-tech text-[11px] whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                                stackMitigated
+                              className={`px-2.5 py-1 rounded-md font-mono-tech text-[11px] whitespace-nowrap shrink-0 cursor-pointer transition-colors ${stackMitigated
                                   ? "bg-white dark:bg-[#121722] text-emerald-700 dark:text-emerald-300 font-semibold shadow-2xs"
                                   : "text-[#475569] dark:text-slate-300"
-                              }`}
+                                }`}
                             >
                               strncpy + Bounds Check
                             </button>
@@ -888,13 +922,12 @@ export function LandingPage() {
                           return (
                             <div
                               key={slot.addr}
-                              className={`px-3.5 py-2.5 rounded-lg border flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-colors ${
-                                isCritical
+                              className={`px-3.5 py-2.5 rounded-lg border flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-colors ${isCritical
                                   ? "bg-rose-50/70 dark:bg-rose-950/25 border-rose-300 dark:border-rose-500/40"
                                   : slotAffected
-                                  ? "bg-amber-50/70 dark:bg-amber-950/20 border-amber-300 dark:border-amber-500/35"
-                                  : "bg-[#FAF9F6] dark:bg-[#0B0E14] border-[#E5E2DC] dark:border-white/[0.08]"
-                              }`}
+                                    ? "bg-amber-50/70 dark:bg-amber-950/20 border-amber-300 dark:border-amber-500/35"
+                                    : "bg-[#FAF9F6] dark:bg-[#0B0E14] border-[#E5E2DC] dark:border-white/[0.08]"
+                                }`}
                             >
                               <div className="flex items-center gap-3 min-w-0">
                                 <span className="font-mono-tech text-[11px] text-[#64748B] dark:text-slate-300 shrink-0">
@@ -911,11 +944,10 @@ export function LandingPage() {
                               </div>
 
                               <span
-                                className={`font-mono-tech text-[11px] font-semibold shrink-0 px-2 py-0.5 rounded ${
-                                  slotAffected
+                                className={`font-mono-tech text-[11px] font-semibold shrink-0 px-2 py-0.5 rounded ${slotAffected
                                     ? "bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200"
                                     : "bg-white dark:bg-[#121722] text-[#1D4ED8] dark:text-[#38BDF8] border border-[#E5E2DC] dark:border-white/[0.08]"
-                                }`}
+                                  }`}
                               >
                                 {slotAffected ? slot.overflowVal : slot.safeVal}
                               </span>
@@ -926,11 +958,10 @@ export function LandingPage() {
 
                       {/* Diagnostic Outcome */}
                       <div
-                        className={`p-3.5 rounded-lg border text-xs leading-relaxed flex items-start gap-2.5 ${
-                          isCorrupted
+                        className={`p-3.5 rounded-lg border text-xs leading-relaxed flex items-start gap-2.5 ${isCorrupted
                             ? "bg-rose-50 dark:bg-rose-950/25 border-rose-200 dark:border-rose-500/30 text-rose-900 dark:text-rose-200"
                             : "bg-emerald-50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-500/30 text-emerald-900 dark:text-emerald-200"
-                        }`}
+                          }`}
                       >
                         {isCorrupted ? (
                           <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
@@ -1157,11 +1188,10 @@ export function LandingPage() {
                       key={domain.key}
                       type="button"
                       onClick={() => setLabCategory(domain.key)}
-                      className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-sans font-medium transition-colors cursor-pointer ${
-                        active
+                      className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-sans font-medium transition-colors cursor-pointer ${active
                           ? "bg-white dark:bg-[#121722] text-[#1D4ED8] dark:text-[#38BDF8] font-semibold shadow-2xs"
                           : "text-[#475569] dark:text-slate-300 hover:text-[#0F172A] dark:hover:text-[#F1F5F9]"
-                      }`}
+                        }`}
                     >
                       {domain.label}
                     </button>
@@ -1259,7 +1289,7 @@ export function LandingPage() {
                 Tra cứu &amp; xác thực chứng chỉ kỹ năng số
               </h2>
               <p className="font-sans text-sm sm:text-base text-[#475569] dark:text-[#94A3B8] leading-relaxed">
-                Nhà tuyển dụng và đơn vị đào tạo có thể kiểm tra trực tiếp tính hợp lệ của chứng chỉ hoàn thành đồ án Capstone thông qua mã định danh và dấu vân tay băm SHA-256 / PGP.
+                Nhà tuyển dụng và đơn vị đào tạo có thể kiểm tra trực tiếp tính hợp lệ của chứng chỉ hoàn thành đồ án Capstone thông qua mã định danh và dấu vân tay băm Ed25519 / SHA-256.
               </p>
 
               {/* Sample Preview Card */}

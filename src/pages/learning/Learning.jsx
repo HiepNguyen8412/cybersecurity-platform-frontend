@@ -22,6 +22,7 @@ import {
 import { Badge, Button, CountUp } from "../../components/common"
 import useLearningStore from "../../stores/useLearningStore"
 import useNotificationStore from "../../stores/useNotificationStore"
+import useAuth from "../../hooks/useAuth"
 
 const CourseSyllabusDrawer = lazy(() =>
   import("./components/CourseSyllabusDrawer").then((m) => ({ default: m.CourseSyllabusDrawer }))
@@ -99,12 +100,19 @@ export function Learning() {
     userXp,
     fetchCoursesFromApi,
     fetchUserEnrollments,
+    fetchCourseDetails,
   } = useLearningStore()
+  const { isAuthenticated, isInitializing } = useAuth()
 
   useEffect(() => {
     fetchCoursesFromApi()
-    fetchUserEnrollments()
-  }, [fetchCoursesFromApi, fetchUserEnrollments])
+  }, [fetchCoursesFromApi])
+
+  useEffect(() => {
+    if (!isInitializing && isAuthenticated) {
+      fetchUserEnrollments()
+    }
+  }, [isInitializing, isAuthenticated, fetchUserEnrollments])
 
   const [activeCategory, setActiveCategory] = useState("all")
   const [searchQuery, setSearchQuery] = useState("")
@@ -142,11 +150,25 @@ export function Learning() {
   }, [courses])
 
   const toggleSyllabus = (modId) => {
+    const nextExpanded = !expandedSyllabus[modId]
     setExpandedSyllabus((prev) => ({
       ...prev,
-      [modId]: !prev[modId],
+      [modId]: nextExpanded,
     }))
+    if (nextExpanded) {
+      fetchCourseDetails(modId)
+    }
   }
+
+  const handleOpenDrawer = (mod) => {
+    setDrawerCourse(mod)
+    fetchCourseDetails(mod.id)
+  }
+
+  const activeDrawerCourse = useMemo(
+    () => (drawerCourse ? courses.find((c) => c.id === drawerCourse.id) || drawerCourse : null),
+    [courses, drawerCourse]
+  )
 
   const filteredModules = courses.filter((mod) => {
     const matchesCategory = activeCategory === "all" || mod.category === activeCategory
@@ -520,7 +542,7 @@ export function Learning() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <button
                         type="button"
-                        onClick={() => setDrawerCourse(mod)}
+                        onClick={() => handleOpenDrawer(mod)}
                         className="px-3 py-1.5 rounded-lg bg-[#F3F1EC] hover:bg-[#ECE9E2] dark:bg-[#161C2A] dark:hover:bg-[#1B2335] text-[#0F172A] dark:text-[#F1F5F9] font-mono-tech text-xs font-medium transition-colors cursor-pointer border border-[#E5E2DC] dark:border-white/[0.08] whitespace-nowrap"
                       >
                         Đề cương &amp; Capstone
@@ -929,8 +951,8 @@ export function Learning() {
       {/* Lazy-Loaded Modals */}
       <Suspense fallback={null}>
         <CourseSyllabusDrawer
-          course={drawerCourse}
-          isOpen={!!drawerCourse}
+          course={activeDrawerCourse}
+          isOpen={!!activeDrawerCourse}
           onClose={() => setDrawerCourse(null)}
         />
         <InteractiveLessonModal />

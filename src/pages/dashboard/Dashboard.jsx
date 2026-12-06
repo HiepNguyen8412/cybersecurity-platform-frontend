@@ -1,7 +1,6 @@
 import { useState, useEffect, useMemo } from "react"
 import { Loader2 } from "lucide-react"
 import useAuth from "../../hooks/useAuth"
-import useLabStore from "../../stores/useLabStore"
 import progressService from "../../services/progressService"
 import courseService from "../../services/courseService"
 import challengeService from "../../services/challengeService"
@@ -17,17 +16,6 @@ import {
   MitreRadarChart,
   ActivityHeatmapChart,
 } from "./components"
-import {
-  mockNextStep,
-  mockLearningOverview,
-  mockLearningPaths,
-  mockRecommendedContent,
-  mockSkillOverview,
-  mockRecentActivity,
-  mockAIMentorGuidance,
-  mockMitreRadarData,
-  mockWeeklyActivity,
-} from "../../data/dashboardMockData"
 
 function unwrapList(res) {
   if (!res?.success || !res.data) return []
@@ -62,19 +50,29 @@ function buildStagesFromProgress(progress) {
     let status = "upcoming"
     if (pct >= thresholds[index]) {
       status = "completed"
-    } else if (pct > prevThreshold || (pct === 0 && index === 0)) {
-      status = pct > 0 ? "in-progress" : "upcoming"
+    } else if (pct > prevThreshold) {
+      status = "in-progress"
     }
     return { id: index + 1, name, status }
   })
 }
 
-export function Dashboard() {
-  const { user, isInitializing } = useAuth()
-  const completedLabs = useLabStore((state) => state.completedLabs)
-  const userPoints = useLabStore((state) => state.userPoints)
-  const syncSolvedLabs = useLabStore((state) => state.syncSolvedLabs)
+function formatActivityTimestamp(raw) {
+  if (!raw) return "Vừa xong"
+  const date = new Date(raw)
+  if (Number.isNaN(date.getTime())) return String(raw)
+  return new Intl.DateTimeFormat("vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date)
+}
 
+export function Dashboard() {
+  const { user, isAuthenticated, isInitializing } = useAuth()
+
+  const [summary, setSummary] = useState(null)
   const [enrollments, setEnrollments] = useState([])
   const [courses, setCourses] = useState([])
   const [challenges, setChallenges] = useState([])
@@ -91,39 +89,38 @@ export function Dashboard() {
     let isMounted = true
 
     async function loadUserTelemetry() {
-      const [enrollResult, courseResult, challengeResult] = await Promise.allSettled([
-        progressService.getMyEnrollments(),
+      const requests = [
+        isAuthenticated ? progressService.getSummary() : Promise.resolve({ success: false }),
+        isAuthenticated ? progressService.getMyEnrollments() : Promise.resolve({ success: false }),
         courseService.getCourses(),
         challengeService.getChallenges(),
-      ])
+      ]
+
+      const [summaryResult, enrollResult, courseResult, challengeResult] =
+        await Promise.allSettled(requests)
 
       if (!isMounted) return
 
       let anyLiveSuccess = false
 
+      if (summaryResult.status === "fulfilled" && summaryResult.value?.success && summaryResult.value.data) {
+        setSummary(summaryResult.value.data)
+        anyLiveSuccess = true
+      }
+
       if (enrollResult.status === "fulfilled" && enrollResult.value?.success) {
-        const list = unwrapList(enrollResult.value)
-        setEnrollments(list)
+        setEnrollments(unwrapList(enrollResult.value))
         anyLiveSuccess = true
       }
 
       if (courseResult.status === "fulfilled" && courseResult.value?.success) {
-        const list = unwrapList(courseResult.value)
-        setCourses(list)
+        setCourses(unwrapList(courseResult.value))
         anyLiveSuccess = true
       }
 
       if (challengeResult.status === "fulfilled" && challengeResult.value?.success) {
-        const list = unwrapList(challengeResult.value)
-        setChallenges(list)
+        setChallenges(unwrapList(challengeResult.value))
         anyLiveSuccess = true
-
-        const solvedIds = list
-          .filter((item) => Boolean(item.solved))
-          .map((item) => item.slug || `lab-${item.id}`)
-        if (solvedIds.length > 0) {
-          syncSolvedLabs(solvedIds)
-        }
       }
 
       if (anyLiveSuccess) {
@@ -136,13 +133,12 @@ export function Dashboard() {
     return () => {
       isMounted = false
     }
-  }, [syncSolvedLabs])
+  }, [isAuthenticated])
 
-  // Map khóa học thực tế từ Backend kết hợp dữ liệu ghi danh, dự phòng sạch bằng mockLearningPaths
   const learningPaths = useMemo(() => {
-    if (courses.length === 0) return mockLearningPaths
+    if (courses.length === 0) return []
 
-    return courses.map((course, idx) => {
+    return courses.map((course) => {
       const matchedEnrollment = enrollments.find(
         (e) => e.courseId === course.id || (course.slug && e.courseSlug === course.slug)
       )
@@ -154,12 +150,12 @@ export function Dashboard() {
         stages.find((s) => s.status === "in-progress") ||
         stages.find((s) => s.status === "upcoming") ||
         stages[stages.length - 1]
-      const totalLessons = Number(matchedEnrollment?.totalLessons) || 12
+      const totalLessons = Number(matchedEnrollment?.totalLessons) || 0
 
       return {
         id: course.slug || `course-${course.id}`,
         title: course.title,
-        isCurrent: Boolean(matchedEnrollment) || (enrollments.length === 0 && idx === 0),
+        isCurrent: Boolean(matchedEnrollment),
         description:
           course.description ||
           "Chương trình đào tạo an ninh mạng chuyên sâu kết hợp phân tích học thuật và thực nghiệm cô lập.",
@@ -169,8 +165,8 @@ export function Dashboard() {
         totalStages: stages.length,
         completedStages,
         stages,
-        modulesCount: Math.max(4, Math.ceil(totalLessons / 3)),
-        labsCount: Math.max(4, Math.ceil(totalLessons / 2)),
+        modulesCount: totalLessons > 0 ? Math.max(1, Math.ceil(totalLessons / 3)) : 0,
+        labsCount: totalLessons > 0 ? Math.max(1, Math.ceil(totalLessons / 2)) : 0,
         estimatedHours: diffMeta.hours,
         ctaLabel: matchedEnrollment ? "Tiếp tục lộ trình" : "Khám phá học phần",
         ctaPath: "/learning",
@@ -178,137 +174,118 @@ export function Dashboard() {
     })
   }, [courses, enrollments])
 
-  // Tính toán 4 chỉ số KPI tổng quan (luôn là mảng 4 phần tử ổn định)
+  const totalXp = Number(summary?.totalXp ?? 0)
+  const streakDays = Number(summary?.streakDays ?? 0)
+
   const overviewStats = useMemo(() => {
-    const hasEnrollmentData = enrollments.length > 0
-    const hasCourseCatalog = courses.length > 0
-    const hasChallengeData = challenges.length > 0
+    const totalLessons = Number(summary?.totalLessons ?? 0)
+    const doneLessons = Number(summary?.completedLessons ?? 0)
+    const percentage = Number(summary?.percentage ?? 0)
+    const completedCoursesCount =
+      summary?.completedCoursesCount ??
+      enrollments.filter((item) => Number(item.progressPercentage) >= 100 || item.status === "COMPLETED").length
+    const totalCatalog = courses.length
+    const solvedCount =
+      summary?.solvedLabsCount ?? challenges.filter((c) => Boolean(c.solved)).length
 
-    // 1. Tiến độ tổng thể
-    let progressStat = mockLearningOverview[0]
-    if (hasEnrollmentData) {
-      const totalLessons = enrollments.reduce((sum, item) => sum + (Number(item.totalLessons) || 0), 0)
-      const doneLessons = enrollments.reduce(
-        (sum, item) => sum + (Number(item.completedLessons) || 0),
-        0
-      )
-      const avgPct =
-        totalLessons > 0
-          ? Math.round((doneLessons / totalLessons) * 100)
-          : Math.round(
-              enrollments.reduce((sum, item) => sum + (Number(item.progressPercentage) || 0), 0) /
-                enrollments.length
-            )
-
-      progressStat = {
-        ...mockLearningOverview[0],
-        value: avgPct,
+    return [
+      {
+        id: "progress",
+        label: "Tiến độ tổng thể",
+        value: percentage,
+        unit: "%",
         subtitle: `Trên ${enrollments.length} học phần đã ghi danh`,
-        trend: totalLessons > 0 ? `${doneLessons}/${totalLessons} bài học` : "Đang cập nhật",
-      }
-    }
-
-    // 2. Học phần hoàn thành
-    let coursesStat = mockLearningOverview[1]
-    if (hasEnrollmentData || hasCourseCatalog) {
-      const completedCoursesCount = enrollments.filter(
-        (item) => Number(item.progressPercentage) >= 100 || item.status === "COMPLETED"
-      ).length
-      const totalCatalog = courses.length || Math.max(enrollments.length, 4)
-
-      coursesStat = {
-        ...mockLearningOverview[1],
+        trend: totalLessons > 0 ? `${doneLessons}/${totalLessons} bài học` : "0/0 bài học",
+        iconName: "TrendingUp",
+        color: "blue",
+      },
+      {
+        id: "courses",
+        label: "Học phần hoàn thành",
         value: completedCoursesCount,
+        unit: "",
         subtitle: `${completedCoursesCount} hoàn thành · ${enrollments.length}/${totalCatalog} đã ghi danh`,
         trend:
           enrollments.length > 0
             ? `${enrollments.length} học phần đang học`
-            : `${totalCatalog} học phần sẵn có`,
-      }
-    }
-
-    // 3. Phòng Lab đã vượt qua (kết hợp dữ liệu challengeService và useLabStore)
-    let labsStat = {
-      ...mockLearningOverview[2],
-      value:
-        completedLabs.length > 1
-          ? mockLearningOverview[2].value + (completedLabs.length - 1)
-          : mockLearningOverview[2].value,
-      trend: `${userPoints.toLocaleString("vi-VN")} XP tích lũy`,
-    }
-
-    if (hasChallengeData) {
-      const solvedSet = new Set(completedLabs)
-      const solvedCount = challenges.filter(
-        (c) =>
-          Boolean(c.solved) ||
-          (c.slug && solvedSet.has(c.slug)) ||
-          solvedSet.has(String(c.id)) ||
-          solvedSet.has(`lab-${c.id}`)
-      ).length
-
-      labsStat = {
-        ...mockLearningOverview[2],
+            : totalCatalog > 0
+            ? `${totalCatalog} học phần sẵn có`
+            : "Chưa ghi danh",
+        iconName: "BookOpen",
+        color: "emerald",
+      },
+      {
+        id: "labs",
+        label: "Phòng Lab đã vượt qua",
         value: solvedCount,
+        unit: "",
         subtitle: `${solvedCount} trên ${challenges.length} phòng thí nghiệm CTF`,
-        trend: `${userPoints.toLocaleString("vi-VN")} XP tích lũy`,
-      }
-    }
+        trend: `${totalXp.toLocaleString("vi-VN")} XP tích lũy`,
+        iconName: "FlaskConical",
+        color: "amber",
+      },
+      {
+        id: "streak",
+        label: "Chuỗi ngày nghiên cứu",
+        value: streakDays,
+        unit: " ngày",
+        subtitle: "Hoạt động liên tục từ cơ sở dữ liệu",
+        trend: streakDays > 0 ? "Đang duy trì nhịp độ" : "Chưa có hoạt động",
+        iconName: "Flame",
+        color: "amber",
+      },
+    ]
+  }, [summary, enrollments, courses.length, challenges, totalXp, streakDays])
 
-    // 4. Chuỗi ngày nghiên cứu
-    const streakStat = mockLearningOverview[3]
-
-    return [progressStat, coursesStat, labsStat, streakStat]
-  }, [enrollments, courses, challenges, completedLabs, userPoints])
-
-  // Tính toán thẻ Bước tiếp theo đề xuất
   const nextStepData = useMemo(() => {
     if (enrollments.length > 0) {
       const activeEnrollment =
         enrollments.find((e) => e.progressPercentage > 0 && e.progressPercentage < 100) ||
         enrollments[0]
-      const totalLessons = Number(activeEnrollment.totalLessons) || 6
+      const totalLessons = Number(activeEnrollment.totalLessons) || 0
       const completedLessons = Number(activeEnrollment.completedLessons) || 0
       const progressPct = Number(activeEnrollment.progressPercentage) || 0
 
       return {
-        ...mockNextStep,
         type: "Học phần đang theo học",
-        courseTitle: activeEnrollment.courseTitle || mockNextStep.courseTitle,
+        mitreCode: "NIST NICE · Đã đồng bộ",
+        cweCode: "COURSE",
+        courseTitle: activeEnrollment.courseTitle || "Học phần của bạn",
         lessonTitle: `Tiếp tục chuyên đề: ${activeEnrollment.courseTitle || "An ninh ứng dụng"}`,
         description:
-          "Tiến độ học phần của bạn đã được đồng bộ với máy chủ. Tiếp tục hoàn thành bài giảng tiếp theo và thực hành trên môi trường Lab cô lập.",
+          "Tiến độ học phần của bạn được đồng bộ trực tiếp với máy chủ. Tiếp tục hoàn thành bài giảng tiếp theo và thực hành trên môi trường Lab cô lập.",
         progress: progressPct,
-        currentTopic: `Đã hoàn thành ${completedLessons}/${totalLessons} bài học trong học phần`,
+        currentTopic:
+          totalLessons > 0
+            ? `Đã hoàn thành ${completedLessons}/${totalLessons} bài học trong học phần`
+            : "Sẵn sàng bắt đầu bài học đầu tiên",
         nextObjectiveLabel:
-          completedLessons < totalLessons
+          totalLessons > 0 && completedLessons < totalLessons
             ? `Mục tiêu kế tiếp: Hoàn thành bài ${completedLessons + 1}/${totalLessons}`
             : "Mục tiêu kế tiếp: Thực hiện đồ án kiểm chứng cuối khóa",
         completedObjectives: completedLessons,
         totalObjectives: totalLessons,
+        estimatedTime: "Khoảng 30 phút",
         primaryAction: { label: "Tiếp tục học phần", path: "/learning" },
         secondaryAction: { label: "Mở phòng Lab", path: "/labs" },
       }
     }
 
     if (challenges.length > 0) {
-      const solvedSet = new Set(completedLabs)
-      const nextChallenge =
-        challenges.find(
-          (c) => !c.solved && !solvedSet.has(c.slug) && !solvedSet.has(`lab-${c.id}`)
-        ) || challenges[0]
+      const nextChallenge = challenges.find((c) => !c.solved) || challenges[0]
       const diffMeta = normalizeCourseDifficulty(nextChallenge.difficulty)
 
       return {
-        ...mockNextStep,
         type: "Phòng Lab CTF đề xuất",
         mitreCode: "MITRE ATT&CK · Thực chiến",
         cweCode: nextChallenge.category ? String(nextChallenge.category).toUpperCase() : "CTF",
         courseTitle: `Thử thách mức độ ${diffMeta.label}`,
         lessonTitle: nextChallenge.title,
-        description: nextChallenge.description || mockNextStep.description,
-        progress: nextChallenge.solved ? 100 : 25,
-        currentTopic: `Thưởng hoàn thành: +${nextChallenge.points || 400} XP`,
+        description:
+          nextChallenge.description ||
+          "Phân tích lỗ hổng và xác thực Flag trong môi trường Sandbox cô lập.",
+        progress: nextChallenge.solved ? 100 : 0,
+        currentTopic: `Thưởng hoàn thành: +${nextChallenge.points || 0} XP`,
         nextObjectiveLabel: "Mục tiêu kế tiếp: Phân tích lỗ hổng và xác thực Flag",
         completedObjectives: nextChallenge.solved ? 1 : 0,
         totalObjectives: 1,
@@ -318,15 +295,26 @@ export function Dashboard() {
       }
     }
 
-    return mockNextStep
-  }, [enrollments, challenges, completedLabs])
-
-  // Danh sách học phần & phòng Lab đề xuất từ API thực tế hoặc fallback
-  const recommendedItems = useMemo(() => {
-    if (courses.length === 0 && challenges.length === 0) {
-      return mockRecommendedContent
+    return {
+      type: "Khởi đầu hành trình",
+      mitreCode: "NIST NICE · CyberPath",
+      cweCode: "START",
+      courseTitle: "Chưa ghi danh học phần nào",
+      lessonTitle: "Khám phá danh mục khóa học & phòng thí nghiệm",
+      description:
+        "Bạn chưa ghi danh khóa học hoặc hoàn thành bài thực hành nào. Hãy chọn một lộ trình để bắt đầu tích lũy XP và theo dõi tiến độ.",
+      progress: 0,
+      currentTopic: "0/0 bài học đã hoàn thành",
+      nextObjectiveLabel: "Mục tiêu kế tiếp: Ghi danh khóa học đầu tiên",
+      completedObjectives: 0,
+      totalObjectives: 0,
+      estimatedTime: "Linh hoạt",
+      primaryAction: { label: "Khám phá giáo trình", path: "/learning" },
+      secondaryAction: { label: "Xem phòng Lab", path: "/labs" },
     }
+  }, [enrollments, challenges])
 
+  const recommendedItems = useMemo(() => {
     const liveItems = []
 
     courses.slice(0, 2).forEach((course) => {
@@ -354,13 +342,9 @@ export function Dashboard() {
       })
     })
 
-    const solvedSet = new Set(completedLabs)
     challenges.slice(0, 2).forEach((ch) => {
       const diffMeta = normalizeCourseDifficulty(ch.difficulty)
-      const isSolved =
-        Boolean(ch.solved) ||
-        (ch.slug && solvedSet.has(ch.slug)) ||
-        solvedSet.has(`lab-${ch.id}`)
+      const isSolved = Boolean(ch.solved)
 
       liveItems.push({
         id: `challenge-${ch.id}`,
@@ -372,7 +356,7 @@ export function Dashboard() {
         typeKey: "lab",
         difficulty: diffMeta.label,
         difficultyKey: diffMeta.key,
-        duration: `${ch.points || 400} XP`,
+        duration: `${ch.points || 0} XP`,
         progress: isSolved ? 100 : 0,
         status: isSolved ? "Hoàn thành" : "Chưa bắt đầu",
         ctaLabel: isSolved ? "Xem lại Lab" : "Mở Lab",
@@ -380,20 +364,83 @@ export function Dashboard() {
       })
     })
 
-    if (liveItems.length < 4) {
-      const existingTitles = new Set(liveItems.map((i) => i.title.toLowerCase()))
-      for (const fallback of mockRecommendedContent) {
-        if (liveItems.length >= 4) break
-        if (!existingTitles.has(fallback.title.toLowerCase())) {
-          liveItems.push(fallback)
+    return liveItems
+  }, [courses, challenges, enrollments])
+
+  const recentActivities = useMemo(() => {
+    const items = Array.isArray(summary?.recentActivities) ? summary.recentActivities : []
+    return items.map((item) => ({
+      id: item.id,
+      type: item.type || "course",
+      iconName: item.type === "lab" ? "FlaskConical" : "CheckCircle2",
+      title: item.title,
+      description: item.description,
+      timestamp: formatActivityTimestamp(item.occurredAt),
+      badgeText: item.badgeText,
+      badgeVariant: item.type === "lab" ? "primary" : "success",
+    }))
+  }, [summary])
+
+  const mitreRadarData = useMemo(() => {
+    const domains = [
+      { key: "web", domain: "Web & App", fullLabel: "Bảo mật Ứng dụng Web" },
+      { key: "soc", domain: "SOC & SIEM", fullLabel: "Phòng thủ SOC & SIEM" },
+      { key: "network", domain: "Mạng & PCAP", fullLabel: "Pháp chứng Mạng" },
+      { key: "cloud", domain: "Cloud IAM", fullLabel: "Bảo mật Đám mây" },
+      { key: "reverse", domain: "Reverse/Pwn", fullLabel: "Dịch ngược & Khai thác" },
+    ]
+    return domains.map((d) => {
+      const matchingChallenges = challenges.filter(
+        (c) => String(c.category || "").toLowerCase() === d.key
+      )
+      const solvedInDomain = matchingChallenges.filter((c) => Boolean(c.solved)).length
+      const score =
+        matchingChallenges.length > 0
+          ? Math.round((solvedInDomain / matchingChallenges.length) * 100)
+          : 0
+      return {
+        domain: d.domain,
+        fullLabel: d.fullLabel,
+        score,
+      }
+    })
+  }, [challenges])
+
+  const weeklyActivityData = useMemo(() => {
+    const dayLabels = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"]
+    const orderedLabels = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"]
+    const buckets = new Map(orderedLabels.map((d) => [d, { day: d, hours: 0, labs: 0 }]))
+    const items = Array.isArray(summary?.recentActivities) ? summary.recentActivities : []
+
+    items.forEach((item) => {
+      if (!item.occurredAt) return
+      const dt = new Date(item.occurredAt)
+      if (Number.isNaN(dt.getTime())) return
+      const label = dayLabels[dt.getDay()]
+      const entry = buckets.get(label)
+      if (entry) {
+        entry.hours = Number((entry.hours + 0.5).toFixed(1))
+        if (item.type === "lab") {
+          entry.labs += 1
         }
       }
-    }
+    })
 
-    return liveItems
-  }, [courses, challenges, enrollments, completedLabs])
+    return orderedLabels.map((d) => buckets.get(d))
+  }, [summary])
 
-  const currentPath = learningPaths.find((p) => p.isCurrent) || learningPaths[0]
+  const skillOverviewData = useMemo(() => {
+    return enrollments.slice(0, 5).map((e) => ({
+      id: `skill-course-${e.courseId}`,
+      name: e.courseTitle,
+      code: e.courseSlug || `COURSE-${e.courseId}`,
+      progress: Number(e.progressPercentage) || 0,
+      completedItems: Number(e.completedLessons) || 0,
+      totalItems: Number(e.totalLessons) || 0,
+    }))
+  }, [enrollments])
+
+  const currentPath = learningPaths.find((p) => p.isCurrent)
 
   if (isInitializing) {
     return (
@@ -418,9 +465,9 @@ export function Dashboard() {
       {/* 1. Phần đầu trang chào mừng & ngữ cảnh */}
       <DashboardHeader
         userName={learnerName}
-        streakDays={7}
-        activePathTitle={currentPath?.title || "Chuyên viên Phân tích An ninh SOC"}
-        userPoints={userPoints}
+        streakDays={streakDays}
+        activePathTitle={currentPath?.title || "Chưa ghi danh học phần"}
+        userPoints={totalXp}
         isLiveSynced={isLiveSynced}
       />
 
@@ -432,8 +479,8 @@ export function Dashboard() {
 
       {/* 4. Biểu đồ năng lực MITRE ATT&CK & nhịp độ học tập tuần */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <MitreRadarChart data={mockMitreRadarData} />
-        <ActivityHeatmapChart data={mockWeeklyActivity} streakDays={7} />
+        <MitreRadarChart data={mitreRadarData} />
+        <ActivityHeatmapChart data={weeklyActivityData} streakDays={streakDays} />
       </div>
 
       {/* 5. Bố cục hai cột chính: Lộ trình & Đề xuất (7 cột) / Trợ lý AI, Năng lực & Nhật ký (5 cột) */}
@@ -444,9 +491,9 @@ export function Dashboard() {
         </div>
 
         <div className="lg:col-span-5 space-y-6">
-          <AIMentorCard guidance={mockAIMentorGuidance} />
-          <SkillOverview skills={mockSkillOverview} />
-          <RecentActivity activities={mockRecentActivity} />
+          <AIMentorCard />
+          <SkillOverview skills={skillOverviewData} />
+          <RecentActivity activities={recentActivities} />
         </div>
       </div>
     </div>

@@ -14,9 +14,9 @@ function getGreetingByHour() {
  */
 export function DashboardHeader({
   userName = "Nghiên cứu viên CyberPath",
-  streakDays = 7,
-  activePathTitle = "Chuyên viên Phân tích An ninh SOC",
-  userPoints = null,
+  streakDays = 0,
+  activePathTitle = "Chưa ghi danh học phần",
+  userPoints = 0,
   isLiveSynced = false,
   className = "",
 }) {

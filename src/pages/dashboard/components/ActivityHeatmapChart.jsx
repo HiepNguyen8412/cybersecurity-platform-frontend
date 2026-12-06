@@ -10,7 +10,16 @@ import {
 } from "recharts"
 import { Activity, Flame } from "lucide-react"
 import useThemeStore from "../../../stores/useThemeStore"
-import { mockWeeklyActivity } from "../../../data/dashboardMockData"
+
+const EMPTY_WEEKLY_ACTIVITY = [
+  { day: "T2", hours: 0, labs: 0 },
+  { day: "T3", hours: 0, labs: 0 },
+  { day: "T4", hours: 0, labs: 0 },
+  { day: "T5", hours: 0, labs: 0 },
+  { day: "T6", hours: 0, labs: 0 },
+  { day: "T7", hours: 0, labs: 0 },
+  { day: "CN", hours: 0, labs: 0 },
+]
 
 function renderWeeklyTooltip({ active, payload, label, isDark }) {
   if (!active || !payload || !payload.length) return null
@@ -40,15 +49,15 @@ function renderWeeklyTooltip({ active, payload, label, isDark }) {
  * Hiệu chỉnh màu sắc chuẩn xác cho Editorial Light và Deep Obsidian Dark.
  */
 export function ActivityHeatmapChart({
-  data = mockWeeklyActivity,
-  streakDays = 7,
+  data = [],
+  streakDays = 0,
   weeklyGoalHours = 20,
   className = "",
 }) {
   const theme = useThemeStore((state) => state.theme)
   const isDark = theme === "dark"
 
-  const chartData = data && data.length > 0 ? data : mockWeeklyActivity
+  const chartData = Array.isArray(data) && data.length > 0 ? data : EMPTY_WEEKLY_ACTIVITY
 
   const summary = useMemo(() => {
     const totalHours = chartData.reduce((sum, item) => sum + (Number(item.hours) || 0), 0)

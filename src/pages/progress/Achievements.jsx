@@ -10,7 +10,6 @@ import {
   Copy,
   RefreshCw,
   ShieldAlert,
-  Info,
   ChevronDown,
   ChevronUp,
   FileKey2,
@@ -22,138 +21,65 @@ import {
 } from "lucide-react"
 import { Card, Button, CountUp } from "../../components/common"
 import certificationService from "../../services/certificationService"
-import useLearningStore from "../../stores/useLearningStore"
-import useLabStore from "../../stores/useLabStore"
+import progressService from "../../services/progressService"
+import courseService from "../../services/courseService"
+import challengeService from "../../services/challengeService"
+import useAuth from "../../hooks/useAuth"
 
-const OFFLINE_SAMPLE_CERTIFICATES = [
-  {
-    id: "sample-cert-01",
-    certificateCode: "CP-2026-WEB-8F4C3E19",
-    courseTitle: "Chuyên đề Bảo mật Ứng dụng Web & Phòng thủ AST (OWASP ASVS v4.0)",
-    recipientName: "Nghiên cứu viên CyberPath (Mẫu)",
-    issueDate: "2026-10-18T14:30:00",
-    sha256Hash: "8f4c92a1b7e04d31c9a5e6f8120934bc7d5a8e1120c4f9b3a6d108e29f4a3e19",
-    pgpSignature: `-----BEGIN PGP SIGNED MESSAGE-----
-Hash: SHA256
-
-Certificate Serial: CP-2026-WEB-8F4C3E19
-Specialization: Bảo mật Ứng dụng Web & Phòng thủ AST (OWASP ASVS v4.0)
-Integrity Hash: 8f4c92a1b7e04d31c9a5e6f8120934bc7d5a8e1120c4f9b3a6d108e29f4a3e19
-Issuer: CyberPath Academic Security Registry (Offline Sample)
------BEGIN PGP SIGNATURE-----
-Version: GnuPG v2.4 (CyberPath-Academic-CA)
-
-wsBzBAEBCAAGBQJkOGY4Q0FGQkFBQUJGUzRDOEJGRTJBMTE0MDk3Q0Q5MUQ4RTQ=
------END PGP SIGNATURE-----`,
-    revoked: false,
-    accreditation: "Đối chiếu chuẩn OWASP ASVS v4.0 · CWE-89 / CWE-79 · NIST NICE",
-    skills: ["Tham số hóa SQLi", "Kiểm toán DOM XSS", "Chính sách CSP", "Xác thực JWT"],
-    isSample: true,
-  },
-  {
-    id: "sample-cert-02",
-    certificateCode: "CP-2026-SOC-4A91D20B",
-    courseTitle: "Chuyên viên Giám sát SOC & Điều tra Sự cố MITRE ATT&CK",
-    recipientName: "Nghiên cứu viên CyberPath (Mẫu)",
-    issueDate: "2026-11-02T09:15:00",
-    sha256Hash: "4a91d20b6c8841fa9302e571bc4928d0a1f73c68b2e5094dc813a7f26e9b4d0b",
-    pgpSignature: `-----BEGIN PGP SIGNED MESSAGE-----
-Hash: SHA256
-
-Certificate Serial: CP-2026-SOC-4A91D20B
-Specialization: Giám sát SOC & Điều tra Sự cố MITRE ATT&CK
-Integrity Hash: 4a91d20b6c8841fa9302e571bc4928d0a1f73c68b2e5094dc813a7f26e9b4d0b
-Issuer: CyberPath Academic Security Registry (Offline Sample)
------BEGIN PGP SIGNATURE-----
-Version: GnuPG v2.4 (CyberPath-Academic-CA)
-
-wsBzBAEBCAAGBQJkNEE5RjRCQTEyODlDRjEwMkU4NDc1Q0I5QTMyMUY4MDJFMTA=
------END PGP SIGNATURE-----`,
-    revoked: false,
-    accreditation: "Đối chiếu khung NIST NICE SP 800-181 · MITRE ATT&CK",
-    skills: ["Tương quan SIEM", "Nhật ký Sysmon", "Quy tắc Suricata IDS", "Ứng cứu Sự cố"],
-    isSample: true,
-  },
-]
-
-const BASELINE_COMPETENCY_BADGES = [
+const COMPETENCY_BADGES = [
   {
     id: "b1",
     title: "Kiểm toán & Vá lỗ hổng Injection Web",
-    domainKey: "web",
+    domainKeys: ["web"],
     standard: "CWE-89 · CWE-79 · OWASP A03",
     tier: "Bậc 2",
-    baselineUnlocked: true,
-    baselineProgress: 100,
-    earnedDate: "04/10/2026",
     description:
-      "Hoàn thành khai thác có kiểm soát và chuẩn hóa mã vá bằng Prepared Statements / DOM isolation trên 10 ứng dụng thử nghiệm.",
-    xp: "+500 XP",
+      "Hoàn thành học phần Bảo mật Web hoặc giải thành công thử thách CTF thuộc nhóm lỗ hổng ứng dụng Web.",
   },
   {
     id: "b2",
     title: "Pháp chứng Lưu lượng Gói tin Mạng",
-    domainKey: "network",
+    domainKeys: ["network"],
     standard: "PCAP · MITRE T1040",
     tier: "Bậc 2",
-    baselineUnlocked: true,
-    baselineProgress: 100,
-    earnedDate: "01/10/2026",
     description:
-      "Tái cấu trúc luồng dữ liệu trích xuất từ tệp bắt gói tin thô PCAP bằng Wireshark và tshark, phát hiện kênh ngầm DNS.",
-    xp: "+450 XP",
+      "Hoàn thành học phần Điều tra Gói tin Mạng hoặc giải thành công thử thách phân tích lưu lượng PCAP.",
   },
   {
     id: "b3",
     title: "Kỹ sư Giám sát SIEM & Quy tắc Sigma",
-    domainKey: "defensive",
+    domainKeys: ["defensive", "soc"],
     standard: "Sigma · MITRE ATT&CK",
     tier: "Bậc 1",
-    baselineUnlocked: true,
-    baselineProgress: 100,
-    earnedDate: "25/09/2026",
     description:
-      "Biên soạn quy tắc tương quan sự kiện trên Elastic SIEM và phân tích nhật ký Sysmon phát hiện di chuyển ngang.",
-    xp: "+400 XP",
+      "Hoàn thành học phần Vận hành SOC / SIEM hoặc giải thành công thử thách phòng thủ và săn lùng mối đe dọa.",
   },
   {
     id: "b4",
     title: "Mật mã học Ứng dụng & Giao thức TLS 1.3",
-    domainKey: "network",
+    domainKeys: ["crypto"],
     standard: "RFC 8446 · PKI · SHA-256",
     tier: "Bậc 2",
-    baselineUnlocked: true,
-    baselineProgress: 100,
-    earnedDate: "18/09/2026",
     description:
-      "Làm chủ hạ tầng khóa công khai PKI, quy trình bắt tay TLS 1.3 (ECDHE / HKDF) và kiểm toán lỗi nhầm lẫn thuật toán JWT.",
-    xp: "+600 XP",
+      "Hoàn thành các thử thách mật mã học ứng dụng và kiểm toán cơ chế xác thực chữ ký số.",
   },
   {
     id: "b5",
     title: "Kiểm toán Danh tính & Phân quyền Cloud IAM",
-    domainKey: "cloud",
+    domainKeys: ["cloud"],
     standard: "AWS STS · IMDSv2 · NIST NICE",
     tier: "Bậc 3",
-    baselineUnlocked: false,
-    baselineProgress: 45,
-    earnedDate: null,
     description:
-      "Phát hiện và khắc phục 5 chuỗi leo thang đặc quyền IAM PassRole, AssumeRole và chặn truy cập AWS Metadata IMDSv1.",
-    xp: "+800 XP",
+      "Hoàn thành học phần Bảo mật Hạ tầng Đám mây hoặc giải thành công thử thách Cloud IAM.",
   },
   {
     id: "b6",
     title: "Khai thác Bộ nhớ & Dịch ngược Nhị phân",
-    domainKey: "reverse",
+    domainKeys: ["reverse", "pwn"],
     standard: "CWE-121 · x86_64 · ROP",
     tier: "Bậc 3",
-    baselineUnlocked: false,
-    baselineProgress: 20,
-    earnedDate: null,
     description:
-      "Phân tích cấu trúc khung ngăn xếp x86_64, cơ chế Stack Canary / NX và kiểm toán lỗi tràn bộ đệm trong mã nguồn C.",
-    xp: "+1.000 XP",
+      "Hoàn thành học phần hoặc thử thách phân tích nhị phân, dịch ngược mã nguồn và an toàn bộ nhớ.",
   },
 ]
 
@@ -180,48 +106,82 @@ function truncateHash(hash) {
   return `${hash.slice(0, 14)}…${hash.slice(-10)}`
 }
 
+function unwrapList(res) {
+  if (!res?.success || !res.data) return []
+  if (Array.isArray(res.data)) return res.data
+  if (Array.isArray(res.data.content)) return res.data.content
+  return []
+}
+
 export function Achievements() {
-  const { courses, completedLessons } = useLearningStore()
-  const { completedLabs } = useLabStore()
+  const { isAuthenticated } = useAuth()
 
   const [certificates, setCertificates] = useState([])
-  const [sourceMode, setSourceMode] = useState("loading") // "loading" | "official" | "official_empty" | "offline_sample"
-  const [showSampleWhenEmpty, setShowSampleWhenEmpty] = useState(false)
-  const [expandedPgpIds, setExpandedPgpIds] = useState({})
+  const [enrollments, setEnrollments] = useState([])
+  const [courses, setCourses] = useState([])
+  const [challenges, setChallenges] = useState([])
+  const [totalXp, setTotalXp] = useState(0)
+  const [sourceMode, setSourceMode] = useState("loading") // "loading" | "official" | "official_empty"
+  const [expandedSigIds, setExpandedSigIds] = useState({})
   const [activeCategory, setActiveCategory] = useState("all")
   const [copiedId, setCopiedId] = useState(null)
 
-  const fetchMyCertificates = useCallback(async () => {
+  const fetchAchievementsData = useCallback(async () => {
     setSourceMode("loading")
     try {
-      const data = await certificationService.getMyCertificates()
-      if (Array.isArray(data) && data.length > 0) {
-        setCertificates(data)
+      const [certRes, summaryRes, enrollRes, courseRes, challengeRes] = await Promise.allSettled([
+        isAuthenticated ? certificationService.getMyCertificates() : Promise.resolve([]),
+        isAuthenticated ? progressService.getSummary() : Promise.resolve({ success: false }),
+        isAuthenticated ? progressService.getMyEnrollments() : Promise.resolve({ success: false }),
+        courseService.getCourses(),
+        challengeService.getChallenges(),
+      ])
+
+      const certData = certRes.status === "fulfilled" ? certRes.value : []
+      if (Array.isArray(certData) && certData.length > 0) {
+        setCertificates(certData)
         setSourceMode("official")
-      } else if (Array.isArray(data)) {
+      } else {
         setCertificates([])
         setSourceMode("official_empty")
+      }
+
+      if (summaryRes.status === "fulfilled" && summaryRes.value?.success && summaryRes.value.data) {
+        setTotalXp(Number(summaryRes.value.data.totalXp ?? 0))
       } else {
-        setCertificates(OFFLINE_SAMPLE_CERTIFICATES)
-        setSourceMode("offline_sample")
+        setTotalXp(0)
+      }
+
+      if (enrollRes.status === "fulfilled" && enrollRes.value?.success) {
+        setEnrollments(unwrapList(enrollRes.value))
+      } else {
+        setEnrollments([])
+      }
+
+      if (courseRes.status === "fulfilled" && courseRes.value?.success) {
+        setCourses(unwrapList(courseRes.value))
+      }
+
+      if (challengeRes.status === "fulfilled" && challengeRes.value?.success) {
+        setChallenges(unwrapList(challengeRes.value))
       }
     } catch {
-      setCertificates(OFFLINE_SAMPLE_CERTIFICATES)
-      setSourceMode("offline_sample")
+      setCertificates([])
+      setSourceMode("official_empty")
     }
-  }, [])
+  }, [isAuthenticated])
 
   useEffect(() => {
     let active = true
     const run = async () => {
       if (!active) return
-      await fetchMyCertificates()
+      await fetchAchievementsData()
     }
     run()
     return () => {
       active = false
     }
-  }, [fetchMyCertificates])
+  }, [fetchAchievementsData])
 
   const handleCopy = async (id, text) => {
     if (!text) return
@@ -234,38 +194,47 @@ export function Achievements() {
     }
   }
 
-  const togglePgp = (certKey) => {
-    setExpandedPgpIds((prev) => ({
+  const toggleSignature = (certKey) => {
+    setExpandedSigIds((prev) => ({
       ...prev,
       [certKey]: !prev[certKey],
     }))
   }
 
-  // Kết hợp tiến độ khóa học & lab để cập nhật trạng thái huy hiệu năng lực học thuật
   const competencyBadges = useMemo(() => {
-    return BASELINE_COMPETENCY_BADGES.map((badge) => {
-      const matchingCourses = courses.filter((c) => c.category === badge.domainKey)
-      const totalLessons = matchingCourses.reduce(
-        (sum, c) => sum + (c.syllabus?.length || 0),
+    return COMPETENCY_BADGES.map((badge) => {
+      const matchingCourses = courses.filter((c) =>
+        badge.domainKeys.includes(String(c.category || "").toLowerCase())
+      )
+      const matchingEnrollments = enrollments.filter((e) =>
+        matchingCourses.some((c) => c.id === e.courseId || (c.slug && c.slug === e.courseSlug))
+      )
+      const totalLessons = matchingEnrollments.reduce(
+        (sum, e) => sum + (Number(e.totalLessons) || 0),
         0
       )
-      const doneLessons = matchingCourses.reduce(
-        (sum, c) => sum + (completedLessons[c.id]?.length || 0),
+      const doneLessons = matchingEnrollments.reduce(
+        (sum, e) => sum + (Number(e.completedLessons) || 0),
         0
       )
+      const coursePct = totalLessons > 0 ? Math.round((doneLessons / totalLessons) * 100) : 0
+      const hasCompletedCourse = matchingEnrollments.some(
+        (e) => Number(e.progressPercentage) >= 100 || e.status === "COMPLETED"
+      )
 
-      const liveRatio =
-        totalLessons > 0 ? Math.round((doneLessons / totalLessons) * 100) : 0
-      const hasLiveCourseDone = totalLessons > 0 && doneLessons >= totalLessons
+      const matchingChallenges = challenges.filter((ch) =>
+        badge.domainKeys.includes(String(ch.category || "").toLowerCase())
+      )
+      const solvedInDomain = matchingChallenges.filter((ch) => Boolean(ch.solved)).length
+      const hasSolvedAllDomainLabs =
+        matchingChallenges.length > 0 && solvedInDomain >= matchingChallenges.length
 
-      const unlocked =
-        badge.baselineUnlocked ||
-        hasLiveCourseDone ||
-        (badge.domainKey === "cloud" && completedLabs.includes("lab-07"))
-
-      const progress = unlocked
-        ? 100
-        : Math.max(badge.baselineProgress, liveRatio)
+      const unlocked = hasCompletedCourse || hasSolvedAllDomainLabs
+      const labPct =
+        matchingChallenges.length > 0
+          ? Math.round((solvedInDomain / matchingChallenges.length) * 100)
+          : 0
+      const progress = unlocked ? 100 : Math.max(coursePct, labPct)
 
       return {
         ...badge,
@@ -273,7 +242,7 @@ export function Achievements() {
         progress,
       }
     })
-  }, [courses, completedLessons, completedLabs])
+  }, [courses, enrollments, challenges])
 
   const unlockedCount = competencyBadges.filter((b) => b.unlocked).length
 
@@ -286,17 +255,7 @@ export function Achievements() {
     })
   }, [competencyBadges, activeCategory])
 
-  const displayedCertificates =
-    sourceMode === "official_empty" && showSampleWhenEmpty
-      ? OFFLINE_SAMPLE_CERTIFICATES
-      : certificates
-
-  const activeCertCount =
-    sourceMode === "official"
-      ? certificates.filter((c) => !c.revoked).length
-      : sourceMode === "offline_sample"
-      ? OFFLINE_SAMPLE_CERTIFICATES.length
-      : 0
+  const activeCertCount = certificates.filter((c) => !c.revoked).length
 
   return (
     <div className="space-y-10 pb-14 animate-fade-in-up">
@@ -310,24 +269,12 @@ export function Achievements() {
               <span className="font-mono-tech text-[11px] font-semibold px-2.5 py-1 rounded-md bg-[#1D4ED8] dark:bg-[#3B82F6] text-white uppercase tracking-[0.08em]">
                 §01 // VĂN BẰNG &amp; CHỨNG THỰC MẬT MÃ
               </span>
-              <span
-                className={`font-mono-tech text-[11px] font-semibold px-2.5 py-1 rounded-md border inline-flex items-center gap-1.5 ${
-                  sourceMode === "offline_sample"
-                    ? "bg-amber-50 dark:bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-500/25"
-                    : "bg-emerald-50 dark:bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/25"
-                }`}
-              >
-                {sourceMode === "offline_sample" ? (
-                  <>
-                    <Info className="h-3.5 w-3.5" />
-                    <span>MẪU NGOẠI TUYẾN (OFFLINE SAMPLE)</span>
-                  </>
-                ) : (
-                  <>
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    <span>{activeCertCount} VĂN BẰNG HỢP LỆ</span>
-                  </>
-                )}
+              <span className="font-mono-tech text-[11px] font-semibold px-2.5 py-1 rounded-md border inline-flex items-center gap-1.5 bg-emerald-50 dark:bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/25">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                <span>{activeCertCount} VĂN BẰNG HỢP LỆ</span>
+              </span>
+              <span className="font-mono-tech text-[11px] font-semibold px-2.5 py-1 rounded-md bg-[#F3F1EC] dark:bg-[#161C2A] text-[#1D4ED8] dark:text-[#38BDF8] border border-[#E5E2DC] dark:border-white/[0.08]">
+                {totalXp.toLocaleString("vi-VN")} XP TÍCH LŨY
               </span>
             </div>
 
@@ -339,7 +286,7 @@ export function Achievements() {
             </h1>
 
             <p className="text-[#475569] dark:text-[#94A3B8] text-xs sm:text-sm leading-relaxed">
-              Lưu trữ các văn bằng tốt nghiệp Capstone gắn dấu vân tay SHA-256 và chữ ký số PGP RSA-4096, cùng hệ thống huy hiệu năng lực đạt được qua thực nghiệm an ninh mạng.
+              Lưu trữ các văn bằng tốt nghiệp Capstone gắn dấu vân tay SHA-256 và chữ ký số Ed25519, cùng hệ thống huy hiệu năng lực đồng bộ trực tiếp từ cơ sở dữ liệu.
             </p>
           </div>
 
@@ -378,7 +325,7 @@ export function Achievements() {
                 Chuẩn Xác Thực
               </span>
               <span className="text-sm font-mono-tech font-bold text-[#0F172A] dark:text-[#F1F5F9] mt-1 block">
-                SHA-256 · PGP
+                SHA-256 · Ed25519
               </span>
             </div>
           </div>
@@ -403,7 +350,7 @@ export function Achievements() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={fetchMyCertificates}
+              onClick={fetchAchievementsData}
               disabled={sourceMode === "loading"}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] text-xs font-medium text-[#0F172A] dark:text-[#F1F5F9] hover:border-[#1D4ED8] dark:hover:border-[#3B82F6] transition-colors cursor-pointer disabled:opacity-60"
             >
@@ -422,32 +369,9 @@ export function Achievements() {
           </div>
         </div>
 
-        {/* Biểu ngữ báo hiệu trạng thái Offline Sample */}
-        {sourceMode === "offline_sample" && (
-          <div className="rounded-xl bg-amber-50/80 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-amber-900 dark:text-amber-200">
-            <div className="flex items-start gap-2.5">
-              <Info className="h-4 w-4 text-amber-700 dark:text-amber-300 shrink-0 mt-0.5" />
-              <p className="text-xs leading-relaxed">
-                <strong className="font-semibold">Chế độ Mẫu Ngoại tuyến (Offline Sample):</strong>{" "}
-                Không thể truy xuất dữ liệu chứng chỉ từ máy chủ (chưa đăng nhập phiên backend hoặc máy chủ đang bảo trì). Các văn bằng bên dưới là dữ liệu mẫu tham khảo cấu trúc SHA-256 &amp; PGP.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={fetchMyCertificates}
-              className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#121722] border border-amber-300 dark:border-amber-500/40 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer hover:bg-amber-100/60 dark:hover:bg-[#161C2A] transition-colors"
-            >
-              Thử kết nối lại
-            </button>
-          </div>
-        )}
-
-        {/* Khung trạng thái đang tải tĩnh */}
+        {/* Khung trạng thái đang tải */}
         {sourceMode === "loading" && (
-          <div
-            aria-busy="true"
-            className="grid grid-cols-1 md:grid-cols-2 gap-6"
-          >
+          <div aria-busy="true" className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {[0, 1].map((idx) => (
               <div
                 key={idx}
@@ -465,7 +389,7 @@ export function Achievements() {
           </div>
         )}
 
-        {/* Trạng thái người dùng đã kết nối máy chủ nhưng chưa có văn bằng thực */}
+        {/* Trạng thái chưa có văn bằng thực */}
         {sourceMode === "official_empty" && (
           <div className="rounded-2xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] p-6 sm:p-8 space-y-4">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -477,7 +401,7 @@ export function Achievements() {
                   Bạn chưa có chứng chỉ số chính thức nào được phát hành
                 </h3>
                 <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
-                  Để nhận văn bằng gắn mã băm SHA-256 và chữ ký PGP, hãy hoàn thành 100% bài học trong một chuyên đề và bảo vệ đồ án Capstone đạt tối thiểu 80/100 điểm Rubric NIST NICE.
+                  Để nhận văn bằng gắn mã băm SHA-256 và chữ ký số Ed25519, hãy hoàn thành 100% bài học trong một chuyên đề và bảo vệ đồ án Capstone đạt tối thiểu 80/100 điểm Rubric NIST NICE.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -486,25 +410,19 @@ export function Achievements() {
                     Mở Giáo trình &amp; Capstone
                   </Button>
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => setShowSampleWhenEmpty((prev) => !prev)}
-                  className="px-3.5 py-2 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] cursor-pointer hover:border-[#1D4ED8] dark:hover:border-[#3B82F6] transition-colors"
-                >
-                  {showSampleWhenEmpty ? "Ẩn mẫu minh họa" : "Xem mẫu minh họa"}
-                </button>
               </div>
             </div>
           </div>
         )}
 
-        {/* Danh sách chứng chỉ (Thật từ server hoặc Mẫu ngoại tuyến) */}
-        {sourceMode !== "loading" && displayedCertificates.length > 0 && (
+        {/* Danh sách chứng chỉ thật từ server */}
+        {sourceMode === "official" && certificates.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {displayedCertificates.map((cert) => {
+            {certificates.map((cert) => {
               const certKey = cert.id || cert.certificateCode
               const isRevoked = Boolean(cert.revoked)
-              const isPgpOpen = Boolean(expandedPgpIds[certKey])
+              const signatureText = cert.ed25519Signature || cert.pgpSignature || ""
+              const isSigOpen = Boolean(expandedSigIds[certKey])
 
               return (
                 <Card
@@ -541,7 +459,7 @@ export function Achievements() {
                         </span>
 
                         <span className="font-mono-tech text-[10px] font-medium px-2 py-0.5 rounded bg-[#F3F1EC] dark:bg-[#161C2A] text-[#475569] dark:text-[#94A3B8] border border-[#E5E2DC] dark:border-white/[0.08]">
-                          {cert.isSample ? "MẪU NGOẠI TUYẾN" : "CHỨNG THƯ CHÍNH THỨC"}
+                          CHỨNG THƯ CHÍNH THỨC
                         </span>
                       </div>
 
@@ -564,7 +482,7 @@ export function Achievements() {
                           Học viên được cấp
                         </span>
                         <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9] truncate block">
-                          {cert.recipientName || "Nghiên cứu viên CyberPath"}
+                          {cert.recipientName || "Học viên CyberPath"}
                         </span>
                       </div>
                     </div>
@@ -581,25 +499,6 @@ export function Achievements() {
                       </div>
                     </div>
                   </div>
-
-                  {cert.accreditation && (
-                    <p className="text-xs text-[#475569] dark:text-[#94A3B8] font-mono-tech">
-                      {cert.accreditation}
-                    </p>
-                  )}
-
-                  {Array.isArray(cert.skills) && cert.skills.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5">
-                      {cert.skills.map((skill, idx) => (
-                        <span
-                          key={idx}
-                          className="px-2 py-0.5 rounded-md bg-[#F3F1EC] dark:bg-[#161C2A] text-[#475569] dark:text-[#94A3B8] text-[10px] font-mono-tech border border-[#E5E2DC] dark:border-white/[0.08]"
-                        >
-                          {skill}
-                        </span>
-                      ))}
-                    </div>
-                  )}
 
                   {/* Khối Mã Định Danh & Dấu Vân Tay SHA-256 */}
                   <div className="rounded-xl bg-[#FAF9F6] dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.08] p-3 space-y-2 text-xs">
@@ -658,27 +557,26 @@ export function Achievements() {
                     )}
                   </div>
 
-                  {/* Chữ ký PGP mở rộng (nếu có) */}
-                  {cert.pgpSignature && isPgpOpen && (
+                  {signatureText && isSigOpen && (
                     <div className="rounded-xl border border-[#E5E2DC] dark:border-white/[0.08] bg-[#0F172A] dark:bg-[#080B10] p-3">
-                      <pre className="m-0 font-mono-tech text-[10px] leading-relaxed text-slate-100 overflow-x-auto whitespace-pre">
-                        {cert.pgpSignature}
+                      <pre className="m-0 font-mono-tech text-[10px] leading-relaxed text-slate-100 overflow-x-auto whitespace-pre-wrap break-all">
+                        {signatureText}
                       </pre>
                     </div>
                   )}
 
                   {/* Thanh hành động trực tiếp */}
                   <div className="pt-2 border-t border-[#EFEDE7] dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-2.5">
-                    {cert.pgpSignature ? (
+                    {signatureText ? (
                       <button
                         type="button"
-                        onClick={() => togglePgp(certKey)}
-                        aria-expanded={isPgpOpen}
+                        onClick={() => toggleSignature(certKey)}
+                        aria-expanded={isSigOpen}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-xs font-mono-tech font-medium text-[#0F172A] dark:text-[#F1F5F9] hover:border-[#1D4ED8] dark:hover:border-[#3B82F6] transition-colors cursor-pointer"
                       >
                         <FileKey2 className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-[#38BDF8]" />
-                        <span>{isPgpOpen ? "Ẩn chữ ký PGP" : "Xem chữ ký PGP"}</span>
-                        {isPgpOpen ? (
+                        <span>{isSigOpen ? "Ẩn chữ ký số" : "Xem chữ ký số"}</span>
+                        {isSigOpen ? (
                           <ChevronUp className="h-3.5 w-3.5" />
                         ) : (
                           <ChevronDown className="h-3.5 w-3.5" />
@@ -686,7 +584,7 @@ export function Achievements() {
                       </button>
                     ) : (
                       <span className="font-mono-tech text-[11px] text-[#64748B] dark:text-[#94A3B8]">
-                        Ký bởi CyberPath CA
+                        Sổ cái CyberPath
                       </span>
                     )}
 
@@ -716,11 +614,10 @@ export function Achievements() {
               <span>Huy hiệu Năng lực Thực nghiệm</span>
             </h2>
             <p className="text-xs text-[#475569] dark:text-[#94A3B8] mt-0.5">
-              Cấp phát tự động khi hoàn thành các mục tiêu tấn công, phòng thủ và điều tra số trong Cyber Range.
+              Cấp phát tự động khi hoàn thành các mục tiêu học phần và phòng thí nghiệm trên máy chủ.
             </p>
           </div>
 
-          {/* Thanh lọc trạng thái huy hiệu */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
             {FILTER_TABS.map((tab) => {
               const isActive = activeCategory === tab.id
@@ -770,14 +667,9 @@ export function Achievements() {
                     )}
                   </div>
 
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-mono-tech text-[10px] px-2 py-0.5 rounded bg-[#F3F1EC] dark:bg-[#161C2A] text-[#475569] dark:text-[#94A3B8] border border-[#E5E2DC] dark:border-white/[0.08]">
-                      {badge.tier}
-                    </span>
-                    <span className="font-mono-tech text-xs font-bold text-[#1D4ED8] dark:text-[#38BDF8]">
-                      {badge.xp}
-                    </span>
-                  </div>
+                  <span className="font-mono-tech text-[10px] px-2 py-0.5 rounded bg-[#F3F1EC] dark:bg-[#161C2A] text-[#475569] dark:text-[#94A3B8] border border-[#E5E2DC] dark:border-white/[0.08]">
+                    {badge.tier}
+                  </span>
                 </div>
 
                 <div className="space-y-1">
@@ -797,12 +689,12 @@ export function Achievements() {
                 {badge.unlocked ? (
                   <span className="text-emerald-700 dark:text-emerald-400 font-semibold flex items-center gap-1.5">
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-                    <span>ĐÃ ĐẠT · {badge.earnedDate || "Phiên hiện tại"}</span>
+                    <span>ĐÃ ĐẠT</span>
                   </span>
                 ) : (
                   <div className="w-full space-y-1.5">
                     <div className="flex justify-between text-[#64748B] dark:text-[#94A3B8]">
-                      <span>TIẾN ĐỘ ĐANG MỞ</span>
+                      <span>TIẾN ĐỘ</span>
                       <span>{badge.progress}%</span>
                     </div>
                     <div
@@ -838,7 +730,7 @@ export function Achievements() {
             Sẵn sàng chinh phục chứng chỉ an ninh mạng tiếp theo?
           </h3>
           <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
-            Khởi chạy phòng thí nghiệm Cyber Range để hoàn tất các mục tiêu còn lại cho huy hiệu Kiểm toán Cloud IAM hoặc bảo vệ đồ án Capstone.
+            Khởi chạy phòng thí nghiệm Cyber Range để hoàn tất các mục tiêu còn lại hoặc bảo vệ đồ án Capstone.
           </p>
         </div>
 
