@@ -11,9 +11,8 @@ import {
 } from "lucide-react"
 import AdminHeader from "./components/AdminHeader"
 import { Card, Button } from "../../components/common"
-import { ADMIN_LABS_CATALOG } from "./data/adminMockData"
 import challengeService from "../../services/challengeService"
-import api from "../../services/api"
+import api, { parseApiError } from "../../services/api"
 import useNotificationStore from "../../stores/useNotificationStore"
 
 const TRACK_OPTIONS = [
@@ -125,22 +124,24 @@ export function AdminLabs() {
     const res = await challengeService.getChallenges()
     if (res.success && res.data) {
       const items = Array.isArray(res.data) ? res.data : res.data.content || []
-      if (items.length > 0) {
-        return { items: items.map(mapBackendChallenge), isLive: true }
-      }
+      return { items: items.map(mapBackendChallenge), isLive: true }
     }
-    return { items: ADMIN_LABS_CATALOG, isLive: false }
+    return { items: [], isLive: false, error: res.error }
   }, [])
 
   const loadChallenges = useCallback(async () => {
     setLoading(true)
     try {
-      const { items, isLive } = await fetchChallengesCatalog()
+      const { items, isLive, error } = await fetchChallengesCatalog()
       setLabs(items)
       setIsLiveCatalog(isLive)
-    } catch {
-      setLabs(ADMIN_LABS_CATALOG)
+      if (!isLive && error) {
+        useNotificationStore.getState().error("Không thể tải danh sách phòng Lab", error)
+      }
+    } catch (err) {
+      setLabs([])
       setIsLiveCatalog(false)
+      useNotificationStore.getState().error("Không thể tải danh sách phòng Lab", parseApiError(err))
     } finally {
       setLoading(false)
     }
@@ -157,7 +158,7 @@ export function AdminLabs() {
         }
       } catch {
         if (!ignore) {
-          setLabs(ADMIN_LABS_CATALOG)
+          setLabs([])
           setIsLiveCatalog(false)
         }
       } finally {
@@ -210,96 +211,63 @@ export function AdminLabs() {
 
   const handleSaveLab = async (e) => {
     e.preventDefault()
-    if (!formData.title.trim()) return
-    setSaving(true)
+    if (!formData.title.trim() || saving) return
 
     const trackMeta = TRACK_OPTIONS.find((t) => t.label === formData.track) || TRACK_OPTIONS[0]
     const diffMeta = DIFFICULTY_OPTIONS.find((d) => d.label === formData.difficulty) || DIFFICULTY_OPTIONS[1]
+    const trimmedFlag = formData.flagSecret.trim()
 
+    if (!editingLab && !trimmedFlag) {
+      useNotificationStore.getState().error(
+        "Thiếu cờ nghiệm thu (Flag)",
+        "Vui lòng nhập cờ nghiệm thu (Flag) khi tạo phòng Lab mới."
+      )
+      return
+    }
+
+    setSaving(true)
     try {
-      if (editingLab?.isBackendRecord && isLiveCatalog && formData.flagSecret.trim()) {
-        const res = await api.put(`/challenges/${editingLab.id}`, {
+      if (editingLab) {
+        const payload = {
           title: formData.title.trim(),
           category: trackMeta.category,
           difficulty: diffMeta.value,
           points: Math.max(10, Number(formData.points) || 100),
           description: formData.description.trim() || editingLab.description || formData.title.trim(),
-          flag: formData.flagSecret.trim(),
           active: formData.status === "published",
-        })
-        if (res.data) {
-          setLabs((prev) =>
-            prev.map((l) =>
-              l.id === editingLab.id
-                ? { ...l, ...formData, flagSecret: "FLAG{BẢO_MẬT_TRONG_CSDL}" }
-                : l
-            )
-          )
-          useNotificationStore.getState().success(
-            "Đã đồng bộ phòng Lab lên máy chủ",
-            `Cấu hình thử thách "${formData.title}" đã được cập nhật thành công.`
-          )
-          setIsModalOpen(false)
-          return
+          ...(trimmedFlag ? { flag: trimmedFlag } : {}),
         }
-      }
-
-      if (!editingLab && isLiveCatalog && formData.flagSecret.trim()) {
-        const res = await api.post("/challenges", {
+        await api.put(`/challenges/${editingLab.id}`, payload)
+        await loadChallenges()
+        useNotificationStore.getState().success(
+          "Đã đồng bộ phòng Lab lên máy chủ",
+          `Cấu hình thử thách "${formData.title}" đã được cập nhật thành công.`
+        )
+        setIsModalOpen(false)
+      } else {
+        await api.post("/challenges", {
           title: formData.title.trim(),
           category: trackMeta.category,
           difficulty: diffMeta.value,
           points: Math.max(10, Number(formData.points) || 100),
           description: formData.description.trim() || `Bài thực hành chuyên sâu: ${formData.title.trim()}`,
-          flag: formData.flagSecret.trim(),
+          flag: trimmedFlag,
         })
-        if (res.data) {
-          await loadChallenges()
-          useNotificationStore.getState().success(
-            "Đã tạo phòng Lab mới trên máy chủ",
-            `Thử thách "${formData.title}" đã sẵn sàng trên hệ thống.`
-          )
-          setIsModalOpen(false)
-          return
-        }
+        await loadChallenges()
+        useNotificationStore.getState().success(
+          "Đã tạo phòng Lab mới trên máy chủ",
+          `Thử thách "${formData.title}" đã sẵn sàng trên hệ thống.`
+        )
+        setIsModalOpen(false)
       }
-    } catch {
-      // Fallback sang cập nhật cục bộ nếu máy chủ từ chối hoặc ngoại tuyến
+    } catch (err) {
+      useNotificationStore.getState().error(
+        "Không thể lưu phòng Lab",
+        parseApiError(err, "Đã xảy ra lỗi khi lưu cấu hình phòng Lab lên máy chủ.")
+      )
     } finally {
       setSaving(false)
     }
-
-    if (editingLab) {
-      setLabs((prev) =>
-        prev.map((l) =>
-          l.id === editingLab.id
-            ? {
-                ...l,
-                ...formData,
-                flagSecret: formData.flagSecret.trim() || l.flagSecret,
-              }
-            : l
-        )
-      )
-      useNotificationStore.getState().success(
-        "Cập nhật phòng Lab thành công",
-        `Đã lưu cấu hình cho bài thực hành "${formData.title}".`
-      )
-    } else {
-      const newLab = {
-        ...formData,
-        id: `lab-${Date.now().toString().slice(-4)}`,
-        category: trackMeta.category,
-        completionsCount: 0,
-        rating: 5.0,
-      }
-      setLabs((prev) => [newLab, ...prev])
-      useNotificationStore.getState().success(
-        "Tạo phòng Lab mới thành công",
-        `Bài thực hành "${newLab.title}" đã được thêm vào danh mục.`
-      )
-    }
-    setIsModalOpen(false)
   }
 
   return (

@@ -14,10 +14,6 @@ import {
 } from "lucide-react"
 import AdminHeader from "./components/AdminHeader"
 import { Card, Badge, Button } from "../../components/common"
-import {
-  ADMIN_COURSES_CATALOG,
-  ADMIN_CAPSTONE_SUBMISSIONS,
-} from "./data/adminMockData"
 import courseService from "../../services/courseService"
 import api, { parseApiError } from "../../services/api"
 import useNotificationStore from "../../stores/useNotificationStore"
@@ -161,7 +157,7 @@ export function AdminCourses() {
   })
 
   // Hàng đợi thẩm định Đồ án Capstone (NIST Rubric Review)
-  const [capstoneQueue, setCapstoneQueue] = useState(ADMIN_CAPSTONE_SUBMISSIONS)
+  const [capstoneQueue, setCapstoneQueue] = useState([])
   const [capstoneSearch, setCapstoneSearch] = useState("")
   const [capstoneStatusFilter, setCapstoneStatusFilter] = useState("all")
   const [activeSubmission, setActiveSubmission] = useState(null)
@@ -179,22 +175,24 @@ export function AdminCourses() {
     const res = await courseService.getCourses()
     if (res.success && res.data) {
       const items = Array.isArray(res.data) ? res.data : res.data.content || []
-      if (items.length > 0) {
-        return { items: items.map(mapBackendCourse), isLive: true }
-      }
+      return { items: items.map(mapBackendCourse), isLive: true }
     }
-    return { items: ADMIN_COURSES_CATALOG, isLive: false }
+    return { items: [], isLive: false, error: res.error }
   }, [])
 
   const loadCourses = useCallback(async () => {
     setLoading(true)
     try {
-      const { items, isLive } = await fetchCoursesCatalog()
+      const { items, isLive, error } = await fetchCoursesCatalog()
       setCourses(items)
       setIsLiveCourses(isLive)
-    } catch {
-      setCourses(ADMIN_COURSES_CATALOG)
+      if (!isLive && error) {
+        useNotificationStore.getState().error("Không thể tải danh mục khóa học", error)
+      }
+    } catch (err) {
+      setCourses([])
       setIsLiveCourses(false)
+      useNotificationStore.getState().error("Không thể tải danh mục khóa học", parseApiError(err))
     } finally {
       setLoading(false)
     }
@@ -211,7 +209,7 @@ export function AdminCourses() {
         }
       } catch {
         if (!ignore) {
-          setCourses(ADMIN_COURSES_CATALOG)
+          setCourses([])
           setIsLiveCourses(false)
         }
       } finally {
@@ -275,7 +273,7 @@ export function AdminCourses() {
 
   const handleSaveCourse = async (e) => {
     e.preventDefault()
-    if (!formData.title.trim()) return
+    if (!formData.title.trim() || savingCourse) return
     setSavingCourse(true)
 
     const generatedSlug =
@@ -285,88 +283,43 @@ export function AdminCourses() {
     const backendDifficulty = LEVEL_TO_BACKEND[formData.level] || "MEDIUM"
 
     try {
-      if (selectedCourse?.isBackendRecord && isLiveCourses) {
-        const res = await api.put(`/courses/${selectedCourse.id}`, {
+      if (selectedCourse) {
+        await api.put(`/courses/${selectedCourse.id}`, {
           title: formData.title.trim(),
           slug: generatedSlug,
           description: formData.description.trim() || selectedCourse.description,
           difficulty: backendDifficulty,
           published: formData.status === "published",
         })
-        if (res.data) {
-          setCourses((prev) =>
-            prev.map((c) =>
-              c.id === selectedCourse.id
-                ? {
-                    ...c,
-                    ...formData,
-                    slug: res.data.slug || generatedSlug,
-                    updatedAt: new Date().toLocaleDateString("vi-VN"),
-                  }
-                : c
-            )
-          )
-          useNotificationStore.getState().success(
-            "Đã cập nhật khóa học lên máy chủ",
-            `Thông tin giáo trình "${formData.title}" đã được đồng bộ.`
-          )
-          setIsCourseModalOpen(false)
-          return
-        }
-      }
-
-      if (!selectedCourse && isLiveCourses) {
-        const res = await api.post("/courses", {
+        await loadCourses()
+        useNotificationStore.getState().success(
+          "Đã cập nhật khóa học lên máy chủ",
+          `Thông tin giáo trình "${formData.title}" đã được đồng bộ.`
+        )
+        setIsCourseModalOpen(false)
+      } else {
+        await api.post("/courses", {
           title: formData.title.trim(),
           slug: generatedSlug,
           description: formData.description.trim() || `Giáo trình chuyên đề ${formData.track}`,
           difficulty: backendDifficulty,
           published: formData.status === "published",
         })
-        if (res.data) {
-          await loadCourses()
-          useNotificationStore.getState().success(
-            "Đã tạo khóa học mới trên máy chủ",
-            `Khóa học "${formData.title}" đã được khởi tạo.`
-          )
-          setIsCourseModalOpen(false)
-          return
-        }
+        await loadCourses()
+        useNotificationStore.getState().success(
+          "Đã tạo khóa học mới trên máy chủ",
+          `Khóa học "${formData.title}" đã được khởi tạo.`
+        )
+        setIsCourseModalOpen(false)
       }
-    } catch {
-      // Fallback sang cập nhật cục bộ nếu ngoại tuyến hoặc không đủ quyền backend
+    } catch (err) {
+      useNotificationStore.getState().error(
+        "Không thể lưu khóa học",
+        parseApiError(err, "Đã xảy ra lỗi khi lưu khóa học lên máy chủ.")
+      )
     } finally {
       setSavingCourse(false)
     }
-
-    if (selectedCourse) {
-      setCourses((prev) =>
-        prev.map((c) =>
-          c.id === selectedCourse.id
-            ? { ...c, ...formData, updatedAt: new Date().toLocaleDateString("vi-VN") }
-            : c
-        )
-      )
-      useNotificationStore.getState().success(
-        "Cập nhật khóa học thành công",
-        `Đã lưu thay đổi cho khóa học "${formData.title}".`
-      )
-    } else {
-      const newCourse = {
-        ...formData,
-        id: `course-${Date.now().toString().slice(-4)}`,
-        slug: generatedSlug,
-        enrolledCount: 0,
-        updatedAt: new Date().toLocaleDateString("vi-VN"),
-        modules: [],
-      }
-      setCourses((prev) => [newCourse, ...prev])
-      useNotificationStore.getState().success(
-        "Thêm khóa học mới thành công",
-        `Khóa học "${newCourse.title}" đã được thêm vào danh mục.`
-      )
-    }
-    setIsCourseModalOpen(false)
   }
 
   // Mở ngăn kéo quản lý Học phần (Modules)
@@ -409,7 +362,7 @@ export function AdminCourses() {
 
   const handleAddModule = async (e) => {
     e.preventDefault()
-    if (!modulesCourse || !newModuleForm.title.trim()) return
+    if (!modulesCourse || !newModuleForm.title.trim() || savingModule) return
     setSavingModule(true)
 
     const payload = {
@@ -419,61 +372,46 @@ export function AdminCourses() {
     }
 
     try {
-      if (modulesCourse.isBackendRecord && typeof modulesCourse.id === "number" && isLiveCourses) {
-        const res = await api.post(`/courses/${modulesCourse.id}/modules`, payload)
-        if (res.data) {
-          const updated = [...courseModules, res.data].sort((a, b) => a.position - b.position)
-          setCourseModules(updated)
-          setNewModuleForm({ title: "", description: "", position: updated.length + 1 })
-          useNotificationStore.getState().success(
-            "Đã thêm học phần mới",
-            `Học phần "${payload.title}" đã được lưu vào khóa học.`
-          )
-          return
-        }
+      const res = await api.post(`/courses/${modulesCourse.id}/modules`, payload)
+      if (res.data) {
+        const updated = [...courseModules, res.data].sort((a, b) => a.position - b.position)
+        setCourseModules(updated)
+        setNewModuleForm({ title: "", description: "", position: updated.length + 1 })
+        useNotificationStore.getState().success(
+          "Đã thêm học phần mới",
+          `Học phần "${payload.title}" đã được lưu vào khóa học.`
+        )
       }
-    } catch {
-      // Fallback sang cục bộ
+    } catch (err) {
+      useNotificationStore.getState().error(
+        "Không thể thêm học phần",
+        parseApiError(err, "Đã xảy ra lỗi khi lưu học phần lên máy chủ.")
+      )
     } finally {
       setSavingModule(false)
     }
-
-    const localMod = {
-      id: Date.now(),
-      courseId: modulesCourse.id,
-      ...payload,
-    }
-    const nextModules = [...courseModules, localMod].sort((a, b) => a.position - b.position)
-    setCourseModules(nextModules)
-    setCourses((prev) =>
-      prev.map((c) => (c.id === modulesCourse.id ? { ...c, modules: nextModules } : c))
-    )
-    setNewModuleForm({ title: "", description: "", position: nextModules.length + 1 })
-    useNotificationStore.getState().success(
-      "Đã thêm học phần mới",
-      `Học phần "${localMod.title}" đã được ghi nhận trong giáo trình.`
-    )
   }
 
   const handleDeleteModule = async (mod) => {
     try {
-      if (modulesCourse?.isBackendRecord && typeof mod.id === "number" && isLiveCourses) {
-        await api.delete(`/modules/${mod.id}`)
+      await api.delete(`/modules/${mod.id}`)
+      const nextModules = courseModules.filter((m) => m.id !== mod.id)
+      setCourseModules(nextModules)
+      if (modulesCourse) {
+        setCourses((prev) =>
+          prev.map((c) => (c.id === modulesCourse.id ? { ...c, modules: nextModules } : c))
+        )
       }
-    } catch {
-      // Vẫn xóa khỏi danh sách hiển thị nếu chế độ mẫu
-    }
-    const nextModules = courseModules.filter((m) => m.id !== mod.id)
-    setCourseModules(nextModules)
-    if (modulesCourse) {
-      setCourses((prev) =>
-        prev.map((c) => (c.id === modulesCourse.id ? { ...c, modules: nextModules } : c))
+      useNotificationStore.getState().warning(
+        "Đã gỡ học phần",
+        `Học phần "${mod.title}" đã được xóa khỏi cấu trúc khóa học.`
+      )
+    } catch (err) {
+      useNotificationStore.getState().error(
+        "Không thể gỡ học phần",
+        parseApiError(err, "Đã xảy ra lỗi khi xóa học phần trên máy chủ.")
       )
     }
-    useNotificationStore.getState().warning(
-      "Đã gỡ học phần",
-      `Học phần "${mod.title}" đã được xóa khỏi cấu trúc khóa học.`
-    )
   }
 
   // Mở ngăn kéo thẩm định Capstone NIST Rubric
@@ -574,14 +512,6 @@ export function AdminCourses() {
       setActiveSubmission(null)
     } catch (err) {
       const httpStatus = err?.response?.status
-      if (httpStatus === 401 || httpStatus === 403 || httpStatus === 400) {
-        useNotificationStore.getState().error(
-          "Không thể lưu kết quả thẩm định",
-          parseApiError(err)
-        )
-        return
-      }
-
       if (activeSubmission?.isManualLookup && httpStatus === 404) {
         useNotificationStore.getState().error(
           "Không tìm thấy hồ sơ trên máy chủ",
@@ -590,29 +520,10 @@ export function AdminCourses() {
         return
       }
 
-      // Fallback mượt mà cho hàng đợi mẫu khi máy chủ ngoại tuyến
-      const nextStatus = calculatedTotalScore >= 80 ? "PASSED" : "REJECTED"
-      const nowIso = new Date().toISOString()
-      setCapstoneQueue((prev) =>
-        prev.map((item) =>
-          String(item.id) === String(targetId)
-            ? {
-                ...item,
-                ...payload,
-                totalScore: calculatedTotalScore,
-                status: nextStatus,
-                evaluatedAt: nowIso,
-              }
-            : item
-        )
+      useNotificationStore.getState().error(
+        "Không thể lưu kết quả thẩm định",
+        parseApiError(err, "Đã xảy ra lỗi khi gửi đánh giá Capstone lên máy chủ.")
       )
-      useNotificationStore.getState().success(
-        "Đã thẩm định trên hàng đợi mẫu ngoại tuyến",
-        `Hồ sơ #${targetId} ghi nhận ${calculatedTotalScore}/100 điểm (${
-          nextStatus === "PASSED" ? "Đạt chuẩn" : "Cần bổ sung"
-        }).`
-      )
-      setActiveSubmission(null)
     } finally {
       setEvaluatingCapstone(false)
     }

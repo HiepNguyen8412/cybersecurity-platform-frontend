@@ -14,6 +14,7 @@ import {
 } from "@remixicon/react"
 import useLayout from "../../hooks/useLayout"
 import useAuth from "../../hooks/useAuth"
+import { isAdminUser } from "../../utils/authRoles"
 import {
   Avatar,
   Badge,
@@ -112,6 +113,7 @@ export function Navbar() {
   const displayName = user?.fullName || user?.name || "Học viên"
   const displayEmail = user?.email || "student@cyberpath.edu.vn"
   const displayRole = formatRoleLabel(user?.role, user?.roles)
+  const canAccessAdmin = isAdminUser(user)
 
   const [searchQuery, setSearchQuery] = useState("")
   const [isSearchFocused, setIsSearchFocused] = useState(false)
@@ -161,6 +163,12 @@ export function Navbar() {
     }
 
     const path = location.pathname
+    if (path.startsWith("/admin") && !canAccessAdmin) {
+      return [
+        { label: "CyberPath", href: "/dashboard" },
+        { label: "403 Không có quyền truy cập" },
+      ]
+    }
     if (path === "/verify" || path.startsWith("/verify/")) {
       return [
         { label: "Học thuật", href: "/verify" },

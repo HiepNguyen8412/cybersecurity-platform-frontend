@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useEffect, useCallback } from "react"
 import {
   Search,
   UserPlus,
@@ -6,44 +6,92 @@ import {
   X,
   Save,
   ShieldAlert,
+  RefreshCw,
+  Trash2,
 } from "lucide-react"
 import AdminHeader from "./components/AdminHeader"
 import { Card, Button } from "../../components/common"
-import { ADMIN_USERS } from "./data/adminMockData"
+import adminService from "../../services/adminService"
 import useNotificationStore from "../../stores/useNotificationStore"
 
 const ROLE_OPTIONS = [
-  "Quản trị viên cấp cao",
-  "Trưởng ca SOC",
-  "Chuyên viên phân tích",
-  "Giảng viên",
-  "Học viên",
+  { value: "ROLE_ADMIN", label: "Quản trị viên SOC" },
+  { value: "ROLE_INSTRUCTOR", label: "Giảng viên" },
+  { value: "ROLE_USER", label: "Học viên" },
 ]
 
+function getPrimaryRoleCode(roles) {
+  if (!Array.isArray(roles) || roles.length === 0) return "ROLE_USER"
+  const upper = roles.map((r) => String(r).trim().toUpperCase())
+  if (upper.some((r) => r === "ROLE_ADMIN" || r === "ADMIN")) return "ROLE_ADMIN"
+  if (upper.some((r) => r === "ROLE_INSTRUCTOR" || r === "INSTRUCTOR")) return "ROLE_INSTRUCTOR"
+  return "ROLE_USER"
+}
+
+function getRoleLabel(roleCode) {
+  return ROLE_OPTIONS.find((opt) => opt.value === roleCode)?.label || "Học viên"
+}
+
 function getInitials(name = "") {
-  const parts = name.trim().split(/\s+/).filter(Boolean)
+  const parts = String(name).trim().split(/\s+/).filter(Boolean)
   if (parts.length === 0) return "CP"
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
 }
 
-function getRoleBadgeStyle(role) {
-  switch (role) {
-    case "Quản trị viên cấp cao":
+function getRoleBadgeStyle(roleCode) {
+  switch (roleCode) {
+    case "ROLE_ADMIN":
       return "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/12 dark:text-rose-300 dark:border-rose-500/25"
-    case "Trưởng ca SOC":
-      return "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/12 dark:text-indigo-300 dark:border-indigo-500/25"
-    case "Chuyên viên phân tích":
-      return "bg-blue-50 text-[#1D4ED8] border-blue-200 dark:bg-blue-500/12 dark:text-[#93C5FD] dark:border-blue-500/25"
-    case "Giảng viên":
+    case "ROLE_INSTRUCTOR":
       return "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/12 dark:text-emerald-300 dark:border-emerald-500/25"
     default:
       return "bg-[#F3F1EC] text-[#475569] border-[#E5E2DC] dark:bg-[#161C2A] dark:text-[#94A3B8] dark:border-white/[0.08]"
   }
 }
 
+function mapBackendUser(u) {
+  const fullName =
+    [u.firstName, u.lastName].filter(Boolean).join(" ").trim() ||
+    u.fullName ||
+    u.username ||
+    u.email ||
+    "Người dùng"
+  const roleCode = getPrimaryRoleCode(u.roles)
+  return {
+    id: u.id,
+    username: u.username || "",
+    firstName: u.firstName || "",
+    lastName: u.lastName || "",
+    name: fullName,
+    email: u.email || "",
+    roleCode,
+    roleLabel: getRoleLabel(roleCode),
+    enabled: u.enabled !== false,
+    status: u.enabled === false ? "suspended" : "active",
+    xp: Number(u.xp || 0),
+    labsCompleted: Number(u.labsCompleted || 0),
+    twoFactorEnabled: Boolean(u.twoFactorEnabled),
+    createdAt: u.createdAt
+      ? new Date(u.createdAt).toLocaleDateString("vi-VN")
+      : "—",
+  }
+}
+
+const EMPTY_CREATE_FORM = {
+  username: "",
+  firstName: "",
+  lastName: "",
+  email: "",
+  password: "",
+  roleCode: "ROLE_USER",
+  enabled: true,
+}
+
 export function AdminUsers() {
-  const [users, setUsers] = useState(ADMIN_USERS)
+  const [users, setUsers] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
   const [roleFilter, setRoleFilter] = useState("all")
   const [statusFilter, setStatusFilter] = useState("all")
@@ -51,11 +99,46 @@ export function AdminUsers() {
   const [selectedUser, setSelectedUser] = useState(null)
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
-  const [newUserData, setNewUserData] = useState({
-    name: "",
-    email: "",
-    role: "Học viên",
-  })
+  const [newUserData, setNewUserData] = useState(EMPTY_CREATE_FORM)
+
+  const loadUsers = useCallback(async () => {
+    setLoading(true)
+    const res = await adminService.getUsers({ page: 0, size: 100 })
+    if (res.success && res.data) {
+      const items = Array.isArray(res.data) ? res.data : res.data.content || []
+      setUsers(items.map(mapBackendUser))
+    } else {
+      setUsers([])
+      useNotificationStore.getState().error(
+        "Không thể tải danh sách người dùng",
+        res.error || "Vui lòng kiểm tra kết nối máy chủ."
+      )
+    }
+    setLoading(false)
+  }, [])
+
+  useEffect(() => {
+    let ignore = false
+    async function initUsers() {
+      const res = await adminService.getUsers({ page: 0, size: 100 })
+      if (ignore) return
+      if (res.success && res.data) {
+        const items = Array.isArray(res.data) ? res.data : res.data.content || []
+        setUsers(items.map(mapBackendUser))
+      } else {
+        setUsers([])
+        useNotificationStore.getState().error(
+          "Không thể tải danh sách người dùng",
+          res.error || "Vui lòng kiểm tra kết nối máy chủ."
+        )
+      }
+      setLoading(false)
+    }
+    initUsers()
+    return () => {
+      ignore = true
+    }
+  }, [])
 
   const filteredUsers = users.filter((u) => {
     const query = searchQuery.trim().toLowerCase()
@@ -63,9 +146,9 @@ export function AdminUsers() {
       !query ||
       u.name.toLowerCase().includes(query) ||
       u.email.toLowerCase().includes(query) ||
-      u.ipAddress.includes(query)
+      u.username.toLowerCase().includes(query)
 
-    const matchRole = roleFilter === "all" || u.role === roleFilter
+    const matchRole = roleFilter === "all" || u.roleCode === roleFilter
     const matchStatus = statusFilter === "all" || u.status === statusFilter
 
     return matchSearch && matchRole && matchStatus
@@ -75,59 +158,116 @@ export function AdminUsers() {
   const totalTwoFactor = users.filter((u) => u.twoFactorEnabled).length
   const totalSuspended = users.filter((u) => u.status === "suspended").length
 
-  const handleSaveEdit = (e) => {
+  const handleSaveEdit = async (e) => {
     e.preventDefault()
-    if (!selectedUser?.name?.trim()) return
-    setUsers((prev) =>
-      prev.map((u) => (u.id === selectedUser.id ? selectedUser : u))
-    )
-    setIsEditModalOpen(false)
-    useNotificationStore.getState().success(
-      "Cập nhật hồ sơ thành công",
-      `Đã lưu phân quyền và trạng thái tài khoản cho ${selectedUser.name}.`
-    )
-  }
+    if (!selectedUser || saving) return
 
-  const handleCreateUser = (e) => {
-    e.preventDefault()
-    if (!newUserData.name.trim() || !newUserData.email.trim()) return
-
-    const newUser = {
-      id: `usr-${Date.now().toString().slice(-4)}`,
-      name: newUserData.name.trim(),
-      email: newUserData.email.trim(),
-      role: newUserData.role,
-      status: "active",
-      xp: 0,
-      labsCompleted: 0,
-      lastActive: "Chưa đăng nhập",
-      registeredDate: new Date().toLocaleDateString("vi-VN"),
-      ipAddress: "127.0.0.1",
-      twoFactorEnabled: false,
+    setSaving(true)
+    const payload = {
+      firstName: selectedUser.firstName.trim(),
+      lastName: selectedUser.lastName.trim(),
+      email: selectedUser.email.trim(),
+      roles: [selectedUser.roleCode],
+      enabled: selectedUser.status === "active",
     }
 
-    setUsers((prev) => [newUser, ...prev])
-    setIsCreateModalOpen(false)
-    setNewUserData({ name: "", email: "", role: "Học viên" })
-    useNotificationStore.getState().success(
-      "Tạo tài khoản thành công",
-      `Đã cấp vai trò ${newUser.role} cho địa chỉ ${newUser.email}.`
-    )
+    const res = await adminService.updateUser(selectedUser.id, payload)
+    setSaving(false)
+
+    if (res.success) {
+      await loadUsers()
+      setIsEditModalOpen(false)
+      useNotificationStore.getState().success(
+        "Cập nhật hồ sơ thành công",
+        `Đã lưu phân quyền và trạng thái tài khoản cho ${selectedUser.email}.`
+      )
+    } else {
+      useNotificationStore.getState().error(
+        "Không thể cập nhật người dùng",
+        res.error || "Vui lòng kiểm tra lại thông tin đã nhập."
+      )
+    }
   }
 
-  const handleToggleStatus = (u) => {
-    const nextStatus = u.status === "active" ? "suspended" : "active"
-    setUsers((prev) =>
-      prev.map((item) =>
-        item.id === u.id ? { ...item, status: nextStatus } : item
+  const handleCreateUser = async (e) => {
+    e.preventDefault()
+    if (saving) return
+
+    const cleanEmail = newUserData.email.trim().toLowerCase()
+    const cleanUsername =
+      newUserData.username.trim() ||
+      cleanEmail.split("@")[0].replace(/[^a-zA-Z0-9_]/g, "_").slice(0, 50)
+
+    if (!cleanEmail || !newUserData.password || !cleanUsername) {
+      useNotificationStore.getState().error(
+        "Thiếu thông tin bắt buộc",
+        "Vui lòng nhập đầy đủ tên đăng nhập, email và mật khẩu."
       )
-    )
-    useNotificationStore.getState().warning(
-      nextStatus === "suspended" ? "Đã tạm khóa tài khoản" : "Đã kích hoạt lại tài khoản",
-      `Tài khoản của ${u.name} hiện ở trạng thái: ${
-        nextStatus === "suspended" ? "Tạm khóa" : "Đang hoạt động"
-      }.`
-    )
+      return
+    }
+
+    setSaving(true)
+    const payload = {
+      username: cleanUsername,
+      email: cleanEmail,
+      password: newUserData.password,
+      firstName: newUserData.firstName.trim() || cleanUsername,
+      lastName: newUserData.lastName.trim() || "",
+      roles: [newUserData.roleCode],
+      enabled: newUserData.enabled,
+    }
+
+    const res = await adminService.createUser(payload)
+    setSaving(false)
+
+    if (res.success) {
+      await loadUsers()
+      setIsCreateModalOpen(false)
+      setNewUserData(EMPTY_CREATE_FORM)
+      useNotificationStore.getState().success(
+        "Tạo tài khoản thành công",
+        `Đã cấp vai trò ${getRoleLabel(newUserData.roleCode)} cho địa chỉ ${cleanEmail}.`
+      )
+    } else {
+      useNotificationStore.getState().error(
+        "Không thể tạo tài khoản",
+        res.error || "Đã xảy ra lỗi khi tạo người dùng mới."
+      )
+    }
+  }
+
+  const handleToggleStatus = async (u) => {
+    const nextEnabled = u.status !== "active"
+    const res = await adminService.updateUserStatus(u.id, nextEnabled)
+    if (res.success) {
+      await loadUsers()
+      useNotificationStore.getState().success(
+        nextEnabled ? "Đã kích hoạt lại tài khoản" : "Đã tạm khóa tài khoản",
+        `Tài khoản ${u.email} hiện ở trạng thái: ${nextEnabled ? "Đang hoạt động" : "Tạm khóa"}.`
+      )
+    } else {
+      useNotificationStore.getState().error(
+        "Không thể thay đổi trạng thái tài khoản",
+        res.error || "Vui lòng thử lại."
+      )
+    }
+  }
+
+  const handleDeleteUser = async (u) => {
+    if (!window.confirm(`Xác nhận xóa tài khoản "${u.email}"?`)) return
+    const res = await adminService.deleteUser(u.id)
+    if (res.success) {
+      await loadUsers()
+      useNotificationStore.getState().success(
+        "Đã xóa tài khoản",
+        `Tài khoản ${u.email} đã được xóa khỏi hệ thống.`
+      )
+    } else {
+      useNotificationStore.getState().error(
+        "Không thể xóa tài khoản",
+        res.error || "Vui lòng thử lại."
+      )
+    }
   }
 
   return (
@@ -135,17 +275,28 @@ export function AdminUsers() {
       <AdminHeader
         title="Quản lý Người dùng & Phân quyền SOC"
         subtitle="Danh bạ học viên và chuyên viên an ninh mạng, kiểm soát vai trò truy cập và tình trạng xác thực hai lớp."
-        statusLabel="DANH BẠ PHÂN QUYỀN NỘI BỘ"
-        statusTone="sample"
+        statusLabel="ĐỒNG BỘ DANH BẠ TRỰC TIẾP"
+        statusTone="operational"
         actions={
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => setIsCreateModalOpen(true)}
-            leftIcon={<UserPlus className="h-3.5 w-3.5" />}
-          >
-            Thêm tài khoản mới
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={loadUsers}
+              disabled={loading}
+              leftIcon={<RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />}
+            >
+              Làm mới
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => setIsCreateModalOpen(true)}
+              leftIcon={<UserPlus className="h-3.5 w-3.5" />}
+            >
+              Thêm tài khoản mới
+            </Button>
+          </div>
         }
       />
 
@@ -194,8 +345,8 @@ export function AdminUsers() {
               id="admin-users-search"
               name="adminUsersSearch"
               type="text"
-              aria-label="Tìm kiếm người dùng theo tên, email hoặc địa chỉ IP"
-              placeholder="Tìm kiếm theo họ tên, địa chỉ email hoặc IP..."
+              aria-label="Tìm kiếm người dùng theo tên, username hoặc email"
+              placeholder="Tìm kiếm theo họ tên, username hoặc địa chỉ email..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-10 pr-4 py-2 rounded-xl text-xs bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
@@ -213,8 +364,8 @@ export function AdminUsers() {
             >
               <option value="all">Tất cả vai trò</option>
               {ROLE_OPTIONS.map((role) => (
-                <option key={role} value={role}>
-                  {role}
+                <option key={role.value} value={role.value}>
+                  {role.label}
                 </option>
               ))}
             </select>
@@ -244,9 +395,8 @@ export function AdminUsers() {
                 <th className="py-3 px-4">Thành viên</th>
                 <th className="py-3 px-4">Vai trò</th>
                 <th className="py-3 px-4">Trạng thái</th>
-                <th className="py-3 px-4">Tiến độ thực hành</th>
                 <th className="py-3 px-4">Xác thực 2FA</th>
-                <th className="py-3 px-4">Địa chỉ IP</th>
+                <th className="py-3 px-4">Ngày tạo</th>
                 <th className="py-3 px-4 text-right">Thao tác</th>
               </tr>
             </thead>
@@ -266,7 +416,7 @@ export function AdminUsers() {
                           {u.name}
                         </div>
                         <div className="text-[11px] text-[#64748B] dark:text-[#94A3B8] font-mono-tech truncate">
-                          {u.email}
+                          @{u.username} &middot; {u.email}
                         </div>
                       </div>
                     </div>
@@ -274,9 +424,9 @@ export function AdminUsers() {
 
                   <td className="py-3.5 px-4 whitespace-nowrap">
                     <span
-                      className={`inline-flex items-center px-2.5 py-0.5 rounded-md font-mono-tech text-[10px] font-semibold border ${getRoleBadgeStyle(u.role)}`}
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-md font-mono-tech text-[10px] font-semibold border ${getRoleBadgeStyle(u.roleCode)}`}
                     >
-                      {u.role}
+                      {u.roleLabel}
                     </span>
                   </td>
 
@@ -287,23 +437,11 @@ export function AdminUsers() {
                         <span>Hoạt động</span>
                       </span>
                     ) : (
-                      <span
-                        className="inline-flex items-center gap-1.5 text-rose-600 dark:text-rose-400 font-medium"
-                        title={u.suspensionReason || "Tài khoản đang bị tạm khóa"}
-                      >
+                      <span className="inline-flex items-center gap-1.5 text-rose-600 dark:text-rose-400 font-medium">
                         <span className="w-1.5 h-1.5 rounded-full bg-rose-500" aria-hidden="true" />
                         <span>Tạm khóa</span>
                       </span>
                     )}
-                  </td>
-
-                  <td className="py-3.5 px-4 font-mono-tech text-[11px] whitespace-nowrap">
-                    <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
-                      {u.xp.toLocaleString("vi-VN")} XP
-                    </div>
-                    <div className="text-[#64748B] dark:text-[#94A3B8]">
-                      {u.labsCompleted} bài hoàn thành
-                    </div>
                   </td>
 
                   <td className="py-3.5 px-4 font-mono-tech text-[11px] whitespace-nowrap">
@@ -321,8 +459,7 @@ export function AdminUsers() {
                   </td>
 
                   <td className="py-3.5 px-4 font-mono-tech text-[11px] text-[#475569] dark:text-[#94A3B8] whitespace-nowrap">
-                    <div>{u.ipAddress}</div>
-                    <div className="text-[10px] text-[#64748B]">{u.lastActive}</div>
+                    {u.createdAt}
                   </td>
 
                   <td className="py-3.5 px-4 text-right whitespace-nowrap">
@@ -349,13 +486,22 @@ export function AdminUsers() {
                       >
                         {u.status === "active" ? "Khóa" : "Mở khóa"}
                       </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteUser(u)}
+                        aria-label={`Xóa tài khoản ${u.email}`}
+                        className="p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/12 border border-transparent hover:border-rose-200 dark:hover:border-rose-500/25 transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
                     </div>
                   </td>
                 </tr>
               ))}
-              {filteredUsers.length === 0 && (
+              {!loading && filteredUsers.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-[#64748B] dark:text-[#94A3B8]">
+                  <td colSpan={6} className="py-10 text-center text-[#64748B] dark:text-[#94A3B8]">
                     Không tìm thấy thành viên phù hợp với tiêu chí lọc.
                   </td>
                 </tr>
@@ -392,24 +538,41 @@ export function AdminUsers() {
             </div>
 
             <form onSubmit={handleSaveEdit} className="space-y-4 text-xs">
-              <div>
-                <label
-                  htmlFor="edit-user-name"
-                  className="block text-[#0F172A] dark:text-[#F1F5F9] font-medium mb-1.5"
-                >
-                  Họ và tên
-                </label>
-                <input
-                  id="edit-user-name"
-                  name="editUserName"
-                  type="text"
-                  required
-                  value={selectedUser.name}
-                  onChange={(e) =>
-                    setSelectedUser({ ...selectedUser, name: e.target.value })
-                  }
-                  className="w-full px-3 py-2 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
-                />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label
+                    htmlFor="edit-user-firstname"
+                    className="block text-[#0F172A] dark:text-[#F1F5F9] font-medium mb-1.5"
+                  >
+                    Họ
+                  </label>
+                  <input
+                    id="edit-user-firstname"
+                    type="text"
+                    value={selectedUser.firstName}
+                    onChange={(e) =>
+                      setSelectedUser({ ...selectedUser, firstName: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="edit-user-lastname"
+                    className="block text-[#0F172A] dark:text-[#F1F5F9] font-medium mb-1.5"
+                  >
+                    Tên
+                  </label>
+                  <input
+                    id="edit-user-lastname"
+                    type="text"
+                    value={selectedUser.lastName}
+                    onChange={(e) =>
+                      setSelectedUser({ ...selectedUser, lastName: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+                  />
+                </div>
               </div>
 
               <div>
@@ -421,11 +584,13 @@ export function AdminUsers() {
                 </label>
                 <input
                   id="edit-user-email"
-                  name="editUserEmail"
                   type="email"
-                  disabled
+                  required
                   value={selectedUser.email}
-                  className="w-full px-3 py-2 rounded-xl bg-[#ECE9E2] dark:bg-[#161C2A]/50 border border-[#E5E2DC] dark:border-white/[0.06] text-[#64748B] dark:text-[#94A3B8] font-mono-tech"
+                  onChange={(e) =>
+                    setSelectedUser({ ...selectedUser, email: e.target.value })
+                  }
+                  className="w-full px-3 py-2 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] font-mono-tech focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
                 />
               </div>
 
@@ -438,18 +603,17 @@ export function AdminUsers() {
                 </label>
                 <select
                   id="edit-user-role"
-                  name="editUserRole"
-                  value={selectedUser.role}
+                  value={selectedUser.roleCode}
                   onChange={(e) =>
-                    setSelectedUser({ ...selectedUser, role: e.target.value })
+                    setSelectedUser({ ...selectedUser, roleCode: e.target.value })
                   }
                   className="w-full px-3 py-2 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
                 >
-                  <option value="Quản trị viên cấp cao">Quản trị viên cấp cao (Toàn quyền)</option>
-                  <option value="Trưởng ca SOC">Trưởng ca SOC (Điều phối trực chiến)</option>
-                  <option value="Chuyên viên phân tích">Chuyên viên phân tích (Giám sát & Ứng phó)</option>
-                  <option value="Giảng viên">Giảng viên (Biên soạn & Thẩm định)</option>
-                  <option value="Học viên">Học viên (Tiêu chuẩn)</option>
+                  {ROLE_OPTIONS.map((role) => (
+                    <option key={role.value} value={role.value}>
+                      {role.label}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -462,7 +626,6 @@ export function AdminUsers() {
                 </label>
                 <select
                   id="edit-user-status"
-                  name="editUserStatus"
                   value={selectedUser.status}
                   onChange={(e) =>
                     setSelectedUser({ ...selectedUser, status: e.target.value })
@@ -487,6 +650,7 @@ export function AdminUsers() {
                   variant="primary"
                   size="sm"
                   type="submit"
+                  isLoading={saving}
                   leftIcon={<Save className="h-3.5 w-3.5" />}
                 >
                   Lưu thay đổi
@@ -523,25 +687,63 @@ export function AdminUsers() {
               </button>
             </div>
 
-            <form onSubmit={handleCreateUser} className="space-y-4 text-xs">
+            <form onSubmit={handleCreateUser} className="space-y-3.5 text-xs">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label
+                    htmlFor="create-user-firstname"
+                    className="block text-[#0F172A] dark:text-[#F1F5F9] font-medium mb-1.5"
+                  >
+                    Họ
+                  </label>
+                  <input
+                    id="create-user-firstname"
+                    type="text"
+                    placeholder="Nguyễn"
+                    value={newUserData.firstName}
+                    onChange={(e) =>
+                      setNewUserData({ ...newUserData, firstName: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="create-user-lastname"
+                    className="block text-[#0F172A] dark:text-[#F1F5F9] font-medium mb-1.5"
+                  >
+                    Tên
+                  </label>
+                  <input
+                    id="create-user-lastname"
+                    type="text"
+                    placeholder="Tuấn Anh"
+                    value={newUserData.lastName}
+                    onChange={(e) =>
+                      setNewUserData({ ...newUserData, lastName: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+                  />
+                </div>
+              </div>
+
               <div>
                 <label
-                  htmlFor="create-user-name"
+                  htmlFor="create-user-username"
                   className="block text-[#0F172A] dark:text-[#F1F5F9] font-medium mb-1.5"
                 >
-                  Họ và tên
+                  Tên đăng nhập (Username)
                 </label>
                 <input
-                  id="create-user-name"
-                  name="createUserName"
+                  id="create-user-username"
                   type="text"
                   required
-                  placeholder="Ví dụ: Hoàng Tuấn Anh"
-                  value={newUserData.name}
+                  placeholder="tuananh.soc"
+                  value={newUserData.username}
                   onChange={(e) =>
-                    setNewUserData({ ...newUserData, name: e.target.value })
+                    setNewUserData({ ...newUserData, username: e.target.value })
                   }
-                  className="w-full px-3 py-2 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+                  className="w-full px-3 py-2 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] font-mono-tech placeholder:text-[#64748B] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
                 />
               </div>
 
@@ -554,13 +756,33 @@ export function AdminUsers() {
                 </label>
                 <input
                   id="create-user-email"
-                  name="createUserEmail"
                   type="email"
                   required
                   placeholder="tuananh@cyberpath.edu.vn"
                   value={newUserData.email}
                   onChange={(e) =>
                     setNewUserData({ ...newUserData, email: e.target.value })
+                  }
+                  className="w-full px-3 py-2 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="create-user-password"
+                  className="block text-[#0F172A] dark:text-[#F1F5F9] font-medium mb-1.5"
+                >
+                  Mật khẩu khởi tạo
+                </label>
+                <input
+                  id="create-user-password"
+                  type="password"
+                  required
+                  minLength={8}
+                  placeholder="Tối thiểu 8 ký tự..."
+                  value={newUserData.password}
+                  onChange={(e) =>
+                    setNewUserData({ ...newUserData, password: e.target.value })
                   }
                   className="w-full px-3 py-2 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
                 />
@@ -575,16 +797,15 @@ export function AdminUsers() {
                 </label>
                 <select
                   id="create-user-role"
-                  name="createUserRole"
-                  value={newUserData.role}
+                  value={newUserData.roleCode}
                   onChange={(e) =>
-                    setNewUserData({ ...newUserData, role: e.target.value })
+                    setNewUserData({ ...newUserData, roleCode: e.target.value })
                   }
                   className="w-full px-3 py-2 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
                 >
                   {ROLE_OPTIONS.map((role) => (
-                    <option key={role} value={role}>
-                      {role}
+                    <option key={role.value} value={role.value}>
+                      {role.label}
                     </option>
                   ))}
                 </select>
@@ -603,6 +824,7 @@ export function AdminUsers() {
                   variant="primary"
                   size="sm"
                   type="submit"
+                  isLoading={saving}
                   leftIcon={<UserPlus className="h-3.5 w-3.5" />}
                 >
                   Tạo tài khoản

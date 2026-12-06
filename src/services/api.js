@@ -75,32 +75,45 @@ export function setUnauthorizedSessionHandler(handler) {
 // Endpoints where a 401 represents invalid credentials rather than an expired session
 const AUTH_CREDENTIAL_ENDPOINTS = ["/auth/login", "/auth/register"]
 
-let isRefreshing = false
-let failedQueue = []
+let refreshPromise = null
 
-const processQueue = (error, token = null) => {
-  failedQueue.forEach((prom) => {
-    if (error) {
-      prom.reject(error)
-    } else {
-      prom.resolve(token)
-    }
-  })
-  failedQueue = []
+export function clearSession() {
+  try {
+    localStorage.removeItem("cyberpath_auth_token")
+    sessionStorage.removeItem("cyberpath_auth_token")
+    localStorage.removeItem("cyberpath_refresh_token")
+    sessionStorage.removeItem("cyberpath_refresh_token")
+    localStorage.removeItem("cyberpath_user_profile")
+    sessionStorage.removeItem("cyberpath_user_profile")
+  } catch {
+    // Ignore storage errors
+  }
 }
 
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config
+    const status = error.response?.status
 
-    if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {
+    // 403 Forbidden: insufficient permissions — NEVER attempt token refresh
+    if (status === 403) {
+      return Promise.reject(error)
+    }
+
+    // 401 Unauthorized: expired session — single-flight refresh with _retry guard
+    if (status === 401 && originalRequest) {
       const requestUrl = originalRequest.url || ""
       const isAuthAttempt = AUTH_CREDENTIAL_ENDPOINTS.some((endpoint) =>
         requestUrl.includes(endpoint)
       )
 
-      if (isAuthAttempt || requestUrl.includes("/auth/refresh")) {
+      if (isAuthAttempt) {
+        return Promise.reject(error)
+      }
+
+      if (requestUrl.includes("/auth/refresh") || originalRequest._retry) {
+        clearSession()
         if (typeof unauthorizedSessionHandler === "function") {
           unauthorizedSessionHandler()
         }
@@ -112,67 +125,54 @@ api.interceptors.response.use(
         localStorage.getItem("cyberpath_refresh_token")
 
       if (!refreshToken) {
+        clearSession()
         if (typeof unauthorizedSessionHandler === "function") {
           unauthorizedSessionHandler()
         }
         return Promise.reject(error)
       }
 
-      if (isRefreshing) {
-        return new Promise((resolve, reject) => {
-          failedQueue.push({ resolve, reject })
-        })
-          .then((newToken) => {
-            originalRequest.headers.Authorization = `Bearer ${newToken}`
-            return api(originalRequest)
+      originalRequest._retry = true
+
+      if (!refreshPromise) {
+        const baseURL = originalRequest.baseURL || api.defaults.baseURL
+        refreshPromise = axios
+          .post(`${baseURL}/auth/refresh`, { refreshToken }, { withCredentials: true })
+          .then((refreshResponse) => {
+            const newAccessToken = refreshResponse.data?.token
+            const newRefreshToken = refreshResponse.data?.refreshToken
+
+            if (!newAccessToken) {
+              throw new Error("Missing token in refresh response")
+            }
+
+            const isSession = Boolean(sessionStorage.getItem("cyberpath_auth_token"))
+            const targetStorage = isSession ? sessionStorage : localStorage
+            targetStorage.setItem("cyberpath_auth_token", newAccessToken)
+            if (newRefreshToken) {
+              targetStorage.setItem("cyberpath_refresh_token", newRefreshToken)
+            }
+
+            return newAccessToken
           })
-          .catch((err) => Promise.reject(err))
+          .catch((refreshErr) => {
+            clearSession()
+            if (typeof unauthorizedSessionHandler === "function") {
+              unauthorizedSessionHandler()
+            }
+            throw refreshErr
+          })
+          .finally(() => {
+            refreshPromise = null
+          })
       }
 
-      originalRequest._retry = true
-      isRefreshing = true
-
       try {
-        const baseURL = originalRequest.baseURL || api.defaults.baseURL
-        const refreshResponse = await axios.post(`${baseURL}/auth/refresh`, {
-          refreshToken,
-        })
-
-        const newAccessToken = refreshResponse.data?.token
-        const newRefreshToken = refreshResponse.data?.refreshToken
-
-        if (newAccessToken) {
-          const isSession = Boolean(sessionStorage.getItem("cyberpath_auth_token"))
-          const targetStorage = isSession ? sessionStorage : localStorage
-          targetStorage.setItem("cyberpath_auth_token", newAccessToken)
-          if (newRefreshToken) {
-            targetStorage.setItem("cyberpath_refresh_token", newRefreshToken)
-          }
-
-          originalRequest.headers.Authorization = `Bearer ${newAccessToken}`
-          processQueue(null, newAccessToken)
-          return api(originalRequest)
-        } else {
-          throw new Error("Missing token in refresh response")
-        }
+        const newAccessToken = await refreshPromise
+        originalRequest.headers.Authorization = `Bearer ${newAccessToken}`
+        return api(originalRequest)
       } catch (refreshErr) {
-        processQueue(refreshErr, null)
-        try {
-          localStorage.removeItem("cyberpath_auth_token")
-          sessionStorage.removeItem("cyberpath_auth_token")
-          localStorage.removeItem("cyberpath_refresh_token")
-          sessionStorage.removeItem("cyberpath_refresh_token")
-          localStorage.removeItem("cyberpath_user_profile")
-          sessionStorage.removeItem("cyberpath_user_profile")
-        } catch {
-          // Ignore
-        }
-        if (typeof unauthorizedSessionHandler === "function") {
-          unauthorizedSessionHandler()
-        }
         return Promise.reject(refreshErr)
-      } finally {
-        isRefreshing = false
       }
     }
 

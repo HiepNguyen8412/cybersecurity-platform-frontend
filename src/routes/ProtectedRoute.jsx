@@ -1,14 +1,16 @@
-import { Navigate, Outlet, useLocation } from "react-router-dom"
+import { Link, Navigate, Outlet, useLocation } from "react-router-dom"
 import useAuth from "../hooks/useAuth"
-import { ShieldCheck, Loader2 } from "lucide-react"
+import { ShieldCheck, ShieldAlert, Loader2, ArrowLeft } from "lucide-react"
+import { hasAnyRole } from "../utils/authRoles"
 
 /**
  * Route guard for authenticated learning workspace.
  * - Prevents flash of protected content during session initialization.
  * - Redirects unauthenticated users to /login preserving the attempted URL in location state.
+ * - Enforces optional allowedRoles and renders a 403 Forbidden view without mounting children.
  */
-export function ProtectedRoute({ children }) {
-  const { isAuthenticated, isInitializing } = useAuth()
+export function ProtectedRoute({ children, allowedRoles }) {
+  const { user, isAuthenticated, isInitializing } = useAuth()
   const location = useLocation()
 
   // 1. Đang kiểm tra phiên làm việc -> Hiển thị trạng thái tải tĩnh gọn, rõ nét
@@ -38,7 +40,43 @@ export function ProtectedRoute({ children }) {
     return <Navigate to="/login" state={{ from: location }} replace />
   }
 
-  // 3. Đã xác thực -> Hiển thị không gian làm việc
+  // 3. Đã đăng nhập nhưng thiếu vai trò phù hợp -> Chặn ngay với màn hình 403, không mount route con
+  if (allowedRoles && allowedRoles.length > 0 && !hasAnyRole(user, allowedRoles)) {
+    return (
+      <div
+        role="alert"
+        className="min-h-[70vh] flex flex-col items-center justify-center p-6 text-center"
+      >
+        <div className="max-w-md w-full rounded-2xl bg-white dark:bg-[#121722] border border-rose-200 dark:border-rose-500/30 p-8 space-y-4 shadow-sm">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 dark:bg-rose-500/12 border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400">
+            <ShieldAlert className="h-7 w-7" aria-hidden="true" />
+          </div>
+          <div className="space-y-1.5">
+            <div className="font-mono-tech text-xs font-semibold uppercase tracking-widest text-rose-600 dark:text-rose-400">
+              HTTP 403 // FORBIDDEN
+            </div>
+            <h1 className="font-serif-editorial text-2xl font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+              403 Không có quyền truy cập
+            </h1>
+            <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+              Tài khoản của bạn không có quyền truy cập khu vực Quản trị SOC. Vui lòng quay lại không gian học tập.
+            </p>
+          </div>
+          <div className="pt-2">
+            <Link
+              to="/dashboard"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] text-white text-xs font-semibold transition-colors"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <span>Quay về Trung tâm điều hành</span>
+            </Link>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // 4. Đã xác thực & đủ quyền -> Hiển thị không gian làm việc
   return children || <Outlet />
 }
 

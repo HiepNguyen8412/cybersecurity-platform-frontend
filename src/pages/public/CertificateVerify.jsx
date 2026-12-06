@@ -15,96 +15,14 @@ import {
   UserCheck,
   Award,
   Link2,
-  Info,
   AlertTriangle,
   Loader2,
   ArrowRight,
   BookOpen,
+  FileCheck2,
 } from "lucide-react"
 import certificationService from "../../services/certificationService"
-
-// ============================================================================
-// CHỨNG THƯ MẪU MINH HỌA (OFFLINE DEMO SPECIMENS — KHÔNG GIẢ MẠO CSDL CHÍNH THỨC)
-// ============================================================================
-const DEMO_CERTIFICATES = {
-  "CP-2026-WEB-8F4C3E19": {
-    valid: true,
-    revoked: false,
-    certificateCode: "CP-2026-WEB-8F4C3E19",
-    recipientName: "Nguyễn Minh Khoa",
-    courseTitle: "Chuyên đề Bảo mật Ứng dụng Web & Phòng thủ AST (OWASP ASVS v4.0)",
-    issueDate: "2026-10-18T14:30:00",
-    sha256Hash: "8f4c92a1b7e04d31c9a5e6f8120934bc7d5a8e1120c4f9b3a6d108e29f4a3e19",
-    pgpSignature: `-----BEGIN PGP SIGNED MESSAGE-----
-Hash: SHA256
-
-Recipient: Nguyễn Minh Khoa
-Specialization: Chuyên đề Bảo mật Ứng dụng Web & Phòng thủ AST (OWASP ASVS v4.0)
-Certificate Serial: CP-2026-WEB-8F4C3E19
-Issued At: 2026-10-18T14:30:00
-Integrity Hash: 8f4c92a1b7e04d31c9a5e6f8120934bc7d5a8e1120c4f9b3a6d108e29f4a3e19
-Issuer: CyberPath Academic Security Registry (Demo Specimen)
------BEGIN PGP SIGNATURE-----
-Version: GnuPG v2.4 (CyberPath-Academic-CA)
-
-wsBzBAEBCAAGBQJkOGY4Q0FGQkFBQUJGUzRDOEJGRTJBMTE0MDk3Q0Q5MUQ4RTQ=
------END PGP SIGNATURE-----`,
-    statusMessage: "Hồ sơ mẫu minh họa hợp lệ theo chuẩn băm SHA-256 & chữ ký PGP (Demo Specimen).",
-    label: "Mẫu Hợp lệ · Web & AST",
-  },
-  "CP-2026-SOC-4A91D20B": {
-    valid: true,
-    revoked: false,
-    certificateCode: "CP-2026-SOC-4A91D20B",
-    recipientName: "Trần Thu Hà",
-    courseTitle: "Chuyên viên Giám sát SOC & Điều tra Sự cố MITRE ATT&CK",
-    issueDate: "2026-11-02T09:15:00",
-    sha256Hash: "4a91d20b6c8841fa9302e571bc4928d0a1f73c68b2e5094dc813a7f26e9b4d0b",
-    pgpSignature: `-----BEGIN PGP SIGNED MESSAGE-----
-Hash: SHA256
-
-Recipient: Trần Thu Hà
-Specialization: Chuyên viên Giám sát SOC & Điều tra Sự cố MITRE ATT&CK
-Certificate Serial: CP-2026-SOC-4A91D20B
-Issued At: 2026-11-02T09:15:00
-Integrity Hash: 4a91d20b6c8841fa9302e571bc4928d0a1f73c68b2e5094dc813a7f26e9b4d0b
-Issuer: CyberPath Academic Security Registry (Demo Specimen)
------BEGIN PGP SIGNATURE-----
-Version: GnuPG v2.4 (CyberPath-Academic-CA)
-
-wsBzBAEBCAAGBQJkNEE5RjRCQTEyODlDRjEwMkU4NDc1Q0I5QTMyMUY4MDJFMTA=
------END PGP SIGNATURE-----`,
-    statusMessage: "Hồ sơ mẫu minh họa hợp lệ theo chuẩn băm SHA-256 & chữ ký PGP (Demo Specimen).",
-    label: "Mẫu Hợp lệ · SOC & ATT&CK",
-  },
-  "CP-2026-REV-0019F2C4": {
-    valid: false,
-    revoked: true,
-    certificateCode: "CP-2026-REV-0019F2C4",
-    recipientName: "Lê Hoàng Nam",
-    courseTitle: "Kiến trúc Zero-Trust & Phòng thủ Hạ tầng Cloud",
-    issueDate: "2026-08-11T16:45:00",
-    sha256Hash: "0019f2c48a3b7190e2d45581ca9b6f03d712e4890ab4c5f612398e01d7a4f2c4",
-    pgpSignature: `-----BEGIN PGP SIGNED MESSAGE-----
-Hash: SHA256
-
-Recipient: Lê Hoàng Nam
-Specialization: Kiến trúc Zero-Trust & Phòng thủ Hạ tầng Cloud
-Certificate Serial: CP-2026-REV-0019F2C4
-Status: REVOKED (Integrity / Academic Policy Audit)
-Integrity Hash: 0019f2c48a3b7190e2d45581ca9b6f03d712e4890ab4c5f612398e01d7a4f2c4
-Issuer: CyberPath Academic Security Registry (Demo Specimen)
------BEGIN PGP SIGNATURE-----
-Version: GnuPG v2.4 (CyberPath-Academic-CA)
-
-wsBzBAEBCAAGBQJkUkVWMDkxRkMyNEExQkU0ODA1QzIyRTk5QjE3QzM0QTg4MDA=
------END PGP SIGNATURE-----`,
-    statusMessage: "Chứng chỉ mẫu đã bị thu hồi: Cấp lại theo phiên bản chuẩn hóa mới (Demo Specimen).",
-    label: "Mẫu Đã thu hồi · Cloud",
-  },
-}
-
-const SAMPLE_IDS = Object.keys(DEMO_CERTIFICATES)
+import { parseApiError } from "../../services/api"
 
 function formatIssueDate(rawDate) {
   if (!rawDate) return "Không xác định"
@@ -123,36 +41,63 @@ function getCertificateStatusMeta(record) {
   if (!record) {
     return {
       key: "NOT_FOUND",
-      badgeText: "KHÔNG TÌM THẤY",
+      badgeText: "Không tìm thấy",
       Icon: SearchX,
       badgeClass:
         "bg-amber-50 dark:bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-500/30",
       accentBorder: "border-amber-300/80 dark:border-amber-500/30",
     }
   }
-  if (record.revoked) {
+
+  const status = String(record.verificationStatus || "").toUpperCase()
+
+  if (status === "REVOKED" || (!status && record.revoked)) {
     return {
       key: "REVOKED",
-      badgeText: "ĐÃ THU HỒI",
+      badgeText: "Đã thu hồi",
       Icon: ShieldAlert,
       badgeClass:
         "bg-rose-50 dark:bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30",
       accentBorder: "border-rose-300/80 dark:border-rose-500/30",
     }
   }
-  if (record.valid) {
+
+  if (status === "INVALID_SIGNATURE") {
     return {
-      key: "VALID",
-      badgeText: "HỢP LỆ",
+      key: "INVALID_SIGNATURE",
+      badgeText: "Chữ ký không hợp lệ",
+      Icon: ShieldAlert,
+      badgeClass:
+        "bg-rose-50 dark:bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30",
+      accentBorder: "border-rose-300/80 dark:border-rose-500/30",
+    }
+  }
+
+  if (status === "VALID_SIGNATURE") {
+    return {
+      key: "VALID_SIGNATURE",
+      badgeText: "Chữ ký hợp lệ",
       Icon: ShieldCheck,
       badgeClass:
         "bg-emerald-50 dark:bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30",
       accentBorder: "border-emerald-300/80 dark:border-emerald-500/30",
     }
   }
+
+  if (status === "REGISTRY_ONLY" || (!status && record.valid)) {
+    return {
+      key: "REGISTRY_ONLY",
+      badgeText: "Đã tìm thấy trong sổ cấp chứng chỉ",
+      Icon: FileCheck2,
+      badgeClass:
+        "bg-blue-50 dark:bg-blue-500/12 text-[#1D4ED8] dark:text-[#93C5FD] border-blue-200 dark:border-blue-500/30",
+      accentBorder: "border-blue-300/80 dark:border-blue-500/30",
+    }
+  }
+
   return {
     key: "NOT_FOUND",
-    badgeText: "KHÔNG TÌM THẤY",
+    badgeText: "Không tìm thấy",
     Icon: SearchX,
     badgeClass:
       "bg-amber-50 dark:bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-500/30",
@@ -169,9 +114,8 @@ export function CertificateVerify() {
   const [inputCode, setInputCode] = useState(decodedParam)
   const [isVerifying, setIsVerifying] = useState(() => Boolean(decodedParam))
   const [verificationResult, setVerificationResult] = useState(null)
-  const [sourceMode, setSourceMode] = useState(null) // "official" | "demo" | "offline_error"
-  const [fallbackReason, setFallbackReason] = useState("")
-  const [isPgpExpanded, setIsPgpExpanded] = useState(false)
+  const [sourceMode, setSourceMode] = useState(null) // "official" | "offline_error"
+  const [isSignatureExpanded, setIsSignatureExpanded] = useState(false)
   const [copiedKey, setCopiedKey] = useState(null)
 
   const verifySeqRef = useRef(0)
@@ -181,13 +125,11 @@ export function CertificateVerify() {
     setInputCode(decodedParam)
     if (decodedParam) {
       setIsVerifying(true)
-      setFallbackReason("")
-      setIsPgpExpanded(false)
+      setIsSignatureExpanded(false)
     } else {
       setIsVerifying(false)
       setVerificationResult(null)
       setSourceMode(null)
-      setFallbackReason("")
     }
   }
 
@@ -195,61 +137,64 @@ export function CertificateVerify() {
     const cleanCode = String(rawCode || "").trim()
     if (!cleanCode) return
 
-    const upperKey = cleanCode.toUpperCase()
-    const demoSpecimen = DEMO_CERTIFICATES[upperKey] || null
-
     try {
       const data = await certificationService.verifyCertificate(encodeURIComponent(cleanCode))
       if (isCancelled() || verifySeqRef.current !== seq) return
 
-      const existsInDb = Boolean(data?.valid || data?.revoked)
-      if (existsInDb) {
+      const hasRecord = Boolean(
+        data?.verificationStatus || data?.valid || data?.revoked || data?.recipientName
+      )
+      if (hasRecord) {
         setVerificationResult(data)
-        setSourceMode("official")
-      } else if (demoSpecimen) {
-        // Máy chủ đang chạy nhưng chưa seed bản ghi mẫu này: minh bạch nguồn gốc Demo
-        setVerificationResult(demoSpecimen)
-        setSourceMode("demo")
-        setFallbackReason(
-          "Máy chủ xác thực chính thức không có bản ghi thực tế cho mã mẫu này; đang hiển thị Chứng Thư Mẫu Minh Họa cấu trúc SHA-256 & PGP."
-        )
       } else {
         setVerificationResult(
           data || {
             valid: false,
             revoked: false,
+            verificationStatus: "NOT_FOUND",
             certificateCode: cleanCode,
             recipientName: null,
             courseTitle: null,
             issueDate: null,
             sha256Hash: null,
-            pgpSignature: null,
+            signature: null,
             statusMessage: "Mã chứng chỉ không tồn tại trên cơ sở dữ liệu xác thực.",
           }
         )
-        setSourceMode("official")
       }
-    } catch {
+      setSourceMode("official")
+    } catch (err) {
       if (isCancelled() || verifySeqRef.current !== seq) return
 
-      if (demoSpecimen) {
-        setVerificationResult(demoSpecimen)
-        setSourceMode("demo")
-        setFallbackReason(
-          "Máy chủ xác thực hiện không phản hồi — Đang hiển thị Chứng Thư Mẫu Minh Họa cục bộ (Offline Demo)."
-        )
-      } else {
+      if (err?.response?.status === 404) {
         setVerificationResult({
           valid: false,
           revoked: false,
+          verificationStatus: "NOT_FOUND",
           certificateCode: cleanCode,
           recipientName: null,
           courseTitle: null,
           issueDate: null,
           sha256Hash: null,
-          pgpSignature: null,
-          statusMessage:
-            "Không thể kết nối tới cổng xác thực chính thức của máy chủ. Vui lòng thử lại sau hoặc dùng mã mẫu minh họa.",
+          signature: null,
+          statusMessage: "Mã chứng chỉ không tồn tại trên cơ sở dữ liệu xác thực.",
+        })
+        setSourceMode("official")
+      } else {
+        setVerificationResult({
+          valid: false,
+          revoked: false,
+          verificationStatus: "NOT_FOUND",
+          certificateCode: cleanCode,
+          recipientName: null,
+          courseTitle: null,
+          issueDate: null,
+          sha256Hash: null,
+          signature: null,
+          statusMessage: parseApiError(
+            err,
+            "Không thể kết nối tới cổng xác thực chính thức của máy chủ. Vui lòng thử lại sau."
+          ),
         })
         setSourceMode("offline_error")
       }
@@ -266,8 +211,7 @@ export function CertificateVerify() {
       if (!cleanCode) return
       const seq = ++verifySeqRef.current
       setIsVerifying(true)
-      setFallbackReason("")
-      setIsPgpExpanded(false)
+      setIsSignatureExpanded(false)
       fetchVerificationResult(cleanCode, seq)
     },
     [fetchVerificationResult]
@@ -292,15 +236,6 @@ export function CertificateVerify() {
       executeVerification(clean)
     } else {
       navigate(`/verify/${encodeURIComponent(clean)}`)
-    }
-  }
-
-  const handleSampleClick = (sampleCode) => {
-    setInputCode(sampleCode)
-    if (sampleCode === decodedParam) {
-      executeVerification(sampleCode)
-    } else {
-      navigate(`/verify/${encodeURIComponent(sampleCode)}`)
     }
   }
 
@@ -331,7 +266,7 @@ export function CertificateVerify() {
         <header className="space-y-4 text-center max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] font-mono-tech text-[11px] uppercase tracking-[0.12em] text-[#1D4ED8] dark:text-[#38BDF8]">
             <FileKey2 className="h-3.5 w-3.5" strokeWidth={1.75} />
-            <span>SỔ CÁI CHỨNG THỰC CÔNG KHAI // SHA-256 &amp; PGP</span>
+            <span>SỔ CÁI CHỨNG THỰC CÔNG KHAI // SHA-256 &amp; Ed25519</span>
           </div>
 
           <h1 className="font-serif-editorial text-3xl sm:text-4xl lg:text-[2.75rem] font-medium tracking-[-0.02em] leading-[1.12] text-[#0F172A] dark:text-[#F1F5F9]">
@@ -339,7 +274,7 @@ export function CertificateVerify() {
           </h1>
 
           <p className="font-sans text-sm sm:text-base text-[#475569] dark:text-[#94A3B8] leading-relaxed">
-            Nhà tuyển dụng, giảng viên và tổ chức đối tác có thể kiểm tra trực tiếp tính hợp lệ, trạng thái thu hồi và chữ ký mật mã PGP của chứng chỉ Capstone CyberPath mà không cần đăng nhập.
+            Nhà tuyển dụng, giảng viên và tổ chức đối tác có thể kiểm tra trực tiếp tính hợp lệ, trạng thái thu hồi và chữ ký số Ed25519 của chứng chỉ Capstone CyberPath mà không cần đăng nhập.
           </p>
         </header>
 
@@ -393,34 +328,6 @@ export function CertificateVerify() {
               </button>
             </div>
           </form>
-
-          {/* Các mã mẫu minh họa bấm chọn nhanh */}
-          <div className="pt-2 border-t border-[#EFEDE7] dark:border-white/[0.06] flex flex-wrap items-center gap-2">
-            <span className="font-sans text-xs text-[#64748B] dark:text-[#94A3B8] mr-1">
-              Mã mẫu minh họa:
-            </span>
-            {SAMPLE_IDS.map((sampleCode) => {
-              const sampleMeta = DEMO_CERTIFICATES[sampleCode]
-              const isSelected = decodedParam.toUpperCase() === sampleCode
-              return (
-                <button
-                  key={sampleCode}
-                  type="button"
-                  onClick={() => handleSampleClick(sampleCode)}
-                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-left transition-colors cursor-pointer ${
-                    isSelected
-                      ? "bg-[#1D4ED8]/10 dark:bg-[#3B82F6]/15 border-[#1D4ED8] dark:border-[#3B82F6] text-[#1D4ED8] dark:text-[#38BDF8]"
-                      : "bg-[#FAF9F6] dark:bg-[#161C2A] border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] hover:border-[#1D4ED8] dark:hover:border-[#3B82F6]"
-                  }`}
-                >
-                  <span className="font-mono-tech text-[11px] font-semibold">{sampleCode}</span>
-                  <span className="text-[10px] text-[#64748B] dark:text-[#94A3B8] hidden sm:inline">
-                    ({sampleMeta.label})
-                  </span>
-                </button>
-              )
-            })}
-          </div>
         </section>
 
         {/* ====================================================================
@@ -449,27 +356,10 @@ export function CertificateVerify() {
 
         {!isVerifying && verificationResult && (
           <div className="space-y-4">
-            {/* Thông báo minh bạch nguồn xác thực */}
-            {sourceMode === "demo" && fallbackReason && (
-              <div className="rounded-xl bg-amber-50/80 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 px-4 py-3 flex items-start gap-3 text-amber-900 dark:text-amber-200">
-                <Info className="h-4 w-4 text-amber-700 dark:text-amber-300 shrink-0 mt-0.5" />
-                <p className="text-xs leading-relaxed">{fallbackReason}</p>
-              </div>
-            )}
-
             {sourceMode === "offline_error" && (
-              <div className="rounded-xl bg-amber-50/80 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-amber-900 dark:text-amber-200">
-                <div className="flex items-start gap-3">
-                  <AlertTriangle className="h-4 w-4 text-amber-700 dark:text-amber-300 shrink-0 mt-0.5" />
-                  <p className="text-xs leading-relaxed">{verificationResult.statusMessage}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleSampleClick("CP-2026-WEB-8F4C3E19")}
-                  className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#121722] border border-amber-300 dark:border-amber-500/40 text-xs font-semibold hover:bg-amber-100/60 dark:hover:bg-[#161C2A] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
-                >
-                  Thử mẫu Offline Demo
-                </button>
+              <div className="rounded-xl bg-rose-50/80 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 px-4 py-3.5 flex items-start gap-3 text-rose-900 dark:text-rose-200">
+                <AlertTriangle className="h-4 w-4 text-rose-700 dark:text-rose-300 shrink-0 mt-0.5" />
+                <p className="text-xs leading-relaxed">{verificationResult.statusMessage}</p>
               </div>
             )}
 
@@ -497,9 +387,7 @@ export function CertificateVerify() {
                     >
                       {sourceMode === "official"
                         ? "Xác Thực từ Máy Chủ Chính Thức"
-                        : sourceMode === "demo"
-                          ? "Chứng Thư Mẫu Minh Họa (Offline Demo)"
-                          : "Mất kết nối Máy chủ"}
+                        : "Mất kết nối Máy chủ"}
                     </span>
                   </div>
 
@@ -634,23 +522,23 @@ export function CertificateVerify() {
                       </div>
                     )}
 
-                    {/* Khối chữ ký PGP có thể mở rộng / thu gọn */}
-                    {verificationResult.pgpSignature && (
+                    {/* Khối chữ ký số Ed25519 có thể mở rộng / thu gọn */}
+                    {verificationResult.signature && (
                       <div className="rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] overflow-hidden">
                         <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 bg-[#FAF9F6] dark:bg-[#161C2A]">
                           <button
                             type="button"
-                            onClick={() => setIsPgpExpanded((prev) => !prev)}
-                            aria-expanded={isPgpExpanded}
+                            onClick={() => setIsSignatureExpanded((prev) => !prev)}
+                            aria-expanded={isSignatureExpanded}
                             className="inline-flex items-center gap-2 text-xs font-mono-tech font-semibold text-[#0F172A] dark:text-[#F1F5F9] cursor-pointer"
                           >
                             <FileKey2 className="h-4 w-4 text-[#1D4ED8] dark:text-[#38BDF8]" />
                             <span>
-                              {isPgpExpanded
-                                ? "Thu gọn Chữ ký Mật mã PGP (ASCII-Armored)"
-                                : "Xem Chữ ký Mật mã PGP (ASCII-Armored)"}
+                              {isSignatureExpanded
+                                ? `Thu gọn Chữ ký số (${verificationResult.signatureAlgorithm || "Ed25519"})`
+                                : `Xem Chữ ký số (${verificationResult.signatureAlgorithm || "Ed25519"})`}
                             </span>
-                            {isPgpExpanded ? (
+                            {isSignatureExpanded ? (
                               <ChevronUp className="h-4 w-4 text-[#64748B]" />
                             ) : (
                               <ChevronDown className="h-4 w-4 text-[#64748B]" />
@@ -659,27 +547,27 @@ export function CertificateVerify() {
 
                           <button
                             type="button"
-                            onClick={() => copyToClipboard("pgp", verificationResult.pgpSignature)}
+                            onClick={() => copyToClipboard("signature", verificationResult.signature)}
                             className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1D4ED8] dark:text-[#38BDF8] hover:underline cursor-pointer"
                           >
-                            {copiedKey === "pgp" ? (
+                            {copiedKey === "signature" ? (
                               <>
                                 <Check className="h-3 w-3" />
-                                <span>Đã sao chép PGP</span>
+                                <span>Đã sao chép chữ ký</span>
                               </>
                             ) : (
                               <>
                                 <Copy className="h-3 w-3" />
-                                <span>Sao chép Khối PGP</span>
+                                <span>Sao chép chữ ký</span>
                               </>
                             )}
                           </button>
                         </div>
 
-                        {isPgpExpanded && (
+                        {isSignatureExpanded && (
                           <div className="p-4 border-t border-[#E5E2DC] dark:border-white/[0.08] bg-[#0F172A] dark:bg-[#080B10]">
-                            <pre className="m-0 font-mono-tech text-[11px] leading-relaxed text-slate-100 overflow-x-auto whitespace-pre">
-                              {verificationResult.pgpSignature}
+                            <pre className="m-0 font-mono-tech text-[11px] leading-relaxed text-slate-100 overflow-x-auto whitespace-pre-wrap break-all">
+                              {verificationResult.signature}
                             </pre>
                           </div>
                         )}
@@ -711,13 +599,13 @@ export function CertificateVerify() {
 
             <div className="rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] p-5 space-y-2">
               <div className="font-mono-tech text-[11px] text-[#1D4ED8] dark:text-[#38BDF8]">
-                02 // CHỮ KÝ MẬT MÃ
+                02 // CHỮ KÝ SỐ ED25519
               </div>
               <h2 className="font-serif-editorial text-lg font-medium text-[#0F172A] dark:text-[#F1F5F9]">
-                Chữ ký Mật mã PGP
+                Xác minh Chữ ký Ed25519
               </h2>
               <p className="text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed">
-                Khối chữ ký ASCII-Armored cho phép lưu trữ ngoại tuyến và kiểm chứng tính chống giả mạo của chứng chỉ tại bất kỳ thời điểm nào.
+                Chữ ký số Ed25519 trên payload chứng chỉ giúp máy chủ xác thực tính toàn vẹn và phát hiện mọi hành vi chỉnh sửa dữ liệu trái phép.
               </p>
             </div>
 
@@ -729,7 +617,7 @@ export function CertificateVerify() {
                 Trạng thái Thu hồi Thời gian thực
               </h2>
               <p className="text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed">
-                Hệ thống phân biệt rõ chứng chỉ <strong className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">HỢP LỆ</strong>, <strong className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">ĐÃ THU HỒI</strong> và <strong className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">KHÔNG TÌM THẤY</strong> trực tiếp từ sổ cái API.
+                Hệ thống phân biệt rõ chứng chỉ <strong className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">Chữ ký hợp lệ</strong>, <strong className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">Đã tìm thấy trong sổ cấp chứng chỉ</strong>, <strong className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">Chữ ký không hợp lệ</strong> và <strong className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">Đã thu hồi</strong> trực tiếp từ sổ cái API.
               </p>
             </div>
           </section>

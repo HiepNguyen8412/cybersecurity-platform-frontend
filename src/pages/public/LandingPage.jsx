@@ -415,7 +415,7 @@ export function LandingPage() {
   const displayLabCount = realLabCount ?? 37
 
   // Hero Interactive Workbench Tabs: 'ast' | 'tls' | 'stack'
-  const [workbenchTab, setWorkbenchTab] = useState("ast")
+  const [workbenchTab, setWorkbenchTab] = useState("tls")
 
   // Tab 1: AST SQLi Inspector State
   const [sqlInput, setSqlInput] = useState("' OR 1=1 --")
@@ -466,35 +466,26 @@ export function LandingPage() {
       {/* ====================================================================
           SECTION 1: ASYMMETRIC MONOGRAPH HERO
          ==================================================================== */}
-      <section className="pt-14 sm:pt-20 lg:pt-24 pb-20 lg:pb-28">
+      <section aria-labelledby="landing-title" className="py-10 sm:py-14 lg:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* LEFT COLUMN: Monograph Typography & Abstract */}
-            <div className="lg:col-span-5 space-y-7 pt-2">
-              <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-md bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] font-mono-tech text-[11px] uppercase tracking-[0.12em] text-[#475569] dark:text-[#94A3B8]">
-                <BookOpen className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-[#38BDF8]" strokeWidth={1.6} />
-                <span>CHUYÊN KHẢO AN NINH MẠNG // CYBERPATH PRESS</span>
-              </div>
-
-              <h1 className="font-serif-editorial text-4xl sm:text-5xl lg:text-[3.25rem] font-medium tracking-[-0.02em] leading-[1.12] text-[#0F172A] dark:text-[#F1F5F9]">
-                Nghiên cứu bản chất lỗ hổng và{" "}
-                <em className="italic font-normal text-[#1D4ED8] dark:text-[#38BDF8]">
-                  nghệ thuật phòng thủ hệ thống
-                </em>
-                .
+            <div className="min-w-0 lg:col-span-5 space-y-6">
+              <h1 id="landing-title" className="font-serif-editorial text-[clamp(2.5rem,4.5vw,4.25rem)] font-medium tracking-[-0.035em] leading-[1.12] text-[#0F172A] dark:text-[#F1F5F9]">
+                Học an ninh mạng <em className="block font-normal text-[#1D4ED8] dark:text-[#38BDF8]">qua thực hành</em>
               </h1>
 
               <p className="font-sans text-base sm:text-[17px] leading-[1.7] text-[#475569] dark:text-[#94A3B8]">
-                CyberPath kết hợp lý thuyết hình thức từ các đặc tả gốc (RFC, MITRE ATT&amp;CK, CWE), thao trường đám mây cô lập trên trình duyệt và quy trình thẩm định đồ án Capstone chuẩn NIST Rubric — giúp kỹ sư hiểu sâu cơ chế thay vì lệ thuộc công cụ.
+                Tìm hiểu cách giao thức bảo vệ dữ liệu, phân tích điểm yếu của ứng dụng và thực hành phòng thủ ngay trên trình duyệt.
               </p>
 
               {/* CTA Buttons */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
                 <Link
                   to="/learning"
                   className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] text-white font-sans font-semibold text-sm whitespace-nowrap shrink-0 shadow-xs transition-colors active:scale-[0.99]"
                 >
-                  <span>Khám Phá Giáo Trình</span>
+                  <span>Khám phá khóa học</span>
                   <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={1.8} />
                 </Link>
 
@@ -554,19 +545,14 @@ export function LandingPage() {
             </div>
 
             {/* RIGHT COLUMN: INTERACTIVE ACADEMIC PREVIEW WORKBENCH */}
-            <div className="lg:col-span-7">
+            <div className="min-w-0 lg:col-span-7">
               <div className="rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.09] shadow-[0_12px_36px_-12px_rgba(15,23,42,0.08)] dark:shadow-[0_18px_40px_-12px_rgba(0,0,0,0.55)] overflow-hidden">
                 {/* Workbench Chrome Header */}
-                <div className="px-5 py-3.5 bg-[#F3F1EC] dark:bg-[#161C2A] border-b border-[#E5E2DC] dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
+                <div className="px-5 py-4 bg-[#152640] dark:bg-[#182942] flex items-center">
                   <div className="flex items-center gap-2.5">
-                    <Cpu className="h-4 w-4 text-[#1D4ED8] dark:text-[#38BDF8]" strokeWidth={1.6} />
-                    <span className="font-mono-tech text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
-                      ATELIER WORKBENCH // MÔ PHỎNG TƯƠNG TÁC
-                    </span>
+                    <Cpu className="h-5 w-5 text-sky-300" strokeWidth={1.6} />
+                    <h2 className="font-sans text-base font-semibold text-white">Mô phỏng tương tác</h2>
                   </div>
-                  <span className="font-mono-tech text-[10px] px-2 py-0.5 rounded bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] text-[#475569] dark:text-[#94A3B8]">
-                    KHÔNG GIAN THỰC NGHIỆM
-                  </span>
                 </div>
 
                 {/* 3 Specimen Tabs */}
@@ -576,9 +562,9 @@ export function LandingPage() {
                   className="px-4 sm:px-5 pt-3 bg-[#FAF9F6] dark:bg-[#0B0E14]/60 border-b border-[#E5E2DC] dark:border-white/[0.08] flex items-center gap-1 overflow-x-auto"
                 >
                   {[
-                    { id: "ast", label: "Phân Tích Cú Pháp AST (CWE-89)", icon: Code2 },
-                    { id: "tls", label: "Bắt Tay TLS 1.3 (RFC 8446)", icon: Lock },
-                    { id: "stack", label: "Mô Phỏng Bộ Nhớ Stack", icon: Layers },
+                    { id: "tls", label: "Bắt tay TLS", icon: Lock },
+                    { id: "ast", label: "Cú pháp SQL", icon: Code2 },
+                    { id: "stack", label: "Bộ nhớ", icon: Layers },
                   ].map((tab) => {
                     const Icon = tab.icon
                     const isActive = workbenchTab === tab.id
@@ -809,8 +795,8 @@ export function LandingPage() {
                           <span>Bước trước</span>
                         </button>
 
-                        <span className="font-mono-tech text-[11px] text-[#64748B] dark:text-[#94A3B8]">
-                          Giai đoạn {tlsStepIndex + 1} / {TLS_HANDSHAKE_STEPS.length} (RFC 8446 §2)
+                        <span aria-live="polite" className="font-mono-tech text-xs text-[#64748B] dark:text-[#94A3B8]">
+                          {tlsStepIndex + 1} / {TLS_HANDSHAKE_STEPS.length}
                         </span>
 
                         <button
@@ -1004,7 +990,23 @@ export function LandingPage() {
       {/* ====================================================================
           SECTION 2: ACADEMIC STANDARDS & PRIMARY CITATIONS BAND
          ==================================================================== */}
-      <section className="py-12 sm:py-14 border-y border-[#E5E2DC] dark:border-white/[0.08] bg-[#F3F1EC]/75 dark:bg-[#161C2A]/45">
+      <nav aria-label="Các mục trên trang chủ" className="border-t border-[#E5E2DC] dark:border-white/[0.08]">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 px-4 sm:px-6 md:grid-cols-4 lg:px-8">
+          {[
+            ["tai-lieu", "Tài liệu tham khảo"],
+            ["phuong-phap", "Phương pháp học"],
+            ["bai-thuc-hanh", "Bài thực hành"],
+            ["chung-chi", "Tra cứu chứng chỉ"],
+          ].map(([id, label]) => (
+            <a key={id} href={`#${id}`} className="group flex min-h-14 items-center justify-between gap-2 px-2 sm:px-4 text-sm font-semibold hover:bg-[#F3F1EC] dark:hover:bg-[#161C2A]">
+              {label}
+              <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 rotate-90 text-[#1D4ED8] dark:text-[#38BDF8] motion-safe:transition-transform group-hover:translate-y-0.5" />
+            </a>
+          ))}
+        </div>
+      </nav>
+
+      <section id="tai-lieu" className="scroll-mt-16 py-12 sm:py-14 border-y border-[#E5E2DC] dark:border-white/[0.08] bg-[#F3F1EC]/75 dark:bg-[#161C2A]/45">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <span className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#475569] dark:text-[#94A3B8]">
@@ -1043,7 +1045,7 @@ export function LandingPage() {
       {/* ====================================================================
           SECTION 3: MÔ HÌNH ĐÀO TẠO 3 TẦNG HỌC THUẬT (BLOOM'S TAXONOMY)
          ==================================================================== */}
-      <section className="py-20 sm:py-28">
+      <section id="phuong-phap" className="scroll-mt-16 py-20 sm:py-28">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
             <div className="lg:col-span-7 space-y-3">
@@ -1116,7 +1118,7 @@ export function LandingPage() {
       {/* ====================================================================
           SECTION 4: TUYỂN TẬP PHÒNG THÍ NGHIỆM THỰC NGHIỆM
          ==================================================================== */}
-      <section className="py-20 sm:py-28 border-t border-[#E5E2DC] dark:border-white/[0.08]">
+      <section id="bai-thuc-hanh" className="scroll-mt-16 py-20 sm:py-28 border-t border-[#E5E2DC] dark:border-white/[0.08]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="space-y-3 max-w-xl">
@@ -1245,7 +1247,7 @@ export function LandingPage() {
       {/* ====================================================================
           SECTION 5: THANH TRA CỨU & XÁC THỰC CHỨNG CHỈ NHANH
          ==================================================================== */}
-      <section className="py-16 sm:py-24 bg-[#F3F1EC]/70 dark:bg-[#161C2A]/45 border-y border-[#E5E2DC] dark:border-white/[0.08]">
+      <section id="chung-chi" className="scroll-mt-16 py-16 sm:py-24 bg-[#F3F1EC]/70 dark:bg-[#161C2A]/45 border-y border-[#E5E2DC] dark:border-white/[0.08]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] p-7 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-6 space-y-4">

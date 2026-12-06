@@ -22,6 +22,7 @@ import {
 import useLayout from "../../hooks/useLayout"
 import useAuth from "../../hooks/useAuth"
 import { Avatar } from "../common"
+import { isAdminUser } from "../../utils/authRoles"
 
 const ROLE_LABELS = {
   ADMIN: "Quản trị viên SOC",
@@ -76,6 +77,7 @@ const NAVIGATION_GROUPS = [
   },
   {
     group: "QUẢN TRỊ HỆ THỐNG (SOC)",
+    adminOnly: true,
     items: [
       { label: "Trung tâm chỉ huy", icon: RiShieldCheckLine, path: "/admin" },
       { label: "Quản lý người dùng", icon: RiUserSettingsLine, path: "/admin/users" },
@@ -116,6 +118,8 @@ export function Sidebar() {
   const { user } = useAuth()
   const displayName = user?.fullName || user?.name || "Học viên"
   const displayRole = formatRoleLabel(user?.role, user?.roles)
+  const canAccessAdmin = isAdminUser(user)
+  const visibleGroups = NAVIGATION_GROUPS.filter((group) => !group.adminOnly || canAccessAdmin)
 
   const renderSidebarContent = (isCollapsed) => (
     <div className="flex h-full flex-col bg-white dark:bg-[#0E131D] border-r border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] transition-colors select-none">
@@ -169,7 +173,7 @@ export function Sidebar() {
           isCollapsed ? "px-2" : "px-3"
         }`}
       >
-        {NAVIGATION_GROUPS.map((group) => (
+        {visibleGroups.map((group) => (
           <div key={group.group} className="space-y-1">
             {isCollapsed ? (
               <div className="my-2 border-t border-[#EFEDE7] dark:border-white/[0.06]" />

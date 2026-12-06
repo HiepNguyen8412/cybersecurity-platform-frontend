@@ -4,7 +4,7 @@ import { Lock, CheckCircle2, ArrowRight, AlertTriangle, AlertCircle, KeyRound, S
 import AuthLayout from "../../layouts/AuthLayout/AuthLayout"
 import { Button, Input } from "../../components/common"
 import PasswordStrength from "../../components/auth/PasswordStrength"
-import useAuth from "../../hooks/useAuth"
+import api, { parseApiError } from "../../services/api"
 import { validatePassword } from "../../utils/validators"
 
 /**
@@ -22,11 +22,10 @@ export function ResetPassword() {
   const [confirmPassword, setConfirmPassword] = useState("")
   const [fieldErrors, setFieldErrors] = useState({})
   const [formError, setFormError] = useState("")
-  const [isTokenInvalid, setIsTokenInvalid] = useState(!token)
+  const isTokenInvalid = !token
   const [isSuccess, setIsSuccess] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const { resetPassword, isLoading } = useAuth()
   const navigate = useNavigate()
 
   // Scrub sensitive single-use token from URL bar
@@ -58,34 +57,26 @@ export function ResetPassword() {
     e.preventDefault()
     setFormError("")
 
-    if (isSubmitting || isLoading) return
+    if (isSubmitting) return
 
     if (!validate()) return
 
     setIsSubmitting(true)
     try {
-      const result = await resetPassword(token, password)
-
-      if (result.success) {
-        setIsSuccess(true)
-        setPassword("")
-        setConfirmPassword("")
-      } else {
-        if (
-          result.statusCode === 400 ||
-          result.error?.toLowerCase().includes("expired") ||
-          result.error?.toLowerCase().includes("invalid")
-        ) {
-          setIsTokenInvalid(true)
-        }
-        setFormError(result.error || "Không thể đặt lại mật khẩu. Liên kết có thể đã hết hạn hoặc không hợp lệ.")
-      }
+      await api.post("/auth/reset-password", { token, newPassword: password })
+      setIsSuccess(true)
+      setPassword("")
+      setConfirmPassword("")
+    } catch (err) {
+      setFormError(
+        parseApiError(err, "Không thể đặt lại mật khẩu. Liên kết có thể đã hết hạn hoặc không hợp lệ.")
+      )
     } finally {
       setIsSubmitting(false)
     }
   }
 
-  const isBusy = isSubmitting || isLoading
+  const isBusy = isSubmitting
   const isPasswordMatch = confirmPassword.length > 0 && password === confirmPassword
 
   const getInputSurfaceClass = (hasError) =>

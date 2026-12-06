@@ -12,7 +12,7 @@ import {
 } from "lucide-react"
 import AuthLayout from "../../layouts/AuthLayout/AuthLayout"
 import { Button, Input } from "../../components/common"
-import useAuth from "../../hooks/useAuth"
+import api, { parseApiError } from "../../services/api"
 import { validateEmail } from "../../utils/validators"
 
 /**
@@ -26,9 +26,8 @@ export function ForgotPassword() {
   const [fieldError, setFieldError] = useState("")
   const [formError, setFormError] = useState("")
   const [isSuccess, setIsSuccess] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
   const [resendCooldown, setResendCooldown] = useState(0)
-
-  const { requestPasswordReset, isLoading } = useAuth()
 
   useEffect(() => {
     let timer
@@ -52,22 +51,36 @@ export function ForgotPassword() {
     }
 
     const cleanEmail = email.trim().toLowerCase()
-    const result = await requestPasswordReset(cleanEmail)
-
-    if (result.success) {
+    setIsLoading(true)
+    try {
+      await api.post("/auth/forgot-password", { email: cleanEmail })
       setIsSuccess(true)
       setResendCooldown(30)
-    } else {
-      setFormError(result.error || "Không thể xử lý yêu cầu đặt lại mật khẩu. Vui lòng thử lại sau.")
+    } catch (err) {
+      setFormError(
+        parseApiError(err, "Không thể xử lý yêu cầu đặt lại mật khẩu. Vui lòng thử lại sau.")
+      )
+    } finally {
+      setIsLoading(false)
     }
   }
 
   const handleResend = async () => {
     if (resendCooldown > 0 || isLoading) return
+    setFormError("")
 
     const cleanEmail = email.trim().toLowerCase()
-    await requestPasswordReset(cleanEmail)
-    setResendCooldown(30)
+    setIsLoading(true)
+    try {
+      await api.post("/auth/forgot-password", { email: cleanEmail })
+      setResendCooldown(30)
+    } catch (err) {
+      setFormError(
+        parseApiError(err, "Không thể gửi lại liên kết khôi phục. Vui lòng thử lại sau.")
+      )
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   const inputSurfaceClass = fieldError
@@ -191,25 +204,13 @@ export function ForgotPassword() {
             </div>
 
             <div className="space-y-2.5 pt-1">
-              {Boolean(import.meta.env?.DEV) && (
-                <Link to={`/reset-password?token=mock_demo_token&email=${encodeURIComponent(email)}`} className="block">
-                  <Button
-                    variant="primary"
-                    size="md"
-                    fullWidth
-                    rightIcon={<ArrowRight className="h-4 w-4" />}
-                  >
-                    [Dev] Mở Liên Kết Đặt Lại Mật Khẩu
-                  </Button>
-                </Link>
-              )}
-
               <Button
                 variant="outline"
                 size="md"
                 fullWidth
                 onClick={handleResend}
                 disabled={resendCooldown > 0 || isLoading}
+                isLoading={isLoading}
                 leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
               >
                 {resendCooldown > 0

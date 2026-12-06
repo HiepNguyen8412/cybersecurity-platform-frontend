@@ -89,13 +89,15 @@ function AppRoutes() {
               <Route path="/settings" element={<Settings />} />
 
               {/* Admin SOC Control Center Routes */}
-              <Route path="/admin" element={<AdminDashboard />} />
-              <Route path="/admin/dashboard" element={<Navigate to="/admin" replace />} />
-              <Route path="/admin/users" element={<AdminUsers />} />
-              <Route path="/admin/labs" element={<AdminLabs />} />
-              <Route path="/admin/courses" element={<AdminCourses />} />
-              <Route path="/admin/audit-logs" element={<AdminAuditLogs />} />
-              <Route path="/admin/settings" element={<AdminSettings />} />
+              <Route element={<ProtectedRoute allowedRoles={["ROLE_ADMIN", "ADMIN"]} />}>
+                <Route path="/admin" element={<AdminDashboard />} />
+                <Route path="/admin/dashboard" element={<Navigate to="/admin" replace />} />
+                <Route path="/admin/users" element={<AdminUsers />} />
+                <Route path="/admin/labs" element={<AdminLabs />} />
+                <Route path="/admin/courses" element={<AdminCourses />} />
+                <Route path="/admin/audit-logs" element={<AdminAuditLogs />} />
+                <Route path="/admin/settings" element={<AdminSettings />} />
+              </Route>
             </Route>
           </Route>
 

@@ -13,7 +13,7 @@ import {
 } from "lucide-react"
 import AuthLayout from "../../layouts/AuthLayout/AuthLayout"
 import { Button, Input, Badge } from "../../components/common"
-import useAuth from "../../hooks/useAuth"
+import api, { parseApiError } from "../../services/api"
 import { validateEmail } from "../../utils/validators"
 
 /**
@@ -26,7 +26,6 @@ import { validateEmail } from "../../utils/validators"
 export function VerifyEmail() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
-  const { verifyEmail, resendVerification, isLoading } = useAuth()
 
   const rawUrlToken = searchParams.get("token")
   const rawUrlEmail = searchParams.get("email")
@@ -44,23 +43,20 @@ export function VerifyEmail() {
       } catch {
         return ""
       }
-    })() ||
-    "hiep.nguyen@cyberpath.edu"
+    })()
 
   const [email, setEmail] = useState(initialEmail)
   const [token] = useState(() => (rawUrlToken ? rawUrlToken.trim() : ""))
   const [status, setStatus] = useState(() => (rawUrlToken ? "verifying" : "waiting"))
+  const [verifyError, setVerifyError] = useState("")
+  const [isLoading, setIsLoading] = useState(false)
   const [isEditingEmail, setIsEditingEmail] = useState(false)
   const [tempEmail, setTempEmail] = useState(initialEmail)
   const [editError, setEditError] = useState("")
-  const [resendNotification, setResendNotification] = useState("")
+  const [resendNotification, setResendNotification] = useState(null)
   const [cooldown, setCooldown] = useState(0)
 
-  // Keep latest verifyEmail reference in a ref to prevent re-triggering token verification on loading state changes
-  const latestVerifyEmailRef = useRef(verifyEmail)
-  useEffect(() => {
-    latestVerifyEmailRef.current = verifyEmail
-  }, [verifyEmail])
+  const initialEmailRef = useRef(initialEmail)
 
   // Resend cooldown timer effect
   useEffect(() => {
@@ -81,12 +77,18 @@ export function VerifyEmail() {
     }
 
     const runVerification = async () => {
-      const result = await latestVerifyEmailRef.current(token, validatedUrlEmail || email)
-      if (!isMounted) return
-
-      if (result.success) {
+      try {
+        await api.post("/auth/verify-email", {
+          token,
+          email: validatedUrlEmail || initialEmailRef.current || "",
+        })
+        if (!isMounted) return
         setStatus("verified")
-      } else {
+      } catch (err) {
+        if (!isMounted) return
+        setVerifyError(
+          parseApiError(err, "Liên kết xác thực không hợp lệ hoặc đã hết hạn.")
+        )
         setStatus("expired")
       }
     }
@@ -96,36 +98,41 @@ export function VerifyEmail() {
     return () => {
       isMounted = false
     }
-  }, [token, validatedUrlEmail, email])
-
-  // Manual simulation / token verification trigger
-  const triggerTokenVerification = async (tokenVal, emailVal) => {
-    setStatus("verifying")
-    const result = await verifyEmail(tokenVal, emailVal)
-    if (result.success) {
-      setStatus("verified")
-    } else {
-      setStatus("expired")
-    }
-  }
+  }, [token, validatedUrlEmail])
 
   // Resend verification email
   const handleResend = async () => {
     if (cooldown > 0 || isLoading) return
+    if (!email || !validateEmail(email).isValid) {
+      setResendNotification({
+        type: "error",
+        text: "Vui lòng nhập địa chỉ email hợp lệ trước khi gửi lại liên kết.",
+      })
+      setIsEditingEmail(true)
+      return
+    }
 
-    setResendNotification("")
-    const result = await resendVerification(email)
-
-    if (result.success) {
-      setResendNotification(`Một email xác thực mới đã được gửi tới ${email}.`)
+    setResendNotification(null)
+    setIsLoading(true)
+    try {
+      await api.post("/auth/resend-verification", { email: email.trim().toLowerCase() })
+      setResendNotification({
+        type: "success",
+        text: `Một email xác thực mới đã được gửi tới ${email}.`,
+      })
       setCooldown(60)
-    } else {
-      setResendNotification("Không thể gửi email xác thực lúc này. Vui lòng thử lại sau ít phút.")
+    } catch (err) {
+      setResendNotification({
+        type: "error",
+        text: parseApiError(err, "Không thể gửi email xác thực lúc này. Vui lòng thử lại sau ít phút."),
+      })
+    } finally {
+      setIsLoading(false)
     }
   }
 
-  // Save corrected email address
-  const handleSaveEmail = (e) => {
+  // Save corrected email address and resend verification
+  const handleSaveEmail = async (e) => {
     e.preventDefault()
     setEditError("")
 
@@ -136,15 +143,28 @@ export function VerifyEmail() {
     }
 
     const clean = tempEmail.trim().toLowerCase()
-    setEmail(clean)
-    setIsEditingEmail(false)
+    setIsLoading(true)
     try {
-      sessionStorage.setItem("cyberpath_pending_verify_email", clean)
-    } catch {
-      // Ignore
+      await api.post("/auth/resend-verification", { email: clean })
+      setEmail(clean)
+      setIsEditingEmail(false)
+      try {
+        sessionStorage.setItem("cyberpath_pending_verify_email", clean)
+      } catch {
+        // Ignore
+      }
+      setResendNotification({
+        type: "success",
+        text: `Đã cập nhật email thành ${clean}. Liên kết xác thực mới đã được gửi.`,
+      })
+      setCooldown(60)
+    } catch (err) {
+      setEditError(
+        parseApiError(err, "Không thể gửi email xác thực tới địa chỉ này. Vui lòng kiểm tra lại.")
+      )
+    } finally {
+      setIsLoading(false)
     }
-    setResendNotification(`Đã cập nhật email thành ${clean}. Liên kết xác thực mới đã được gửi.`)
-    setCooldown(60)
   }
 
   const editInputClass = editError
@@ -252,50 +272,30 @@ export function VerifyEmail() {
 
             {resendNotification && (
               <div
-                role="status"
+                role={resendNotification.type === "error" ? "alert" : "status"}
                 aria-live="polite"
-                className="p-3 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-xs text-[#0F172A] dark:text-[#F1F5F9] animate-in fade-in text-left"
+                className={`p-3 rounded-xl border text-xs animate-in fade-in text-left ${
+                  resendNotification.type === "error"
+                    ? "bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-200"
+                    : "bg-[#F3F1EC] dark:bg-[#161C2A] border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9]"
+                }`}
               >
-                {resendNotification}
+                {resendNotification.text}
               </div>
             )}
 
             <div className="space-y-2.5 pt-1">
-              {Boolean(import.meta.env?.DEV) && (
-                <Button
-                  variant="primary"
-                  size="md"
-                  fullWidth
-                  onClick={() => triggerTokenVerification("mock_demo_token", email)}
-                  rightIcon={<ArrowRight className="h-4 w-4" />}
-                >
-                  [Dev] Mô Phỏng Xác Nhận Token Email
-                </Button>
-              )}
-
-              <div className={import.meta.env?.DEV ? "grid grid-cols-2 gap-2.5" : "w-full"}>
-                <Button
-                  variant="outline"
-                  size="md"
-                  fullWidth={!import.meta.env?.DEV}
-                  onClick={handleResend}
-                  disabled={cooldown > 0 || isLoading}
-                  leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
-                >
-                  {cooldown > 0 ? `Gửi lại (${cooldown}s)` : "Gửi lại email"}
-                </Button>
-
-                {import.meta.env?.DEV && (
-                  <Button
-                    variant="ghost"
-                    size="md"
-                    onClick={() => setStatus("expired")}
-                    className="text-[#475569] dark:text-[#94A3B8] hover:text-amber-700 dark:hover:text-amber-300"
-                  >
-                    [Dev] Thử hết hạn
-                  </Button>
-                )}
-              </div>
+              <Button
+                variant="outline"
+                size="md"
+                fullWidth
+                onClick={handleResend}
+                disabled={cooldown > 0 || isLoading}
+                isLoading={isLoading}
+                leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
+              >
+                {cooldown > 0 ? `Gửi lại (${cooldown}s)` : "Gửi lại email"}
+              </Button>
             </div>
           </div>
         )}
@@ -365,7 +365,8 @@ export function VerifyEmail() {
                 </Badge>
               </div>
               <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
-                Vì lý do bảo mật, liên kết xác thực email tự động hết hạn sau 24 giờ. Vui lòng yêu cầu một liên kết mới để kích hoạt tài khoản.
+                {verifyError ||
+                  "Vì lý do bảo mật, liên kết xác thực email tự động hết hạn sau 24 giờ. Vui lòng yêu cầu một liên kết mới để kích hoạt tài khoản."}
               </p>
             </div>
 
