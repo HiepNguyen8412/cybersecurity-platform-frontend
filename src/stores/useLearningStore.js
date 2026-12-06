@@ -1271,6 +1271,7 @@ const hasAuthToken = () => {
  * Quản lý danh mục giáo trình, tiến độ bài học, điểm thưởng XP, đồ án Capstone và tương tác Sandbox.
  */
 export const useLearningStore = create((set, get) => {
+  let catalogRequest = 0
   // Load saved state from localStorage if available (fast-render / offline fallback cache)
   const savedEnrolled = JSON.parse(
     localStorage.getItem("cyber_enrolled_courses") || '["mod-web201"]'
@@ -1288,6 +1289,7 @@ export const useLearningStore = create((set, get) => {
 
   return {
     courses: INITIAL_COURSES,
+    catalogAudience: null,
     enrolledCourses: savedEnrolled,
     completedLessons: savedCompleted, // { [courseId]: string[] }
     capstoneCompleted: savedCapstone, // { [courseId]: boolean }
@@ -1591,9 +1593,11 @@ export const useLearningStore = create((set, get) => {
     // Sync progress from Backend API (authenticated users only)
     syncCourseProgress: async (courseId, backendCourseId) => {
       if (!hasAuthToken() || !isNumericBackendId(backendCourseId)) return { success: false }
+      const audience = get().catalogAudience
       set({ syncStatus: "syncing", syncError: null })
       try {
         const res = await progressService.getCourseProgress(backendCourseId)
+        if (get().catalogAudience !== audience) return { success: false }
         if (res.success && res.data?.lessonProgressList) {
           const course = get().courses.find((c) => c.id === courseId)
           const doneLessonIds = []
@@ -1632,11 +1636,16 @@ export const useLearningStore = create((set, get) => {
     },
 
     // Fetch live course metadata from Backend API (lessons/modules are lazy-loaded per course on demand)
-    fetchCoursesFromApi: async () => {
+    fetchCoursesFromApi: async (audience = get().catalogAudience ?? "guest") => {
+      const request = ++catalogRequest
+      if (get().catalogAudience !== audience) {
+        set({ courses: INITIAL_COURSES, catalogAudience: null, loadingCourseIds: {}, activeLessonModal: null })
+      }
       set({ syncStatus: "syncing", syncError: null })
       try {
         const res = await courseService.getCourses()
-        if (res.success && Array.isArray(res.data) && res.data.length > 0) {
+        if (request !== catalogRequest) return
+        if (res.success && Array.isArray(res.data)) {
           const existingCourses = get().courses
           const liveCourses = res.data.map((c, idx) => {
             const aliasedId = BACKEND_SLUG_ALIAS[c.slug] || c.slug
@@ -1679,29 +1688,21 @@ export const useLearningStore = create((set, get) => {
             }
           })
 
-          set({ courses: liveCourses, syncStatus: "synced", syncError: null })
+          set({ courses: liveCourses, catalogAudience: audience, syncStatus: "synced", syncError: null })
 
-          if (hasAuthToken()) {
-            const { enrolledCourses } = get()
-            for (const enc of enrolledCourses) {
-              const found = liveCourses.find((lc) => lc.id === enc)
-              if (isNumericBackendId(found?.backendId)) {
-                await get().syncCourseProgress(found.id, found.backendId)
-              }
-            }
-          }
         } else {
-          set({ syncStatus: "local", syncError: null })
+          set({ catalogAudience: audience, syncStatus: "local", syncError: res.error || null })
         }
       } catch (err) {
+        if (request !== catalogRequest) return
         console.warn("Could not fetch courses from backend API", err)
-        set({ syncStatus: "local", syncError: err.message || null })
+        set({ catalogAudience: audience, syncStatus: "local", syncError: err.message || null })
       }
     },
 
     // Lazy-load modules/lessons for a single course when user opens its drawer, syllabus, or lesson modal
     fetchCourseDetails: async (courseId) => {
-      const { courses, loadingCourseIds } = get()
+      const { courses, loadingCourseIds, catalogAudience } = get()
       const course = courses.find((c) => c.id === courseId)
       if (!course || !isNumericBackendId(course.backendId)) return course || null
       if (course.lessonsLoaded || loadingCourseIds[courseId]) return course
@@ -1727,6 +1728,7 @@ export const useLearningStore = create((set, get) => {
           }
         }
 
+        if (get().catalogAudience !== catalogAudience) return null
         const mappedSyllabus = course.syllabus.map((s, sIdx) => {
           const matchedReal =
             realLessons.find(
@@ -1779,6 +1781,7 @@ export const useLearningStore = create((set, get) => {
 
         return updatedCourse
       } catch (e) {
+        if (get().catalogAudience !== catalogAudience) return null
         console.warn(`Could not load real lessons for course ${course.backendId}:`, e)
         set((state) => {
           const nextLoading = { ...state.loadingCourseIds }
@@ -1792,12 +1795,15 @@ export const useLearningStore = create((set, get) => {
     // Fetch user enrollments from Backend API (authenticated users only)
     fetchUserEnrollments: async () => {
       if (!hasAuthToken()) return
+      const audience = get().catalogAudience
       try {
         const res = await progressService.getMyEnrollments()
+        if (get().catalogAudience !== audience) return
         if (res.success && Array.isArray(res.data)) {
           const enrolledSlugs = res.data.map((e) => e.courseSlug || `course-${e.courseId}`)
           set({ enrolledCourses: enrolledSlugs })
           for (const e of res.data) {
+            if (get().catalogAudience !== audience) return
             await get().syncCourseProgress(e.courseSlug, e.courseId)
           }
         }

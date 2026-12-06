@@ -495,9 +495,9 @@ export function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* LEFT COLUMN: Monograph Typography & Abstract */}
-            <div className="min-w-0 lg:col-span-5 space-y-6">
-              <h1 id="landing-title" className="font-serif-editorial text-[clamp(2.5rem,4.5vw,4.25rem)] font-medium tracking-[-0.035em] leading-[1.12] text-[#0F172A] dark:text-[#F1F5F9]">
-                Học an ninh mạng <em className="block font-normal text-[#1D4ED8] dark:text-[#38BDF8]">qua thực hành</em>
+            <div className="@container min-w-0 lg:col-span-5 space-y-6">
+              <h1 id="landing-title" className="font-serif-editorial text-[clamp(2rem,11.5cqi,3.625rem)] font-medium tracking-[-0.035em] leading-[1.12] text-[#0F172A] dark:text-[#F1F5F9]">
+                Học an ninh&nbsp;mạng <em className="block font-normal text-[#1D4ED8] dark:text-[#38BDF8]">qua thực hành</em>
               </h1>
 
               <p className="font-sans text-base sm:text-[17px] leading-[1.7] text-[#475569] dark:text-[#94A3B8]">

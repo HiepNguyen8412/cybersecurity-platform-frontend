@@ -19,7 +19,7 @@ import {
   Compass,
   ShieldCheck,
 } from "lucide-react"
-import { Badge, Button, CountUp } from "../../components/common"
+import { Badge, Button } from "../../components/common"
 import useLearningStore from "../../stores/useLearningStore"
 import useNotificationStore from "../../stores/useNotificationStore"
 import useAuth from "../../hooks/useAuth"
@@ -39,6 +39,8 @@ const CATEGORY_DEFS = [
   { id: "cloud", label: "Cloud & Kubernetes" },
   { id: "reverse", label: "Nhị phân & Reverse" },
 ]
+
+const EMPTY_COURSES = []
 
 // Hồ sơ sự cố an ninh mạng thực tế (Real-World Incident Case Studies)
 const REAL_WORLD_CASE_STUDIES = [
@@ -90,29 +92,33 @@ const REAL_WORLD_CASE_STUDIES = [
 
 export function Learning() {
   const {
-    courses,
-    completedLessons,
-    enrolledCourses,
     getCourseProgress,
     openLessonModal,
     toggleLesson,
     launchLessonLab,
-    userXp,
     fetchCoursesFromApi,
     fetchUserEnrollments,
     fetchCourseDetails,
-  } = useLearningStore()
-  const { isAuthenticated, isInitializing } = useAuth()
+  } = useLearningStore.getState()
+  const { user, isAuthenticated, isInitializing } = useAuth()
+  const audience = isAuthenticated ? JSON.stringify([user?.id, user?.role, user?.roles]) : "guest"
+  const catalogReady = useLearningStore(s => s.catalogAudience === audience) && !isInitializing
+  const storedCourses = useLearningStore(s => s.courses)
+  const courses = catalogReady ? storedCourses : EMPTY_COURSES
+  const completedLessons = useLearningStore(s => s.completedLessons)
+  const enrolledCourses = useLearningStore(s => s.enrolledCourses)
+  const userXp = useLearningStore(s => s.userXp)
+  const lessonOpen = useLearningStore(s => Boolean(s.activeLessonModal))
 
   useEffect(() => {
-    fetchCoursesFromApi()
-  }, [fetchCoursesFromApi])
+    if (!isInitializing) fetchCoursesFromApi(audience)
+  }, [fetchCoursesFromApi, audience, isInitializing])
 
   useEffect(() => {
-    if (!isInitializing && isAuthenticated) {
+    if (catalogReady && isAuthenticated) {
       fetchUserEnrollments()
     }
-  }, [isInitializing, isAuthenticated, fetchUserEnrollments])
+  }, [catalogReady, isAuthenticated, fetchUserEnrollments])
 
   const [activeCategory, setActiveCategory] = useState("all")
   const [searchQuery, setSearchQuery] = useState("")
@@ -129,10 +135,10 @@ export function Learning() {
   useEffect(() => {
     const courseParam = searchParams.get("course")
     const lessonParam = searchParams.get("lesson")
-    if (courseParam) {
+    if (catalogReady && courseParam) {
       openLessonModal(courseParam, lessonParam)
     }
-  }, [searchParams, openLessonModal])
+  }, [searchParams, openLessonModal, catalogReady])
 
   const categoriesWithCounts = useMemo(() => {
     return CATEGORY_DEFS.map((cat) => ({
@@ -145,8 +151,7 @@ export function Learning() {
   }, [courses])
 
   const totalLabsCount = useMemo(() => {
-    const sum = courses.reduce((acc, c) => acc + (c.labsCount || 0), 0)
-    return sum > 0 ? sum : 23
+    return courses.reduce((acc, c) => acc + (c.labsCount || 0), 0)
   }, [courses])
 
   const toggleSyllabus = (modId) => {
@@ -166,7 +171,7 @@ export function Learning() {
   }
 
   const activeDrawerCourse = useMemo(
-    () => (drawerCourse ? courses.find((c) => c.id === drawerCourse.id) || drawerCourse : null),
+    () => (drawerCourse ? courses.find((c) => c.id === drawerCourse.id) : null),
     [courses, drawerCourse]
   )
 
@@ -211,7 +216,7 @@ export function Learning() {
   const currentCaseStudy = REAL_WORLD_CASE_STUDIES[activeCaseStudyIndex]
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-10 animate-fade-in-up">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-10">
       {/* ====================================================================
           §01. SCHOLARLY CURRICULUM MONOGRAPH HEADER
          ==================================================================== */}
@@ -266,7 +271,7 @@ export function Learning() {
                 Nghiên Cứu Viên
               </span>
               <span className="text-lg font-mono-tech font-bold text-[#0F172A] dark:text-[#F1F5F9] mt-0.5 block">
-                <CountUp end={14820} start={14820} duration={200} />
+                14,820
               </span>
             </div>
             <div className="p-3 rounded-lg bg-white dark:bg-[#121722] border border-[#EFEDE7] dark:border-white/[0.06]">
@@ -274,7 +279,7 @@ export function Learning() {
                 Bài Lab Tích Hợp
               </span>
               <span className="text-lg font-mono-tech font-bold text-[#1D4ED8] dark:text-[#38BDF8] mt-0.5 block">
-                <CountUp end={totalLabsCount} start={totalLabsCount} duration={200} suffix=" Labs" />
+                {catalogReady ? totalLabsCount : "…"} Labs
               </span>
             </div>
             <div className="p-3 rounded-lg bg-white dark:bg-[#121722] border border-[#EFEDE7] dark:border-white/[0.06]">
@@ -330,7 +335,7 @@ export function Learning() {
                       : "bg-[#F3F1EC] dark:bg-[#161C2A] text-[#64748B] dark:text-[#94A3B8]"
                   }`}
                 >
-                  {cat.count}
+                  {catalogReady ? cat.count : "…"}
                 </span>
               </button>
             )
@@ -391,14 +396,16 @@ export function Learning() {
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <h2 className="text-xs font-semibold font-mono-tech uppercase tracking-wider text-[#475569] dark:text-[#94A3B8] flex items-center gap-2">
               <BookOpen className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8]" />
-              <span>§02 // DANH MỤC HỌC PHẦN ({filteredModules.length} HỌC PHẦN)</span>
+              <span>§02 // DANH MỤC HỌC PHẦN {catalogReady && `(${filteredModules.length} HỌC PHẦN)`}</span>
             </h2>
             <span className="text-[11px] text-[#1D4ED8] dark:text-[#38BDF8] font-mono-tech font-medium">
               Chọn bài học để mở không gian mô phỏng &amp; thực hành
             </span>
           </div>
 
-          {filteredModules.length === 0 ? (
+          {!catalogReady ? (
+            <div role="status" className="py-6 text-sm text-[#475569] dark:text-[#94A3B8]">Đang tải danh mục khóa học…</div>
+          ) : filteredModules.length === 0 ? (
             <div className="p-12 text-center bg-white dark:bg-[#121722] rounded-xl border border-[#E5E2DC] dark:border-white/[0.08] space-y-3">
               <Search className="h-9 w-9 text-[#64748B] dark:text-[#94A3B8] mx-auto" />
               <p className="text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]">
@@ -426,7 +433,7 @@ export function Learning() {
               return (
                 <article
                   key={mod.id}
-                  className="p-5 sm:p-6 rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] hover:border-[#D0CCC3] dark:hover:border-white/[0.16] shadow-xs transition-colors relative overflow-hidden space-y-4"
+                  className="[content-visibility:auto] [contain-intrinsic-block-size:auto_22rem] p-5 sm:p-6 rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] hover:border-[#D0CCC3] dark:hover:border-white/[0.16] shadow-xs transition-colors relative overflow-hidden space-y-4"
                 >
                   {isEnrolled && (
                     <div className="absolute top-0 left-0 right-0 h-0.5 bg-[#1D4ED8] dark:bg-[#3B82F6]" />
@@ -675,7 +682,7 @@ export function Learning() {
           {/* ====================================================================
               §03. REAL-WORLD INCIDENT CASE STUDIES DOSSIER
              ==================================================================== */}
-          <section className="p-6 rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] shadow-xs space-y-5">
+          <section className="[content-visibility:auto] [contain-intrinsic-block-size:auto_28rem] p-6 rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] shadow-xs space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#EFEDE7] dark:border-white/[0.06]">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-[#F3F1EC] dark:bg-[#161C2A] text-[#1D4ED8] dark:text-[#38BDF8] border border-[#E5E2DC] dark:border-white/[0.08]">
@@ -764,7 +771,7 @@ export function Learning() {
         {/* ====================================================================
             RIGHT SIDEBAR: DAILY THREAT DRILL & CERTIFICATION ALIGNMENT (4 COLS)
            ==================================================================== */}
-        <aside className="lg:col-span-4 space-y-6">
+        <aside className="max-lg:[content-visibility:auto] max-lg:[contain-intrinsic-block-size:auto_65rem] lg:col-span-4 space-y-6">
           {/* §04: INTERACTIVE DAILY THREAT DRILL */}
           <div className="p-5 rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] shadow-xs space-y-3.5">
             <div className="flex items-center justify-between gap-2">
@@ -897,7 +904,7 @@ export function Learning() {
                       {cert.name}
                     </span>
                     <span className="font-mono-tech text-[#1D4ED8] dark:text-[#38BDF8] font-semibold">
-                      <CountUp end={cert.readiness} start={cert.readiness} suffix="%" />
+                      {cert.readiness}%
                     </span>
                   </div>
                   <div className="h-1.5 w-full bg-[#ECE9E2] dark:bg-[#1B2335] rounded-full overflow-hidden">
@@ -950,12 +957,14 @@ export function Learning() {
 
       {/* Lazy-Loaded Modals */}
       <Suspense fallback={null}>
-        <CourseSyllabusDrawer
-          course={activeDrawerCourse}
-          isOpen={!!activeDrawerCourse}
-          onClose={() => setDrawerCourse(null)}
-        />
-        <InteractiveLessonModal />
+        {activeDrawerCourse && (
+          <CourseSyllabusDrawer
+            course={activeDrawerCourse}
+            isOpen
+            onClose={() => setDrawerCourse(null)}
+          />
+        )}
+        {catalogReady && lessonOpen && <InteractiveLessonModal />}
       </Suspense>
     </div>
   )

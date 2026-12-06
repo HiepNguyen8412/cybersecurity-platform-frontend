@@ -77,6 +77,14 @@
   font-family: var(--font-mono);
 }
 
+/* Keep compact labels legible below the sm breakpoint. */
+@media (width < 40rem) {
+  .text-\[9px\], .text-\[9\.5px\], .text-\[10px\], .text-\[11px\],
+  .recharts-text:is([font-size="9"], [font-size="10"], [font-size="11"]) {
+    font-size: 0.75rem;
+  }
+}
+
 /* Custom scrollbar styling */
 ::-webkit-scrollbar {
   width: 7px;
@@ -237,16 +245,27 @@
 
 .dark .cyber-btn-primary,
 [data-theme="dark"] .cyber-btn-primary {
-  background-color: #2563EB;
+  background-color: var(--primary-600);
   border-color: rgba(59, 130, 246, 0.45);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .dark .cyber-btn-primary:hover,
 [data-theme="dark"] .cyber-btn-primary:hover {
-  background-color: #3B82F6;
+  background-color: var(--primary-700);
   border-color: rgba(96, 165, 250, 0.55);
   box-shadow: 0 4px 14px rgba(37, 99, 235, 0.32);
+}
+
+/* Apply the same contrast to solid blue controls built with inline utilities. */
+.dark .text-white[class~="dark:bg-[#3B82F6]"] {
+  background-color: var(--primary-600);
+}
+
+@media (hover: hover) {
+  .dark .text-white:is([class~="dark:hover:bg-[#2563EB]"], [class~="dark:hover:bg-[#3B82F6]"]):hover {
+    background-color: var(--primary-700);
+  }
 }
 
 .btn-cyber-interactive {
