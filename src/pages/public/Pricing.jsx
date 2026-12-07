@@ -278,22 +278,22 @@ export function Pricing() {
   ]
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#0B0E14] text-[#0F172A] dark:text-[#F1F5F9] py-14 sm:py-20 transition-colors">
+    <div className="min-h-screen bg-t-bg text-t-text py-14 sm:py-20 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20 sm:space-y-24">
         {/* ====================================================================
             1. HERO HEADER & BILLING CYCLE SWITCH
            ==================================================================== */}
         <section className="text-center max-w-3xl mx-auto space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] font-mono-tech text-[11px] uppercase tracking-[0.12em] text-[#475569] dark:text-[#94A3B8]">
-            <Shield className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-[#38BDF8]" strokeWidth={1.6} />
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-t-surface-2 border border-t-border font-mono-tech text-[11px] uppercase tracking-[0.12em] text-t-text-3">
+            <Shield className="h-3.5 w-3.5 text-t-accent" strokeWidth={1.6} />
             <span>HỌC PHÍ &amp; GÓI TÀI NGUYÊN // CYBERPATH PRESS</span>
           </div>
 
-          <h1 className="font-serif-editorial text-4xl sm:text-5xl font-medium tracking-[-0.02em] leading-[1.14] text-[#0F172A] dark:text-[#F1F5F9]">
+          <h1 className="page-title">
             Đầu tư cho năng lực nghiên cứu và phòng thủ hệ thống bền vững.
           </h1>
 
-          <p className="font-sans text-base sm:text-lg text-[#475569] dark:text-[#94A3B8] leading-relaxed max-w-2xl mx-auto">
+          <p className="font-sans text-base sm:text-lg text-t-text-3 leading-relaxed max-w-2xl mx-auto">
             Lựa chọn gói tài nguyên phù hợp với mục tiêu học tập cá nhân hoặc triển khai thao trường cô lập cho đơn vị đào tạo, minh bạch chi phí và không phát sinh phí hạ tầng ẩn.
           </p>
 
@@ -304,8 +304,8 @@ export function Pricing() {
               onClick={() => setIsAnnual(false)}
               className={`text-sm font-sans cursor-pointer transition-colors bg-transparent border-0 p-0 ${
                 !isAnnual
-                  ? "text-[#0F172A] dark:text-[#F1F5F9] font-semibold"
-                  : "text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]"
+                  ? "text-t-text font-semibold"
+                  : "text-t-text-3 hover:text-t-text"
               }`}
             >
               Thanh toán theo tháng
@@ -319,12 +319,12 @@ export function Pricing() {
               aria-label="Chuyển đổi chu kỳ thanh toán theo năm"
               className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border transition-colors ${
                 isAnnual
-                  ? "bg-[#1D4ED8] dark:bg-[#3B82F6] border-transparent"
-                  : "bg-[#ECE9E2] dark:bg-[#161C2A] border-[#D0CCC3] dark:border-white/[0.16]"
+                  ? "bg-t-accent border-transparent"
+                  : "bg-t-surface-2 border-t-border-strong dark:border-t-border"
               }`}
             >
               <span
-                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition duration-200 ${
+                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-t-surface shadow-xs transition duration-200 ${
                   isAnnual ? "translate-x-5" : "translate-x-0"
                 }`}
               />
@@ -338,13 +338,13 @@ export function Pricing() {
               <span
                 className={`text-sm font-sans transition-colors ${
                   isAnnual
-                    ? "text-[#0F172A] dark:text-[#F1F5F9] font-semibold"
-                    : "text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]"
+                    ? "text-t-text font-semibold"
+                    : "text-t-text-3 hover:text-t-text"
                 }`}
               >
                 Thanh toán theo năm
               </span>
-              <span className="inline-block px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 font-mono-tech text-[11px] font-semibold">
+              <span className="inline-block px-2 py-0.5 rounded bg-t-ok-bg text-t-ok border border-t-ok/25 dark:border-t-ok/30 font-mono-tech text-[11px] font-semibold">
                 Tiết kiệm 20%
               </span>
             </button>
@@ -360,14 +360,14 @@ export function Pricing() {
             return (
               <div
                 key={plan.id}
-                className={`rounded-xl bg-white dark:bg-[#121722] p-7 sm:p-8 flex flex-col justify-between relative transition-colors ${
+                className={`rounded-xl bg-t-surface p-7 sm:p-8 flex flex-col justify-between relative transition-colors ${
                   plan.popular
-                    ? "border-2 border-[#1D4ED8] dark:border-[#3B82F6] shadow-[0_12px_32px_-10px_rgba(29,78,216,0.14)] dark:shadow-[0_16px_36px_-10px_rgba(0,0,0,0.6)]"
-                    : "border border-[#E5E2DC] dark:border-white/[0.08]"
+                    ? "border-2 border-t-accent"
+                    : "border border-t-border"
                 }`}
               >
                 {plan.popular && (
-                  <div className="absolute -top-3 left-6 px-3 py-0.5 rounded bg-[#1D4ED8] dark:bg-[#3B82F6] text-white font-mono-tech text-[10px] font-semibold uppercase tracking-wider">
+                  <div className="absolute -top-3 left-6 px-3 py-0.5 rounded bg-t-accent text-white font-mono-tech text-[10px] font-semibold uppercase tracking-wider">
                     {plan.badge}
                   </div>
                 )}
@@ -376,32 +376,32 @@ export function Pricing() {
                   {/* Plan Header */}
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono-tech text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
+                      <span className="font-mono-tech text-[10px] uppercase tracking-wider text-t-text-3">
                         {plan.code}
                       </span>
                       {!plan.popular && (
-                        <span className="font-mono-tech text-[10px] font-semibold px-2 py-0.5 rounded bg-[#F3F1EC] dark:bg-[#161C2A] text-[#475569] dark:text-[#94A3B8] border border-[#E5E2DC] dark:border-white/[0.08]">
+                        <span className="font-mono-tech text-[10px] font-semibold px-2 py-0.5 rounded bg-t-surface-2 text-t-text-3 border border-t-border">
                           {plan.badge}
                         </span>
                       )}
                     </div>
 
-                    <h2 className="font-serif-editorial text-2xl font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+                    <h2 className="font-serif-editorial text-2xl font-medium text-t-text">
                       {plan.name}
                     </h2>
 
-                    <p className="font-sans text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed min-h-[44px]">
+                    <p className="font-sans text-sm text-t-text-3 leading-relaxed min-h-[44px]">
                       {plan.description}
                     </p>
                   </div>
 
                   {/* Price Block */}
-                  <div className="py-4 border-y border-[#EFEDE7] dark:border-white/[0.06]">
+                  <div className="py-4 border-y border-t-border">
                     <div className="flex items-baseline gap-2 font-mono-tech">
-                      <span className="text-4xl font-semibold text-[#0F172A] dark:text-[#F1F5F9] tabular-nums">
+                      <span className="text-4xl font-semibold text-t-text tabular-nums">
                         ${price}
                       </span>
-                      <span className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                      <span className="text-xs text-t-text-3">
                         {plan.id === "community"
                           ? "/ vĩnh viễn"
                           : plan.id === "enterprise"
@@ -414,7 +414,7 @@ export function Pricing() {
                       </span>
                     </div>
                     {isAnnual && plan.annualPrice > 0 && (
-                      <p className="font-mono-tech text-[11px] text-emerald-700 dark:text-emerald-400 mt-1.5">
+                      <p className="font-mono-tech text-[11px] text-t-ok mt-1.5">
                         Thanh toán một lần ${plan.annualPrice * 12} mỗi năm
                       </p>
                     )}
@@ -422,7 +422,7 @@ export function Pricing() {
 
                   {/* Feature List */}
                   <div className="space-y-3">
-                    <div className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
+                    <div className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-t-text-3">
                       PHẠM VI QUYỀN LỢI
                     </div>
                     <ul className="space-y-2.5 text-sm font-sans">
@@ -431,18 +431,18 @@ export function Pricing() {
                           key={feat.text}
                           className={`flex items-start gap-2.5 ${
                             feat.included
-                              ? "text-[#0F172A] dark:text-[#F1F5F9]"
-                              : "text-[#64748B] dark:text-[#64748B]/75"
+                              ? "text-t-text"
+                              : "text-t-text-3 dark:text-t-text-3/75"
                           }`}
                         >
                           {feat.included ? (
                             <Check
-                              className="h-4 w-4 text-[#1D4ED8] dark:text-[#38BDF8] shrink-0 mt-0.5"
+                              className="h-4 w-4 text-t-accent shrink-0 mt-0.5"
                               strokeWidth={2}
                             />
                           ) : (
                             <X
-                              className="h-4 w-4 text-[#D0CCC3] dark:text-white/[0.2] shrink-0 mt-0.5"
+                              className="h-4 w-4 text-t-border-strong dark:text-white/[0.2] shrink-0 mt-0.5"
                               strokeWidth={1.8}
                             />
                           )}
@@ -461,7 +461,7 @@ export function Pricing() {
                     <button
                       type="button"
                       onClick={() => setShowEarlyAccessModal(true)}
-                      className="w-full py-3 px-4 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] text-white font-sans font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                      className="w-full py-3 px-4 rounded-lg bg-t-accent hover:bg-t-accent-hover text-white font-sans font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
                     >
                       <BookOpen className="h-4 w-4" strokeWidth={1.7} />
                       <span>{plan.ctaText}</span>
@@ -471,16 +471,16 @@ export function Pricing() {
                     <button
                       type="button"
                       onClick={() => setShowEnterpriseModal(true)}
-                      className="w-full py-3 px-4 rounded-lg bg-[#FAF9F6] dark:bg-[#161C2A] hover:bg-[#F3F1EC] dark:hover:bg-[#1B2335] text-[#0F172A] dark:text-[#F1F5F9] border border-[#E5E2DC] dark:border-white/[0.1] font-sans font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                      className="w-full py-3 px-4 rounded-lg bg-t-bg dark:bg-t-surface-2 hover:bg-t-hover text-t-text border border-t-border font-sans font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
                     >
-                      <Building2 className="h-4 w-4 text-[#1D4ED8] dark:text-[#38BDF8]" strokeWidth={1.7} />
+                      <Building2 className="h-4 w-4 text-t-accent" strokeWidth={1.7} />
                       <span>{plan.ctaText}</span>
                       <ChevronRight className="h-4 w-4" />
                     </button>
                   ) : (
                     <Link
                       to={plan.ctaTo}
-                      className="w-full py-3 px-4 rounded-lg bg-[#FAF9F6] dark:bg-[#161C2A] hover:bg-[#F3F1EC] dark:hover:bg-[#1B2335] text-[#0F172A] dark:text-[#F1F5F9] border border-[#E5E2DC] dark:border-white/[0.1] font-sans font-semibold text-sm flex items-center justify-center gap-2 transition-colors"
+                      className="w-full py-3 px-4 rounded-lg bg-t-bg dark:bg-t-surface-2 hover:bg-t-hover text-t-text border border-t-border font-sans font-semibold text-sm flex items-center justify-center gap-2 transition-colors"
                     >
                       <span>{plan.ctaText}</span>
                       <ChevronRight className="h-4 w-4" />
@@ -495,16 +495,16 @@ export function Pricing() {
         {/* ====================================================================
             3. UNIVERSITY & ACADEMIC GRANT BANNER
            ==================================================================== */}
-        <section className="rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <section className="rounded-xl bg-t-surface-2 border border-t-border p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="flex items-start sm:items-center gap-4">
-            <div className="h-11 w-11 rounded-lg bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] text-[#1D4ED8] dark:text-[#38BDF8] flex items-center justify-center shrink-0">
+            <div className="h-11 w-11 rounded-lg bg-t-surface border border-t-border text-t-accent flex items-center justify-center shrink-0">
               <Building2 className="h-5 w-5" strokeWidth={1.6} />
             </div>
             <div className="space-y-1">
-              <h3 className="font-sans text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+              <h3 className="font-sans text-base font-semibold text-t-text">
                 Đại diện Trường Đại học, Viện Nghiên cứu hoặc Trung tâm An ninh Mạng?
               </h3>
-              <p className="font-sans text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+              <p className="font-sans text-xs sm:text-sm text-t-text-3 leading-relaxed">
                 CyberPath cung cấp chương trình tài trợ học thuật, cụm phòng thí nghiệm cô lập triển khai tại chỗ (On-premise) và ưu đãi 30% cho email giáo dục.
               </p>
             </div>
@@ -513,7 +513,7 @@ export function Pricing() {
           <button
             type="button"
             onClick={() => setShowEnterpriseModal(true)}
-            className="px-5 py-2.5 rounded-lg bg-white dark:bg-[#121722] hover:bg-[#FAF9F6] dark:hover:bg-[#1B2335] border border-[#E5E2DC] dark:border-white/[0.1] text-[#0F172A] dark:text-[#F1F5F9] font-sans font-semibold text-xs sm:text-sm whitespace-nowrap cursor-pointer transition-colors shrink-0"
+            className="px-5 py-2.5 rounded-lg bg-t-surface hover:bg-t-hover border border-t-border text-t-text font-sans font-semibold text-xs sm:text-sm whitespace-nowrap cursor-pointer transition-colors shrink-0"
           >
             Xem Thông Tin Tổ Chức
           </button>
@@ -524,34 +524,34 @@ export function Pricing() {
            ==================================================================== */}
         <section className="space-y-8">
           <div className="text-center max-w-2xl mx-auto space-y-2.5">
-            <div className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#1D4ED8] dark:text-[#38BDF8]">
+            <div className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-t-accent">
               §02 // ĐỐI CHIẾU THÔNG SỐ KỸ THUẬT
             </div>
-            <h2 className="font-serif-editorial text-3xl sm:text-4xl font-medium tracking-[-0.015em] text-[#0F172A] dark:text-[#F1F5F9]">
+            <h2 className="text-lg font-semibold tracking-tight text-t-text">
               So sánh năng lực hạ tầng &amp; quyền lợi học thuật
             </h2>
-            <p className="font-sans text-sm text-[#475569] dark:text-[#94A3B8]">
+            <p className="font-sans text-sm text-t-text-3">
               Chi tiết giới hạn tài nguyên Sandbox, mức độ hỗ trợ sư phạm và cơ chế cấp phát chứng chỉ số.
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E5E2DC] dark:border-white/[0.08] bg-white dark:bg-[#121722] overflow-hidden">
+          <div className="rounded-xl border border-t-border bg-t-surface overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm border-collapse">
                 <thead>
-                  <tr className="bg-[#F3F1EC] dark:bg-[#161C2A] border-b border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] font-mono-tech text-xs">
+                  <tr className="bg-t-surface-2 border-b border-t-border text-t-text font-mono-tech text-xs">
                     <th className="py-4 px-6 font-semibold w-1/2">Thông số kỹ thuật</th>
                     <th className="py-4 px-4 font-semibold text-center w-1/6">Cộng Đồng</th>
-                    <th className="py-4 px-4 font-semibold text-center text-[#1D4ED8] dark:text-[#38BDF8] w-1/6">
+                    <th className="py-4 px-4 font-semibold text-center text-t-accent w-1/6">
                       Chuyên Viên PRO
                     </th>
                     <th className="py-4 px-4 font-semibold text-center w-1/6">Doanh Nghiệp</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EFEDE7] dark:divide-white/[0.06]">
+                <tbody className="divide-y divide-t-border">
                   {comparisonFeatures.map((section) => (
                     <Fragment key={section.category}>
-                      <tr className="bg-[#FAF9F6] dark:bg-[#0B0E14]/50 font-mono-tech text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
+                      <tr className="bg-t-bg dark:bg-t-bg/50 font-mono-tech text-[11px] font-semibold text-t-text-3">
                         <td colSpan={4} className="py-2.5 px-6 uppercase tracking-wider">
                           {section.category}
                         </td>
@@ -559,39 +559,39 @@ export function Pricing() {
                       {section.items.map((row) => (
                         <tr
                           key={row.name}
-                          className="hover:bg-[#FAF9F6]/80 dark:hover:bg-white/[0.02] transition-colors"
+                          className="hover:bg-t-hover/80 dark:hover:bg-white/[0.02] transition-colors"
                         >
-                          <td className="py-3.5 px-6 font-sans text-[#0F172A] dark:text-[#F1F5F9] font-medium">
+                          <td className="py-3.5 px-6 font-sans text-t-text font-medium">
                             {row.name}
                           </td>
-                          <td className="py-3.5 px-4 text-center text-[#475569] dark:text-[#94A3B8] font-mono-tech text-xs tabular-nums">
+                          <td className="py-3.5 px-4 text-center text-t-text-3 font-mono-tech text-xs tabular-nums">
                             {typeof row.community === "boolean" ? (
                               row.community ? (
-                                <Check className="h-4 w-4 text-emerald-700 dark:text-emerald-400 mx-auto" />
+                                <Check className="h-4 w-4 text-t-ok mx-auto" />
                               ) : (
-                                <X className="h-4 w-4 text-[#D0CCC3] dark:text-white/[0.2] mx-auto" />
+                                <X className="h-4 w-4 text-t-border-strong dark:text-white/[0.2] mx-auto" />
                               )
                             ) : (
                               row.community
                             )}
                           </td>
-                          <td className="py-3.5 px-4 text-center text-[#0F172A] dark:text-[#F1F5F9] font-semibold font-mono-tech text-xs tabular-nums bg-[#1D4ED8]/[0.03] dark:bg-[#3B82F6]/[0.06]">
+                          <td className="py-3.5 px-4 text-center text-t-text font-semibold font-mono-tech text-xs tabular-nums bg-t-accent/[0.03] dark:bg-t-accent/[0.06]">
                             {typeof row.pro === "boolean" ? (
                               row.pro ? (
-                                <Check className="h-4 w-4 text-[#1D4ED8] dark:text-[#38BDF8] mx-auto" />
+                                <Check className="h-4 w-4 text-t-accent mx-auto" />
                               ) : (
-                                <X className="h-4 w-4 text-[#D0CCC3] dark:text-white/[0.2] mx-auto" />
+                                <X className="h-4 w-4 text-t-border-strong dark:text-white/[0.2] mx-auto" />
                               )
                             ) : (
                               row.pro
                             )}
                           </td>
-                          <td className="py-3.5 px-4 text-center text-[#475569] dark:text-[#94A3B8] font-mono-tech text-xs tabular-nums">
+                          <td className="py-3.5 px-4 text-center text-t-text-3 font-mono-tech text-xs tabular-nums">
                             {typeof row.enterprise === "boolean" ? (
                               row.enterprise ? (
-                                <Check className="h-4 w-4 text-emerald-700 dark:text-emerald-400 mx-auto" />
+                                <Check className="h-4 w-4 text-t-ok mx-auto" />
                               ) : (
-                                <X className="h-4 w-4 text-[#D0CCC3] dark:text-white/[0.2] mx-auto" />
+                                <X className="h-4 w-4 text-t-border-strong dark:text-white/[0.2] mx-auto" />
                               )
                             ) : (
                               row.enterprise
@@ -612,15 +612,15 @@ export function Pricing() {
            ==================================================================== */}
         <section className="max-w-3xl mx-auto space-y-8">
           <div className="text-center space-y-2.5">
-            <div className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#1D4ED8] dark:text-[#38BDF8]">
+            <div className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-t-accent">
               §03 // CÂU HỎI THƯỜNG GẶP
             </div>
-            <h2 className="font-serif-editorial text-3xl sm:text-4xl font-medium tracking-[-0.015em] text-[#0F172A] dark:text-[#F1F5F9]">
+            <h2 className="text-lg font-semibold tracking-tight text-t-text">
               Giải đáp về vận hành Sandbox &amp; kiểm định chứng chỉ
             </h2>
           </div>
 
-          <div className="divide-y divide-[#E5E2DC] dark:divide-white/[0.08] rounded-xl border border-[#E5E2DC] dark:border-white/[0.08] bg-white dark:bg-[#121722] overflow-hidden">
+          <div className="divide-y divide-t-border rounded-xl border border-t-border bg-t-surface overflow-hidden">
             {faqs.map((faq, idx) => {
               const isOpen = openFaq === idx
               return (
@@ -629,17 +629,17 @@ export function Pricing() {
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => toggleFaq(idx)}
-                    className="w-full p-5 sm:px-6 text-left flex items-center justify-between gap-4 font-sans font-semibold text-sm sm:text-base text-[#0F172A] dark:text-[#F1F5F9] hover:text-[#1D4ED8] dark:hover:text-[#38BDF8] transition-colors cursor-pointer"
+                    className="w-full p-5 sm:px-6 text-left flex items-center justify-between gap-4 font-sans font-semibold text-sm sm:text-base text-t-text hover:text-t-accent-hover transition-colors cursor-pointer"
                   >
                     <span>{faq.q}</span>
                     <ChevronDown
-                      className={`h-4 w-4 text-[#64748B] shrink-0 transition-transform duration-200 ${
-                        isOpen ? "rotate-180 text-[#1D4ED8] dark:text-[#38BDF8]" : ""
+                      className={`h-4 w-4 text-t-text-3 shrink-0 transition-transform duration-200 ${
+                        isOpen ? "rotate-180 text-t-accent" : ""
                       }`}
                     />
                   </button>
                   {isOpen && (
-                    <div className="px-5 sm:px-6 pb-5 pt-1 font-sans text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+                    <div className="px-5 sm:px-6 pb-5 pt-1 font-sans text-xs sm:text-sm text-t-text-3 leading-relaxed">
                       {faq.a}
                     </div>
                   )}
@@ -652,21 +652,21 @@ export function Pricing() {
         {/* ====================================================================
             6. HARMONIZED EDITORIAL CLOSING BANNER
            ==================================================================== */}
-        <section className="rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] p-10 sm:p-14 text-center">
+        <section className="rounded-xl bg-t-surface border border-t-border p-10 sm:p-14 text-center">
           <div className="max-w-xl mx-auto space-y-4">
-            <div className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#1D4ED8] dark:text-[#38BDF8]">
+            <div className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-t-accent">
               §04 // KHỞI ĐẦU MIỄN PHÍ
             </div>
-            <h2 className="font-serif-editorial text-2xl sm:text-3xl font-medium tracking-[-0.015em] text-[#0F172A] dark:text-[#F1F5F9]">
+            <h2 className="text-lg font-semibold tracking-tight text-t-text">
               Bắt đầu lộ trình nghiên cứu an ninh mạng ngay hôm nay
             </h2>
-            <p className="font-sans text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+            <p className="font-sans text-sm text-t-text-3 leading-relaxed">
               Tạo tài khoản cộng đồng miễn phí để trải nghiệm hệ thống giáo trình chuẩn quốc tế và phòng thí nghiệm thực hành trực tiếp trên trình duyệt.
             </p>
             <div className="pt-2">
               <Link
                 to={isAuthenticated ? "/dashboard" : "/register"}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] text-white font-sans font-semibold text-sm transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-t-accent hover:bg-t-accent-hover text-white font-sans font-semibold text-sm transition-colors"
               >
                 <span>
                   {isAuthenticated ? "Vào Bảng Điều Khiển Học Tập" : "Đăng Ký Tài Khoản Miễn Phí"}
@@ -686,24 +686,24 @@ export function Pricing() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="early-access-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F172A]/60 dark:bg-black/75 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/75 backdrop-blur-xs"
         >
-          <div className="relative w-full max-w-lg bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.1] rounded-xl p-6 sm:p-8 shadow-2xl text-[#0F172A] dark:text-[#F1F5F9] space-y-5">
+          <div className="relative w-full max-w-lg bg-t-surface border border-t-border rounded-xl p-6 sm:p-8 shadow-2xl text-t-text space-y-5">
             <button
               type="button"
               onClick={() => setShowEarlyAccessModal(false)}
               aria-label="Đóng cửa sổ"
-              className="absolute top-4 right-4 p-2 rounded-lg text-[#64748B] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:bg-[#F3F1EC] dark:hover:bg-[#161C2A] transition-colors cursor-pointer"
+              className="absolute top-4 right-4 p-2 rounded-lg text-t-text-3 hover:text-t-text hover:bg-t-hover transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
 
             <div className="flex items-center gap-3.5">
-              <div className="p-2.5 rounded-lg bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#1D4ED8] dark:text-[#38BDF8]">
+              <div className="p-2.5 rounded-lg bg-t-surface-2 border border-t-border text-t-accent">
                 <BookOpen className="w-5 h-5" strokeWidth={1.7} />
               </div>
               <div>
-                <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-[#1D4ED8] dark:text-[#38BDF8]">
+                <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-t-accent">
                   GIAI ĐOẠN BETA &middot; MỞ KHÓA HỌC THUẬT
                 </span>
                 <h3 id="early-access-title" className="font-serif-editorial text-xl font-medium">
@@ -712,15 +712,15 @@ export function Pricing() {
               </div>
             </div>
 
-            <div className="p-4 rounded-lg bg-[#FAF9F6] dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.08] space-y-2.5 text-xs font-sans leading-relaxed text-[#475569] dark:text-[#94A3B8]">
-              <div className="flex items-start gap-2 text-[#0F172A] dark:text-[#F1F5F9] font-semibold">
-                <Info className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8] shrink-0 mt-0.5" />
+            <div className="p-4 rounded-lg bg-t-bg border border-t-border space-y-2.5 text-xs font-sans leading-relaxed text-t-text-3">
+              <div className="flex items-start gap-2 text-t-text font-semibold">
+                <Info className="w-4 h-4 text-t-accent shrink-0 mt-0.5" />
                 <span>Minh bạch trạng thái cổng thanh toán &amp; phân quyền:</span>
               </div>
               <p>
                 Hệ thống cổng thanh toán tự động và quản lý thuê bao phía máy chủ đang trong giai đoạn kiểm định bảo mật trước khi phát hành thương mại chính thức.
               </p>
-              <div className="flex items-start gap-2 font-semibold text-emerald-700 dark:text-emerald-400">
+              <div className="flex items-start gap-2 font-semibold text-t-ok">
                 <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>
                   Trong giai đoạn hiện tại, toàn bộ 6 chuyên đề chuyên sâu và{" "}
@@ -733,13 +733,13 @@ export function Pricing() {
             {/* Waitlist Form */}
             <form
               onSubmit={handleRegisterInterest}
-              className="p-4 rounded-lg bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] space-y-2.5"
+              className="p-4 rounded-lg bg-t-surface-2 border border-t-border space-y-2.5"
             >
               <label
                 htmlFor="waitlist-email-input"
-                className="font-mono-tech text-[11px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] flex items-center gap-1.5"
+                className="font-mono-tech text-[11px] font-semibold text-t-text flex items-center gap-1.5"
               >
-                <Mail className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#38BDF8]" />
+                <Mail className="w-3.5 h-3.5 text-t-accent" />
                 <span>Nhận thông báo khi phiên bản PRO chính thức mở đăng ký:</span>
               </label>
 
@@ -755,12 +755,12 @@ export function Pricing() {
                   }}
                   disabled={isSubmittingInterest}
                   placeholder="name@university.edu.vn"
-                  className="flex-1 bg-white dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.12] rounded-lg px-3 py-2 text-xs font-mono-tech text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6] disabled:opacity-50"
+                  className="flex-1 bg-t-surface dark:bg-t-bg border border-t-border rounded-lg px-3 py-2 text-xs font-mono-tech text-t-text focus:outline-none focus:border-t-accent disabled:opacity-50"
                 />
                 <button
                   type="submit"
                   disabled={isSubmittingInterest}
-                  className="px-4 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] text-white font-sans font-semibold text-xs transition-colors cursor-pointer shrink-0 disabled:opacity-50 flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-lg bg-t-accent hover:bg-t-accent-hover text-white font-sans font-semibold text-xs transition-colors cursor-pointer shrink-0 disabled:opacity-50 flex items-center gap-1.5"
                 >
                   {isSubmittingInterest ? (
                     <>
@@ -776,13 +776,13 @@ export function Pricing() {
               </div>
 
               {interestError && (
-                <p className="flex items-center gap-1.5 text-[11px] text-rose-700 dark:text-rose-400 font-sans">
+                <p className="flex items-center gap-1.5 text-[11px] text-t-crit font-sans">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                   <span>{interestError}</span>
                 </p>
               )}
               {registeredInterest && (
-                <p className="flex items-center gap-1.5 text-[11px] text-emerald-700 dark:text-emerald-400 font-sans">
+                <p className="flex items-center gap-1.5 text-[11px] text-t-ok font-sans">
                   <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                   <span>{interestFeedback}</span>
                 </p>
@@ -796,7 +796,7 @@ export function Pricing() {
                   setShowEarlyAccessModal(false)
                   navigate("/learning")
                 }}
-                className="flex-1 py-2.5 px-4 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] text-white font-sans font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="flex-1 py-2.5 px-4 rounded-lg bg-t-accent hover:bg-t-accent-hover text-white font-sans font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <span>Mở Giáo Trình Ngay</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -808,7 +808,7 @@ export function Pricing() {
                   setShowEarlyAccessModal(false)
                   navigate("/labs")
                 }}
-                className="flex-1 py-2.5 px-4 rounded-lg bg-[#FAF9F6] dark:bg-[#161C2A] hover:bg-[#F3F1EC] dark:hover:bg-[#1B2335] text-[#0F172A] dark:text-[#F1F5F9] border border-[#E5E2DC] dark:border-white/[0.1] font-sans font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="flex-1 py-2.5 px-4 rounded-lg bg-t-bg dark:bg-t-surface-2 hover:bg-t-hover text-t-text border border-t-border font-sans font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <span>Vào Phòng Thí Nghiệm</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -826,24 +826,24 @@ export function Pricing() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="enterprise-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F172A]/60 dark:bg-black/75 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/75 backdrop-blur-xs"
         >
-          <div className="relative w-full max-w-lg bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.1] rounded-xl p-6 sm:p-8 shadow-2xl text-[#0F172A] dark:text-[#F1F5F9] space-y-5">
+          <div className="relative w-full max-w-lg bg-t-surface border border-t-border rounded-xl p-6 sm:p-8 shadow-2xl text-t-text space-y-5">
             <button
               type="button"
               onClick={() => setShowEnterpriseModal(false)}
               aria-label="Đóng cửa sổ"
-              className="absolute top-4 right-4 p-2 rounded-lg text-[#64748B] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:bg-[#F3F1EC] dark:hover:bg-[#161C2A] transition-colors cursor-pointer"
+              className="absolute top-4 right-4 p-2 rounded-lg text-t-text-3 hover:text-t-text hover:bg-t-hover transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
 
             <div className="flex items-center gap-3.5">
-              <div className="p-2.5 rounded-lg bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#1D4ED8] dark:text-[#38BDF8]">
+              <div className="p-2.5 rounded-lg bg-t-surface-2 border border-t-border text-t-accent">
                 <Building2 className="w-5 h-5" strokeWidth={1.7} />
               </div>
               <div>
-                <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-[#1D4ED8] dark:text-[#38BDF8]">
+                <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-t-accent">
                   GIẢI PHÁP TỔ CHỨC &amp; ĐÀO TẠO
                 </span>
                 <h3 id="enterprise-modal-title" className="font-serif-editorial text-xl font-medium">
@@ -852,26 +852,26 @@ export function Pricing() {
               </div>
             </div>
 
-            <p className="font-sans text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+            <p className="font-sans text-xs sm:text-sm text-t-text-3 leading-relaxed">
               Giải pháp dành riêng cho doanh nghiệp, viện nghiên cứu và trường đại học cần cụm thao trường cô lập, tích hợp dữ liệu chuẩn SCORM/xAPI và tổ chức diễn tập đối kháng theo đội ngũ.
             </p>
 
-            <div className="space-y-3 p-4 rounded-lg bg-[#FAF9F6] dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.08] text-xs font-mono-tech">
-              <div className="flex items-center gap-3 text-[#475569] dark:text-[#94A3B8]">
-                <Mail className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8] shrink-0" />
+            <div className="space-y-3 p-4 rounded-lg bg-t-bg border border-t-border text-xs font-mono-tech">
+              <div className="flex items-center gap-3 text-t-text-3">
+                <Mail className="w-4 h-4 text-t-accent shrink-0" />
                 <span>
                   Liên hệ kỹ thuật:{" "}
-                  <strong className="text-[#0F172A] dark:text-[#F1F5F9]">
+                  <strong className="text-t-text">
                     enterprise@cyberpath.edu.vn
                   </strong>
                 </span>
               </div>
-              <div className="flex items-center gap-3 text-[#475569] dark:text-[#94A3B8]">
-                <Lock className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
+              <div className="flex items-center gap-3 text-t-text-3">
+                <Lock className="w-4 h-4 text-t-ok shrink-0" />
                 <span>Mô hình triển khai: On-premise Air-Gapped hoặc Dedicated Cloud</span>
               </div>
-              <div className="flex items-center gap-3 text-[#475569] dark:text-[#94A3B8]">
-                <Shield className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8] shrink-0" />
+              <div className="flex items-center gap-3 text-t-text-3">
+                <Shield className="w-4 h-4 text-t-accent shrink-0" />
                 <span>Hỗ trợ vận hành: Cam kết phản hồi kỹ thuật SLA dưới 1 giờ</span>
               </div>
             </div>
@@ -880,7 +880,7 @@ export function Pricing() {
               <button
                 type="button"
                 onClick={() => setShowEnterpriseModal(false)}
-                className="w-full py-2.5 px-4 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] text-white font-sans font-semibold text-xs transition-colors cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-lg bg-t-accent hover:bg-t-accent-hover text-white font-sans font-semibold text-xs transition-colors cursor-pointer"
               >
                 Đóng Cửa Sổ
               </button>

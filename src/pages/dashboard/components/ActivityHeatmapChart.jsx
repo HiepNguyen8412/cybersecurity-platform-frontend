@@ -21,22 +21,18 @@ const EMPTY_WEEKLY_ACTIVITY = [
   { day: "CN", hours: 0, labs: 0 },
 ]
 
-function renderWeeklyTooltip({ active, payload, label, isDark }) {
+function renderWeeklyTooltip({ active, payload, label }) {
   if (!active || !payload || !payload.length) return null
   const row = payload[0].payload
   return (
     <div
-      className={`p-3 rounded-xl border text-xs font-mono-tech shadow-lg ${
-        isDark
-          ? "bg-[#121722] border-white/[0.14] text-[#F1F5F9]"
-          : "bg-white border-[#E5E2DC] text-[#0F172A]"
-      }`}
+      className="rounded-xl border border-t-border bg-t-surface p-3 text-xs font-mono-tech text-t-text shadow-lg"
     >
       <p className="font-semibold mb-1">{label}</p>
-      <p className={isDark ? "text-[#38BDF8]" : "text-[#1D4ED8]"}>
+      <p className="text-t-accent">
         Thời lượng: <span className="font-bold">{payload[0].value} giờ</span>
       </p>
-      <p className="text-emerald-700 dark:text-emerald-400 mt-0.5">
+      <p className="text-t-ok mt-0.5">
         Phòng Lab hoàn thành: <span className="font-bold">{row.labs} bài</span>
       </p>
     </div>
@@ -70,34 +66,34 @@ export function ActivityHeatmapChart({
     }
   }, [chartData, weeklyGoalHours])
 
-  const gridColor = isDark ? "rgba(255, 255, 255, 0.08)" : "#E5E2DC"
-  const axisTickFill = isDark ? "#94A3B8" : "#475569"
-  const yAxisTickFill = "#64748B"
-  const strokeColor = isDark ? "#38BDF8" : "#1D4ED8"
-  const gradientColor = isDark ? "#3B82F6" : "#1D4ED8"
+  const gridColor = "var(--t-border)"
+  const axisTickFill = "var(--t-text-3)"
+  const yAxisTickFill = "var(--t-text-3)"
+  const strokeColor = "var(--t-accent)"
+  const gradientColor = "var(--t-accent)"
 
   return (
     <div
-      className={`p-5 rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] shadow-xs flex flex-col justify-between ${className}`.trim()}
+      className={`p-5 rounded-xl bg-t-surface border border-t-border shadow-xs flex flex-col justify-between ${className}`.trim()}
     >
       {/* Tiêu đề khối biểu đồ */}
       <div className="flex items-start justify-between gap-3 mb-2">
         <div className="flex items-start gap-2.5">
-          <div className="p-2 rounded-lg bg-[#F3F1EC] dark:bg-[#161C2A] text-[#1D4ED8] dark:text-[#38BDF8] border border-[#E5E2DC] dark:border-white/[0.08] shrink-0">
+          <div className="p-2 rounded-lg bg-t-surface-2 text-t-accent border border-t-border shrink-0">
             <Activity className="w-4 h-4" aria-hidden="true" />
           </div>
           <div>
-            <h3 className="font-serif-editorial text-lg font-medium text-[#0F172A] dark:text-[#F1F5F9] leading-tight">
+            <h3 className="font-serif-editorial text-lg font-medium text-t-text leading-tight">
               Nhịp độ nghiên cứu trong tuần
             </h3>
-            <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] font-mono-tech mt-0.5">
+            <p className="text-[11px] text-t-text-3 font-mono-tech mt-0.5">
               Tổng {summary.totalHours} giờ thực hành và {summary.totalLabs} bài Lab hoàn thành
             </p>
           </div>
         </div>
 
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-50/90 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-500/25 font-mono-tech shrink-0">
-          <Flame className="w-3 h-3 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-t-warn-bg text-t-warn border border-t-warn/25 font-mono-tech shrink-0">
+          <Flame className="w-3 h-3 text-t-warn" aria-hidden="true" />
           <span>Chuỗi {streakDays} ngày</span>
         </span>
       </div>
@@ -124,7 +120,7 @@ export function ActivityHeatmapChart({
               axisLine={false}
               tickLine={false}
             />
-            <Tooltip content={(props) => renderWeeklyTooltip({ ...props, isDark })} />
+            <Tooltip content={renderWeeklyTooltip} />
             <Area
               type="monotone"
               dataKey="hours"
@@ -139,11 +135,11 @@ export function ActivityHeatmapChart({
       </div>
 
       {/* Chân trang tóm tắt mục tiêu tuần */}
-      <div className="flex items-center justify-between gap-2 mt-2 pt-3 border-t border-[#EFEDE7] dark:border-white/[0.06] text-[11px] font-mono-tech text-[#64748B] dark:text-[#94A3B8]">
+      <div className="flex items-center justify-between gap-2 mt-2 pt-3 border-t border-t-border text-[11px] font-mono-tech text-t-text-3">
         <span>
           Mục tiêu tuần: {weeklyGoalHours} giờ (Đạt {summary.goalPercent}%)
         </span>
-        <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
+        <span className="text-t-ok font-semibold">
           {summary.goalPercent >= 100 ? "Vượt chỉ tiêu tuần" : "Đang duy trì nhịp độ"}
         </span>
       </div>

@@ -30,7 +30,7 @@ export function SkillProgressItem({
     <div className={`space-y-1.5 ${className}`.trim()}>
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] truncate">
+          <span className="text-xs font-semibold text-t-text truncate">
             {name}
           </span>
           {level && (
@@ -40,7 +40,7 @@ export function SkillProgressItem({
           )}
         </div>
 
-        <span className="text-xs font-bold font-mono-tech text-[#1D4ED8] dark:text-[#38BDF8] tabular-nums shrink-0">
+        <span className="text-xs font-bold font-mono-tech text-t-accent tabular-nums shrink-0">
           <CountUp key={`skill-${name}-${progress}`} end={progress} suffix="%" duration={900} />
         </span>
       </div>
@@ -51,11 +51,11 @@ export function SkillProgressItem({
         variant={variant}
         size="sm"
         label={`Mức độ thành thạo ${name}: ${progress}%`}
-        className="[&_[role=progressbar]]:bg-[#ECE9E2] dark:[&_[role=progressbar]]:bg-white/[0.08] [&>div:first-child]:sr-only"
+        className="[&_[role=progressbar]]:bg-t-surface-2 dark:[&_[role=progressbar]]:bg-white/[0.08] [&>div:first-child]:sr-only"
       />
 
       {category && (
-        <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+        <p className="text-[11px] text-t-text-3">
           Nhóm chuyên môn: {category}
         </p>
       )}

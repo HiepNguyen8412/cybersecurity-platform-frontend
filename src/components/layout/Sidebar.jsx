@@ -106,7 +106,7 @@ const NAVIGATION_GROUPS = [
 
 /**
  * Academic Research Atelier Sidebar.
- * Supports Editorial Light & Deep Obsidian Dark with expanded (240px) / collapsed (72px) desktop states
+ * Supports Editorial Light & Deep Obsidian Dark with expanded (240px) / collapsed (68px) desktop states
  * and an accessible mobile drawer.
  */
 export function Sidebar() {
@@ -123,29 +123,29 @@ export function Sidebar() {
   const visibleGroups = NAVIGATION_GROUPS.filter((group) => !group.adminOnly || canAccessAdmin)
 
   const renderSidebarContent = (isCollapsed) => (
-    <div className="flex h-full flex-col bg-white dark:bg-[#0E131D] border-r border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] transition-colors select-none">
+    <div className="flex h-full flex-col bg-t-surface border-r border-t-border text-t-text transition-colors select-none">
       {/* Đầu trang Thương hiệu */}
       <div
-        className={`flex h-16 items-center border-b border-[#E5E2DC] dark:border-white/[0.08] ${
+        className={`flex h-14 items-center border-b border-t-border ${
           isCollapsed ? "justify-center px-2" : "justify-between px-4 sm:px-5"
         }`}
       >
         <Link
           to="/"
-          className="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#3B82F6] rounded-lg group min-w-0"
+          className="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-t-accent rounded-lg group min-w-0"
           onClick={closeMobileMenu}
           title="CyberPath — Học viện An ninh mạng"
         >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#1D4ED8] dark:bg-[#2563EB] text-white border border-[#1E40AF]/20 dark:border-white/[0.12] transition-colors group-hover:bg-[#1E40AF] dark:group-hover:bg-[#3B82F6]">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-t-accent text-white transition-colors group-hover:bg-t-accent-hover">
             <RiShieldCheckLine className="h-5 w-5" />
           </div>
 
           {!isCollapsed && (
             <div className="flex flex-col min-w-0">
-              <span className="font-serif-editorial text-lg font-semibold tracking-tight text-[#0F172A] dark:text-[#F1F5F9] leading-none">
-                Cyber<span className="text-[#1D4ED8] dark:text-[#38BDF8]">Path</span>
+              <span className="font-sans text-base font-bold tracking-tight text-t-text leading-none">
+                Cyber<span className="text-t-accent">Path</span>
               </span>
-              <span className="text-[9.5px] font-mono-tech font-medium tracking-[0.14em] text-[#64748B] dark:text-[#94A3B8] uppercase leading-none mt-1 truncate">
+              <span className="text-[9.5px] font-mono-tech font-medium tracking-[0.14em] text-t-text-3 uppercase leading-none mt-1 truncate">
                 HỌC VIỆN AN NINH MẠNG
               </span>
             </div>
@@ -158,7 +158,7 @@ export function Sidebar() {
             <button
               type="button"
               onClick={closeMobileMenu}
-              className="p-2 rounded-lg text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:bg-[#F3F1EC] dark:hover:bg-[#161C2A] transition-colors cursor-pointer"
+              className="p-2 rounded-lg text-t-text-3 hover:text-t-text hover:bg-t-hover transition-colors cursor-pointer"
               aria-label="Đóng menu điều hướng"
             >
               <RiCloseLine className="h-5 w-5" />
@@ -177,9 +177,9 @@ export function Sidebar() {
         {visibleGroups.map((group) => (
           <div key={group.group} className="space-y-1">
             {isCollapsed ? (
-              <div className="my-2 border-t border-[#EFEDE7] dark:border-white/[0.06]" />
+              <div className="my-2 border-t border-t-border" />
             ) : (
-              <p className="px-3 pb-1 text-[10px] font-mono-tech font-semibold uppercase tracking-[0.12em] text-[#64748B] dark:text-[#64748B]">
+              <p className="px-3 pb-1 text-[10px] font-mono-tech font-semibold uppercase tracking-[0.12em] text-t-text-3">
                 {group.group}
               </p>
             )}
@@ -196,48 +196,10 @@ export function Sidebar() {
                     onClick={closeMobileMenu}
                     title={item.label}
                     aria-label={item.label}
-                    className={({ isActive }) => `
-                      group relative flex items-center rounded-xl text-xs transition-colors duration-150
-                      ${
-                        isCollapsed
-                          ? "justify-center p-2"
-                          : "gap-3 px-3 py-2"
-                      }
-                      ${
-                        isActive
-                          ? "bg-[#1D4ED8]/[0.08] dark:bg-[#3B82F6]/15 text-[#1D4ED8] dark:text-[#F1F5F9] font-semibold border border-[#1D4ED8]/20 dark:border-[#3B82F6]/30"
-                          : "text-[#475569] dark:text-[#94A3B8] hover:bg-[#F3F1EC] dark:hover:bg-[#161C2A] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] border border-transparent font-medium"
-                      }
-                    `.trim()}
+                    className={`nav-item ${isCollapsed ? "justify-center px-0" : ""}`}
                   >
-                    {({ isActive }) => (
-                      <>
-                        {isActive && (
-                          <span
-                            className="absolute left-0 top-2 bottom-2 w-0.5 rounded-r-full bg-[#1D4ED8] dark:bg-[#38BDF8]"
-                            aria-hidden="true"
-                          />
-                        )}
-
-                        <span
-                          className={`
-                            flex items-center justify-center rounded-lg transition-colors duration-150 shrink-0
-                            ${isCollapsed ? "w-9 h-9" : "w-7.5 h-7.5"}
-                            ${
-                              isActive
-                                ? "bg-white dark:bg-[#121722] border border-[#1D4ED8]/25 dark:border-[#3B82F6]/40 text-[#1D4ED8] dark:text-[#38BDF8]"
-                                : "bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.07] text-[#64748B] dark:text-[#94A3B8] group-hover:text-[#1D4ED8] dark:group-hover:text-[#38BDF8] group-hover:bg-white dark:group-hover:bg-[#1B2335]"
-                            }
-                          `.trim()}
-                        >
-                          <Icon className="w-4 h-4" />
-                        </span>
-
-                        {!isCollapsed && (
-                          <span className="truncate leading-none tracking-tight">{item.label}</span>
-                        )}
-                      </>
-                    )}
+                    <Icon className="size-[18px] shrink-0" aria-hidden="true" />
+                    {!isCollapsed && <span className="truncate">{item.label}</span>}
                   </NavLink>
                 )
               })}
@@ -248,30 +210,30 @@ export function Sidebar() {
 
       {/* Thẻ trạng thái môi trường cô lập (tĩnh, sạch sẽ) */}
       {!isCollapsed && (
-        <div className="mx-3 mb-2 p-3 rounded-xl bg-[#FAF9F6] dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] font-mono-tech text-[10px] space-y-1.5">
+        <div className="mx-3 mb-2 p-3 rounded-xl bg-t-bg dark:bg-t-surface border border-t-border font-mono-tech text-[10px] space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[#475569] dark:text-[#94A3B8] font-semibold uppercase tracking-wider">
-              <RiShieldCheckLine className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#38BDF8]" />
+            <span className="inline-flex items-center gap-1.5 text-t-text-3 font-semibold uppercase tracking-wider">
+              <RiShieldCheckLine className="w-3.5 h-3.5 text-t-accent" />
               <span>THAO TRƯỜNG LAB</span>
             </span>
-            <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-semibold">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1 text-t-ok font-semibold">
+              <span className="h-1.5 w-1.5 rounded-full bg-t-ok" aria-hidden="true" />
               SẴN SÀNG
             </span>
           </div>
-          <div className="text-[#64748B] dark:text-[#94A3B8] flex items-center justify-between pt-1 border-t border-[#EFEDE7] dark:border-white/[0.06]">
+          <div className="text-t-text-3 flex items-center justify-between pt-1 border-t border-t-border">
             <span>Cô lập Container</span>
-            <span className="text-[#1D4ED8] dark:text-[#93C5FD] font-semibold">NIST / OWASP</span>
+            <span className="text-t-accent font-semibold">NIST / OWASP</span>
           </div>
         </div>
       )}
 
       {/* Tóm tắt tài khoản người dùng */}
-      <div className={`border-t border-[#E5E2DC] dark:border-white/[0.08] ${isCollapsed ? "p-2" : "p-3"}`}>
+      <div className={`border-t border-t-border ${isCollapsed ? "p-2" : "p-3"}`}>
         <Link
           to="/profile"
           onClick={closeMobileMenu}
-          className={`flex items-center rounded-xl hover:bg-[#F3F1EC] dark:hover:bg-[#161C2A] transition-colors group cursor-pointer ${
+          className={`flex items-center rounded-xl hover:bg-t-hover transition-colors group cursor-pointer ${
             isCollapsed ? "justify-center p-2" : "justify-between p-2"
           }`}
           title={`${displayName} (${displayRole}) — Xem hồ sơ`}
@@ -280,10 +242,10 @@ export function Sidebar() {
             <Avatar name={displayName} size="sm" status="online" />
             {!isCollapsed && (
               <div className="flex flex-col min-w-0 text-left">
-                <span className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-tight truncate group-hover:text-[#1D4ED8] dark:group-hover:text-[#38BDF8] transition-colors">
+                <span className="text-xs font-semibold text-t-text leading-tight truncate group-hover:text-t-accent-hover transition-colors">
                   {displayName}
                 </span>
-                <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8] leading-tight truncate">
+                <span className="text-[11px] text-t-text-3 leading-tight truncate">
                   {displayRole}
                 </span>
               </div>
@@ -291,7 +253,7 @@ export function Sidebar() {
           </div>
 
           {!isCollapsed && (
-            <RiArrowRightSLine className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8] group-hover:text-[#0F172A] dark:group-hover:text-[#F1F5F9] shrink-0 transition-transform group-hover:translate-x-0.5" />
+            <RiArrowRightSLine className="h-4 w-4 text-t-text-3 group-hover:text-t-text shrink-0 transition-transform group-hover:translate-x-0.5" />
           )}
         </Link>
       </div>
@@ -300,11 +262,11 @@ export function Sidebar() {
 
   return (
     <>
-      {/* Thanh bên Desktop cố định bên trái (240px mở rộng / 72px thu gọn) */}
+      {/* Thanh bên Desktop cố định bên trái (240px mở rộng / 68px thu gọn) */}
       <aside
         aria-label="Thanh bên điều hướng nền tảng"
         className={`hidden md:block fixed left-0 top-0 bottom-0 z-40 transition-all duration-200 ease-in-out ${
-          isSidebarCollapsed ? "w-[72px]" : "w-60"
+          isSidebarCollapsed ? "w-[68px]" : "w-60"
         }`}
       >
         {renderSidebarContent(isSidebarCollapsed)}
@@ -319,7 +281,7 @@ export function Sidebar() {
           className="fixed inset-0 z-50 md:hidden"
         >
           <div
-            className="fixed inset-0 bg-[#0F172A]/50 dark:bg-black/75 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-black/50 dark:bg-black/75 backdrop-blur-xs transition-opacity"
             onClick={closeMobileMenu}
             aria-hidden="true"
           />

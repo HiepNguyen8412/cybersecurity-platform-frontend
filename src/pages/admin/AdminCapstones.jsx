@@ -292,42 +292,42 @@ export function AdminCapstones() {
 
       {/* Thẻ tóm tắt trạng thái */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card variant="flat" className="p-4 bg-[#FFFFFF] dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.08]">
-          <div className="text-[11px] font-mono-tech uppercase text-[#64748B] dark:text-[#94A3B8]">
+        <Card variant="flat" className="p-4 bg-t-surface border-t-border">
+          <div className="text-[11px] font-mono-tech uppercase text-t-text-3">
             Hồ sơ trong danh sách
           </div>
-          <div className="mt-1 text-2xl font-bold font-mono-tech text-[#0F172A] dark:text-[#F1F5F9]">
+          <div className="mt-1 text-2xl font-bold font-mono-tech text-t-text">
             {submissions.length}
           </div>
         </Card>
-        <Card variant="flat" className="p-4 bg-[#FFFFFF] dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.08]">
-          <div className="text-[11px] font-mono-tech uppercase text-[#64748B] dark:text-[#94A3B8]">
+        <Card variant="flat" className="p-4 bg-t-surface border-t-border">
+          <div className="text-[11px] font-mono-tech uppercase text-t-text-3">
             Đang chờ duyệt
           </div>
-          <div className="mt-1 text-2xl font-bold font-mono-tech text-amber-700 dark:text-amber-400">
+          <div className="mt-1 text-2xl font-bold font-mono-tech text-t-warn">
             {pendingCount}
           </div>
         </Card>
-        <Card variant="flat" className="p-4 bg-[#FFFFFF] dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.08]">
-          <div className="text-[11px] font-mono-tech uppercase text-[#64748B] dark:text-[#94A3B8]">
+        <Card variant="flat" className="p-4 bg-t-surface border-t-border">
+          <div className="text-[11px] font-mono-tech uppercase text-t-text-3">
             Đã duyệt (&ge; 80 điểm)
           </div>
-          <div className="mt-1 text-2xl font-bold font-mono-tech text-emerald-700 dark:text-emerald-400">
+          <div className="mt-1 text-2xl font-bold font-mono-tech text-t-ok">
             {passedCount}
           </div>
         </Card>
-        <Card variant="flat" className="p-4 bg-[#FFFFFF] dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.08]">
-          <div className="text-[11px] font-mono-tech uppercase text-[#64748B] dark:text-[#94A3B8]">
+        <Card variant="flat" className="p-4 bg-t-surface border-t-border">
+          <div className="text-[11px] font-mono-tech uppercase text-t-text-3">
             Từ chối / Bổ sung
           </div>
-          <div className="mt-1 text-2xl font-bold font-mono-tech text-rose-600 dark:text-rose-400">
+          <div className="mt-1 text-2xl font-bold font-mono-tech text-t-crit">
             {rejectedCount}
           </div>
         </Card>
       </div>
 
       {/* Tab trạng thái & Tìm kiếm */}
-      <Card variant="flat" className="p-4 bg-[#FFFFFF] dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.08]">
+      <Card variant="flat" className="p-4 bg-t-surface border-t-border">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div role="tablist" aria-label="Lọc đồ án Capstone theo trạng thái" className="flex items-center gap-1.5 flex-wrap">
             {STATUS_TABS.map((tab) => {
@@ -341,8 +341,8 @@ export function AdminCapstones() {
                   onClick={() => setStatusFilter(tab.key)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer border ${
                     active
-                      ? "bg-[#1D4ED8] text-white border-[#1D4ED8] dark:bg-[#3B82F6] dark:border-[#3B82F6] font-semibold"
-                      : "bg-[#F3F1EC] dark:bg-[#161C2A] text-[#475569] dark:text-[#94A3B8] border-[#E5E2DC] dark:border-white/[0.08] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]"
+                      ? "bg-t-accent text-white border-t-accent font-semibold"
+                      : "bg-t-surface-2 text-t-text-3 border-t-border hover:text-t-text"
                   }`}
                 >
                   {tab.label}
@@ -352,7 +352,7 @@ export function AdminCapstones() {
           </div>
 
           <div className="relative flex-1 md:max-w-sm">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B]" aria-hidden="true" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-t-text-3" aria-hidden="true" />
             <input
               id="admin-capstone-search"
               name="capstoneSearch"
@@ -361,7 +361,7 @@ export function AdminCapstones() {
               placeholder="Tìm mã hồ sơ, học viên, email, khóa học..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 rounded-xl text-xs bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+              className="w-full pl-10 pr-4 py-2 rounded-xl text-xs bg-t-surface-2 border border-t-border text-t-text placeholder:text-t-text-3 focus:outline-none focus:border-t-accent"
             />
           </div>
         </div>
@@ -371,7 +371,7 @@ export function AdminCapstones() {
       {loadError && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 p-4 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 text-xs text-rose-800 dark:text-rose-200"
+          className="flex items-start gap-2.5 p-4 rounded-xl border border-t-crit/25 dark:border-t-crit/30 bg-t-crit-bg text-xs text-t-crit"
         >
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
           <div className="space-y-1">
@@ -382,11 +382,11 @@ export function AdminCapstones() {
       )}
 
       {/* Bảng danh sách đồ án Capstone */}
-      <Card variant="flat" padding="none" className="bg-[#FFFFFF] dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.08]">
+      <Card variant="flat" padding="none" className="bg-t-surface border-t-border">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full border-collapse text-left text-[13px]">
             <thead>
-              <tr className="bg-[#F3F1EC] dark:bg-[#161C2A] border-b border-[#E5E2DC] dark:border-white/[0.08] text-[#475569] dark:text-[#94A3B8] font-mono-tech text-[11px] uppercase tracking-wider">
+              <tr className="bg-t-surface-2 border-b border-t-border text-t-text-3 font-semibold">
                 <th className="py-3 px-4">Học viên & Thời gian nộp</th>
                 <th className="py-3 px-4">Khóa học</th>
                 <th className="py-3 px-4">Bài nộp & Báo cáo</th>
@@ -395,16 +395,16 @@ export function AdminCapstones() {
                 <th className="py-3 px-4 text-right">Thao tác</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EFEDE7] dark:divide-white/[0.06]">
+            <tbody className="divide-y divide-t-border">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-[#64748B] dark:text-[#94A3B8]">
+                  <td colSpan={6} className="py-10 text-center text-t-text-3">
                     Đang tải danh sách đồ án Capstone...
                   </td>
                 </tr>
               ) : filteredSubmissions.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-[#64748B] dark:text-[#94A3B8]">
+                  <td colSpan={6} className="py-10 text-center text-t-text-3">
                     Không có hồ sơ đồ án Capstone nào phù hợp với bộ lọc hiện tại.
                   </td>
                 </tr>
@@ -415,24 +415,24 @@ export function AdminCapstones() {
                   return (
                     <tr
                       key={sub.id}
-                      className="hover:bg-[#FAF9F6] dark:hover:bg-[#161C2A]/60 transition-colors"
+                      className="hover:bg-t-hover dark:hover:bg-t-hover/60 transition-colors"
                     >
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono-tech text-[11px] font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">
+                          <span className="font-mono-tech text-[11px] font-semibold text-t-accent">
                             #{sub.id}
                           </span>
-                          <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                          <span className="font-semibold text-t-text">
                             {sub.username || sub.learnerName || `User #${sub.userId ?? "-"}`}
                           </span>
                         </div>
                         {displayEmail && (
-                          <div className="flex items-center gap-1 text-[11px] text-[#475569] dark:text-[#94A3B8] mt-0.5">
+                          <div className="flex items-center gap-1 text-[11px] text-t-text-3 mt-0.5">
                             <Mail className="h-3 w-3 shrink-0" aria-hidden="true" />
                             <span>{displayEmail}</span>
                           </div>
                         )}
-                        <div className="flex items-center gap-1 text-[10px] font-mono-tech text-[#64748B] dark:text-[#94A3B8] mt-0.5">
+                        <div className="flex items-center gap-1 text-[10px] font-mono-tech text-t-text-3 mt-0.5">
                           <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
                           <span>{formatDateTime(sub.submittedAt)}</span>
                         </div>
@@ -440,13 +440,13 @@ export function AdminCapstones() {
 
                       <td className="py-3.5 px-4 max-w-[220px]">
                         <div
-                          className="font-medium text-[#0F172A] dark:text-[#F1F5F9] truncate"
+                          className="font-medium text-t-text truncate"
                           title={sub.courseTitle}
                         >
                           {sub.courseTitle || `Khóa học #${sub.courseId ?? "-"}`}
                         </div>
                         {sub.courseSlug && (
-                          <div className="text-[10px] font-mono-tech text-[#64748B] dark:text-[#94A3B8] truncate mt-0.5">
+                          <div className="text-[10px] font-mono-tech text-t-text-3 truncate mt-0.5">
                             {sub.courseSlug}
                           </div>
                         )}
@@ -458,20 +458,20 @@ export function AdminCapstones() {
                             href={sub.solutionUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-[11px] font-mono-tech text-[#1D4ED8] dark:text-[#38BDF8] hover:underline"
+                            className="inline-flex items-center gap-1 text-[11px] font-mono-tech text-t-accent hover:underline"
                           >
                             <span>Mở link bài nộp</span>
                             <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
                           </a>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                          <span className="inline-flex items-center gap-1 text-[11px] text-t-text-3">
                             <FileText className="h-3 w-3 shrink-0" aria-hidden="true" />
                             <span>Báo cáo trực tiếp</span>
                           </span>
                         )}
                         {sub.reportContent && (
                           <p
-                            className="text-[11px] text-[#475569] dark:text-[#94A3B8] line-clamp-2 mt-1"
+                            className="text-[11px] text-t-text-3 line-clamp-2 mt-1"
                             title={sub.reportContent}
                           >
                             {sub.reportContent}
@@ -480,10 +480,10 @@ export function AdminCapstones() {
                       </td>
 
                       <td className="py-3.5 px-4 font-mono-tech text-[11px] whitespace-nowrap">
-                        <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                        <div className="font-semibold text-t-text">
                           {sub.totalScore ?? 0} / 100 điểm
                         </div>
-                        <div className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
+                        <div className="text-[10px] text-t-text-3">
                           TS:{sub.rubricReconScore ?? 0}/20 &middot; KT:{sub.rubricExploitScore ?? 0}/35 &middot; Vá:
                           {sub.rubricRemediationScore ?? 0}/30 &middot; BC:{sub.rubricReportScore ?? 0}/15
                         </div>
@@ -499,7 +499,7 @@ export function AdminCapstones() {
                         <button
                           type="button"
                           onClick={() => handleOpenEvaluateModal(sub)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium text-[#1D4ED8] dark:text-[#38BDF8] hover:bg-blue-50 dark:hover:bg-blue-500/12 border border-blue-200 dark:border-blue-500/25 transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium text-t-accent hover:bg-t-accent-bg border border-t-accent/25 transition-colors cursor-pointer"
                         >
                           <ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>{isPendingStatus(sub.status) ? "Chấm & Duyệt" : "Xem / Chấm lại"}</span>
@@ -524,18 +524,18 @@ export function AdminCapstones() {
           aria-labelledby="capstone-evaluate-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs"
         >
-          <div className="w-full max-w-2xl bg-[#FFFFFF] dark:bg-[#121722] rounded-2xl border border-[#E5E2DC] dark:border-white/[0.08] p-6 space-y-4 shadow-xl max-h-[92vh] overflow-y-auto">
-            <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#E5E2DC] dark:border-white/[0.08]">
+          <div className="w-full max-w-2xl bg-t-surface rounded-2xl border border-t-border p-6 space-y-4 shadow-xl max-h-[92vh] overflow-y-auto">
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-t-border">
               <div>
                 <h3
                   id="capstone-evaluate-modal-title"
-                  className="font-serif-editorial text-lg font-semibold text-[#0F172A] dark:text-[#F1F5F9]"
+                  className="font-serif-editorial text-lg font-semibold text-t-text"
                 >
                   Thẩm định Đồ án Capstone #{activeSubmission.id}
                 </h3>
-                <p className="text-xs text-[#475569] dark:text-[#94A3B8] mt-0.5">
+                <p className="text-xs text-t-text-3 mt-0.5">
                   Học viên:{" "}
-                  <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                  <span className="font-semibold text-t-text">
                     {activeSubmission.username || activeSubmission.learnerName}
                   </span>
                   {(activeSubmission.userEmail || activeSubmission.email) && (
@@ -550,7 +550,7 @@ export function AdminCapstones() {
                 aria-label="Đóng hộp thoại thẩm định đồ án"
                 onClick={handleCloseModal}
                 disabled={evaluating}
-                className="p-1 rounded-lg text-[#64748B] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:bg-[#F3F1EC] dark:hover:bg-[#161C2A] cursor-pointer disabled:opacity-50"
+                className="p-1 rounded-lg text-t-text-3 hover:text-t-text hover:bg-t-hover cursor-pointer disabled:opacity-50"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -558,9 +558,9 @@ export function AdminCapstones() {
 
             <form onSubmit={handleSubmitEvaluation} className="space-y-4 text-xs">
               {/* Nội dung báo cáo & Link bài nộp */}
-              <div className="p-3.5 rounded-xl bg-[#FAF9F6] dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.08] space-y-2">
+              <div className="p-3.5 rounded-xl bg-t-bg border border-t-border space-y-2">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span className="font-mono-tech text-[11px] uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
+                  <span className="font-mono-tech text-[11px] uppercase tracking-wider text-t-text-3">
                     Nội dung báo cáo & Link bài nộp
                   </span>
                   {isSafeHttpUrl(activeSubmission.solutionUrl) && (
@@ -568,14 +568,14 @@ export function AdminCapstones() {
                       href={activeSubmission.solutionUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[11px] font-mono-tech text-[#1D4ED8] dark:text-[#38BDF8] hover:underline"
+                      className="inline-flex items-center gap-1 text-[11px] font-mono-tech text-t-accent hover:underline"
                     >
                       <span>Mở liên kết bài nộp</span>
                       <ExternalLink className="h-3 w-3" aria-hidden="true" />
                     </a>
                   )}
                 </div>
-                <pre className="whitespace-pre-wrap font-sans text-xs text-[#0F172A] dark:text-[#E2E8F0] leading-relaxed max-h-40 overflow-y-auto">
+                <pre className="whitespace-pre-wrap font-sans text-xs text-t-text leading-relaxed max-h-40 overflow-y-auto">
                   {activeSubmission.reportContent || "Học viên không nhập nội dung mô tả bổ sung."}
                 </pre>
               </div>
@@ -584,7 +584,7 @@ export function AdminCapstones() {
               {modalError && (
                 <div
                   role="alert"
-                  className="flex items-start gap-2 p-3 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 text-rose-800 dark:text-rose-200"
+                  className="flex items-start gap-2 p-3 rounded-xl border border-t-crit/25 dark:border-t-crit/30 bg-t-crit-bg text-t-crit"
                 >
                   <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{modalError}</span>
@@ -593,8 +593,8 @@ export function AdminCapstones() {
 
               {/* 4 Tiêu chí Rubric */}
               <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#E5E2DC] dark:border-white/[0.08]">
-                  <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                <div className="flex items-center justify-between gap-2 pb-2 border-b border-t-border">
+                  <span className="font-semibold text-t-text">
                     Bảng điểm NIST NICE Rubric (Ngưỡng duyệt: &ge; 80/100)
                   </span>
                   <Badge variant={isPassingScore ? "success" : "danger"} size="sm" dot>
@@ -605,12 +605,12 @@ export function AdminCapstones() {
                 {RUBRIC_CRITERIA.map((criterion) => (
                   <div
                     key={criterion.key}
-                    className="p-3.5 rounded-xl border border-[#E5E2DC] dark:border-white/[0.08] bg-[#FAF9F6] dark:bg-[#0B0E14] space-y-2"
+                    className="p-3.5 rounded-xl border border-t-border bg-t-bg space-y-2"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <label
                         htmlFor={criterion.inputId}
-                        className="font-medium text-[#0F172A] dark:text-[#F1F5F9]"
+                        className="font-medium text-t-text"
                       >
                         {criterion.label}
                       </label>
@@ -628,7 +628,7 @@ export function AdminCapstones() {
                             [criterion.key]: clampScore(e.target.value, criterion.max),
                           }))
                         }
-                        className="w-20 px-2.5 py-1 rounded-lg text-right font-mono-tech font-semibold bg-[#FFFFFF] dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9]"
+                        className="w-20 px-2.5 py-1 rounded-lg text-right font-mono-tech font-semibold bg-t-surface border border-t-border text-t-text"
                       />
                     </div>
                     <input
@@ -645,7 +645,7 @@ export function AdminCapstones() {
                           [criterion.key]: Number(e.target.value),
                         }))
                       }
-                      className="w-full accent-[#1D4ED8] dark:accent-[#3B82F6] cursor-pointer"
+                      className="w-full accent-t-accent cursor-pointer"
                     />
                   </div>
                 ))}
@@ -656,14 +656,14 @@ export function AdminCapstones() {
                 <div className="flex items-center justify-between">
                   <label
                     htmlFor="capstone-feedback-textarea"
-                    className="font-medium text-[#0F172A] dark:text-[#F1F5F9]"
+                    className="font-medium text-t-text"
                   >
                     Nhận xét của Hội đồng thẩm định
                   </label>
                   <button
                     type="button"
                     onClick={handleInsertFeedbackTemplate}
-                    className="text-[11px] font-medium text-[#1D4ED8] dark:text-[#38BDF8] hover:underline cursor-pointer"
+                    className="text-[11px] font-medium text-t-accent hover:underline cursor-pointer"
                   >
                     Chèn nhận xét chuẩn theo điểm
                   </button>
@@ -675,11 +675,11 @@ export function AdminCapstones() {
                   value={rubricForm.feedback}
                   onChange={(e) => setRubricForm((prev) => ({ ...prev, feedback: e.target.value }))}
                   placeholder="Ghi nhận điểm mạnh, lỗ hổng cần bổ sung bằng chứng hoặc khuyến nghị phòng thủ..."
-                  className="w-full px-3 py-2 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+                  className="w-full px-3 py-2 rounded-xl bg-t-surface-2 border border-t-border text-t-text placeholder:text-t-text-3 focus:outline-none focus:border-t-accent"
                 />
               </div>
 
-              <div className="pt-3 flex items-center justify-end gap-2 border-t border-[#E5E2DC] dark:border-white/[0.08]">
+              <div className="pt-3 flex items-center justify-end gap-2 border-t border-t-border">
                 <Button
                   variant="outline"
                   size="sm"

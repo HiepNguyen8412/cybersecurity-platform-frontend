@@ -10,7 +10,7 @@ export function Breadcrumb({
   showHome = false,
   separator = (
     <ChevronRight
-      className="h-3.5 w-3.5 text-[#94A3B8] dark:text-[#64748B] shrink-0"
+      className="h-3.5 w-3.5 text-t-text-3 shrink-0"
       aria-hidden="true"
     />
   ),
@@ -23,7 +23,7 @@ export function Breadcrumb({
           <li className="inline-flex items-center">
             <Link
               to="/"
-              className="text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] transition-colors inline-flex items-center"
+              className="text-t-text-3 hover:text-t-text transition-colors inline-flex items-center"
               title="Trang chủ"
               aria-label="Trang chủ"
             >
@@ -41,7 +41,7 @@ export function Breadcrumb({
               {item.href && !isLast ? (
                 <Link
                   to={item.href}
-                  className="font-medium text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] transition-colors inline-flex items-center gap-1.5"
+                  className="font-medium text-t-text-3 hover:text-t-text transition-colors inline-flex items-center gap-1.5"
                 >
                   {item.icon && <span className="shrink-0">{item.icon}</span>}
                   <span>{item.label}</span>
@@ -51,8 +51,8 @@ export function Breadcrumb({
                   aria-current={isLast ? "page" : undefined}
                   className={`font-semibold inline-flex items-center gap-1.5 ${
                     isLast
-                      ? "text-[#0F172A] dark:text-[#F1F5F9]"
-                      : "text-[#64748B] dark:text-[#94A3B8]"
+                      ? "text-t-text"
+                      : "text-t-text-3"
                   }`}
                 >
                   {item.icon && <span className="shrink-0">{item.icon}</span>}

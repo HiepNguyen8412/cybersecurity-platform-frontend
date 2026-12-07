@@ -24,13 +24,13 @@ function mapAuditSeverity(status) {
 function getSeverityBadgeStyle(severity) {
   switch (severity) {
     case "CRITICAL":
-      return "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/12 dark:text-rose-300 dark:border-rose-500/25"
+      return "bg-t-crit-bg text-t-crit border-t-crit/25"
     case "WARN":
-      return "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/12 dark:text-amber-300 dark:border-amber-500/25"
+      return "bg-t-warn-bg text-t-warn border-t-warn/25"
     case "SUCCESS":
-      return "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/12 dark:text-emerald-300 dark:border-emerald-500/25"
+      return "bg-t-ok-bg text-t-ok border-t-ok/25"
     default:
-      return "bg-blue-50 text-[#1D4ED8] border-blue-200 dark:bg-blue-500/12 dark:text-[#93C5FD] dark:border-blue-500/25"
+      return "bg-t-accent-bg text-t-accent border-t-accent/25"
   }
 }
 
@@ -194,10 +194,10 @@ export function AdminAuditLogs() {
       />
 
       {/* Thanh tìm kiếm & lọc mức độ */}
-      <Card variant="flat" className="p-4 bg-[#FFFFFF] dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.08]">
+      <Card variant="flat" className="p-4 bg-t-surface border-t-border">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B]" aria-hidden="true" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-t-text-3" aria-hidden="true" />
             <input
               id="admin-audit-search"
               name="adminAuditSearch"
@@ -206,7 +206,7 @@ export function AdminAuditLogs() {
               placeholder="Tìm kiếm theo nội dung thao tác, địa chỉ IP, tài khoản hoặc mã sự kiện..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 rounded-xl text-xs bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+              className="w-full pl-10 pr-4 py-2 rounded-xl text-xs bg-t-surface-2 border border-t-border text-t-text placeholder:text-t-text-3 focus:outline-none focus:border-t-accent"
             />
           </div>
 
@@ -217,7 +217,7 @@ export function AdminAuditLogs() {
               aria-label="Lọc theo mức độ sự kiện"
               value={severityFilter}
               onChange={(e) => setSeverityFilter(e.target.value)}
-              className="px-3 py-2 rounded-xl text-xs bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6] cursor-pointer"
+              className="px-3 py-2 rounded-xl text-xs bg-t-surface-2 border border-t-border text-t-text focus:outline-none focus:border-t-accent cursor-pointer"
             >
               <option value="all">Tất cả mức độ ({logs.length})</option>
               <option value="INFO">Thông tin</option>
@@ -230,11 +230,11 @@ export function AdminAuditLogs() {
       </Card>
 
       {/* Bảng nhật ký kiểm toán */}
-      <Card variant="flat" padding="none" className="bg-[#FFFFFF] dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.08]">
+      <Card variant="flat" padding="none" className="bg-t-surface border-t-border">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full border-collapse text-left text-[13px]">
             <thead>
-              <tr className="bg-[#F3F1EC] dark:bg-[#161C2A] border-b border-[#E5E2DC] dark:border-white/[0.08] text-[#475569] dark:text-[#94A3B8] font-mono-tech text-[11px] uppercase tracking-wider">
+              <tr className="bg-t-surface-2 border-b border-t-border text-t-text-3 font-semibold">
                 <th className="py-3 px-4">Thời gian</th>
                 <th className="py-3 px-4">Mức độ</th>
                 <th className="py-3 px-4">Loại sự kiện</th>
@@ -243,13 +243,13 @@ export function AdminAuditLogs() {
                 <th className="py-3 px-4">Chi tiết tác vụ</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EFEDE7] dark:divide-white/[0.06]">
+            <tbody className="divide-y divide-t-border">
               {filteredLogs.map((log) => (
                 <tr
                   key={log.id}
-                  className="hover:bg-[#FAF9F6] dark:hover:bg-[#161C2A]/60 transition-colors"
+                  className="hover:bg-t-hover dark:hover:bg-t-hover/60 transition-colors"
                 >
-                  <td className="py-3.5 px-4 font-mono-tech text-[11px] text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap">
+                  <td className="py-3.5 px-4 font-mono-tech text-[11px] text-t-text-3 whitespace-nowrap">
                     {log.timestamp}
                   </td>
                   <td className="py-3.5 px-4 whitespace-nowrap">
@@ -259,23 +259,23 @@ export function AdminAuditLogs() {
                       {getSeverityLabel(log.severity)}
                     </span>
                   </td>
-                  <td className="py-3.5 px-4 font-mono-tech font-semibold text-[#0F172A] dark:text-[#F1F5F9] whitespace-nowrap">
+                  <td className="py-3.5 px-4 font-mono-tech font-semibold text-t-text whitespace-nowrap">
                     {log.eventType}
                   </td>
-                  <td className="py-3.5 px-4 text-[#0F172A] dark:text-[#F1F5F9] max-w-[220px] truncate">
+                  <td className="py-3.5 px-4 text-t-text max-w-[220px] truncate">
                     {log.user}
                   </td>
-                  <td className="py-3.5 px-4 font-mono-tech text-[11px] text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap">
+                  <td className="py-3.5 px-4 font-mono-tech text-[11px] text-t-text-3 whitespace-nowrap">
                     {log.ip}
                   </td>
-                  <td className="py-3.5 px-4 text-[#475569] dark:text-[#94A3B8] min-w-[260px]">
+                  <td className="py-3.5 px-4 text-t-text-3 min-w-[260px]">
                     {log.action}
                   </td>
                 </tr>
               ))}
               {!loading && filteredLogs.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-[#64748B] dark:text-[#94A3B8]">
+                  <td colSpan={6} className="py-10 text-center text-t-text-3">
                     {logs.length === 0
                       ? isLiveLogs
                         ? "Chưa có sự kiện kiểm toán nào được ghi nhận."

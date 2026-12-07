@@ -17,7 +17,7 @@ export const CyberBackground = memo(function CyberBackground({
       aria-hidden="true"
     >
       {/* 1. Base Canvas Surface */}
-      <div className="absolute inset-0 bg-[#FAF9F6] dark:bg-[#0B0E14] transition-colors duration-200" />
+      <div className="absolute inset-0 bg-t-bg transition-colors duration-200" />
 
       {/* 2. Ultra-Quiet Top Falloff (No blur orbs) */}
       {showGlow && (

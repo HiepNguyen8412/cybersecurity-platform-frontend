@@ -15,9 +15,9 @@ import Register from "./pages/auth/Register"
 function FeatureNotice({ title, message }) {
   return (
     <section className="mx-auto max-w-4xl px-6 py-16">
-      <h1 className="font-serif-editorial text-3xl font-semibold">{title}</h1>
+      <h1 className="page-title">{title}</h1>
       <p className="my-4">{message}</p>
-      <Link to="/learning" className="text-blue-700 underline dark:text-blue-300">Xem khóa học</Link>
+      <Link to="/learning" className="text-t-accent underline">Xem khóa học</Link>
     </section>
   )
 }
@@ -50,7 +50,7 @@ function Catalog() {
 
 export default function PublicCatalog() {
   const initTheme = useThemeStore(state => state.initTheme)
-  useEffect(() => { initTheme() }, [initTheme])
+  useEffect(initTheme, [initTheme])
 
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>

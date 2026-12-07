@@ -131,26 +131,26 @@ export function AIMentorCard({ guidance = {}, className = "" }) {
   return (
     <Card
       variant="default"
-      className={`bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] ${className}`.trim()}
+      className={`bg-t-surface border border-t-border ${className}`.trim()}
     >
       <div className="space-y-4">
         {/* Tiêu đề thẻ Trợ lý Nghiên cứu AI */}
-        <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-[#EFEDE7] dark:border-white/[0.06]">
+        <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-t-border">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-500/12 text-[#1D4ED8] dark:text-[#38BDF8] border border-blue-200/80 dark:border-blue-500/25 shrink-0">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-t-accent-bg text-t-accent border border-t-accent/25 shrink-0">
               <Cpu className="h-4 w-4" aria-hidden="true" />
             </div>
             <div>
               <div className="flex items-center gap-1.5 flex-wrap">
-                <h2 className="font-serif-editorial text-lg font-medium text-[#0F172A] dark:text-[#F1F5F9] tracking-tight leading-tight">
+                <h2 className="font-serif-editorial text-lg font-medium text-t-text tracking-tight leading-tight">
                   Trợ lý Nghiên cứu AI
                 </h2>
-                <span className="font-mono-tech text-[10px] font-semibold text-[#1D4ED8] dark:text-[#93C5FD] bg-blue-50 dark:bg-blue-500/12 border border-blue-200/80 dark:border-blue-500/25 px-1.5 py-0.5 rounded">
+                <span className="font-mono-tech text-[10px] font-semibold text-t-accent bg-t-accent-bg border border-t-accent/25 px-1.5 py-0.5 rounded">
                   HỌC THUẬT
                 </span>
               </div>
               {contextTopic && (
-                <p className="text-[11px] font-mono-tech text-[#64748B] dark:text-[#94A3B8] mt-0.5">
+                <p className="text-[11px] font-mono-tech text-t-text-3 mt-0.5">
                   {contextTopic}
                 </p>
               )}
@@ -159,11 +159,11 @@ export function AIMentorCard({ guidance = {}, className = "" }) {
         </div>
 
         {/* Khối khuyến nghị ngữ cảnh */}
-        <div className="space-y-1.5 rounded-xl bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.07] p-3.5">
-          <p className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-relaxed">
+        <div className="space-y-1.5 rounded-xl bg-t-bg dark:bg-t-surface-2 border border-t-border p-3.5">
+          <p className="text-xs font-semibold text-t-text leading-relaxed">
             &ldquo;{recommendationMessage}&rdquo;
           </p>
-          <p className="text-[11px] text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+          <p className="text-[11px] text-t-text-3 leading-relaxed">
             {contextDetail}
           </p>
         </div>
@@ -171,7 +171,7 @@ export function AIMentorCard({ guidance = {}, className = "" }) {
         {/* Các hành động gợi ý nhanh nội tuyến */}
         {Array.isArray(quickPrompts) && quickPrompts.length > 0 && (
           <div className="space-y-2">
-            <p className="text-[11px] font-mono-tech uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
+            <p className="text-[11px] font-mono-tech uppercase tracking-wider text-t-text-3">
               Truy vấn học thuật nhanh
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -187,8 +187,8 @@ export function AIMentorCard({ guidance = {}, className = "" }) {
                       inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer
                       ${
                         isActive
-                          ? "bg-[#1D4ED8] dark:bg-[#2563EB] text-white border-[#1D4ED8] dark:border-[#3B82F6]"
-                          : "bg-[#FAF9F6] dark:bg-[#161C2A] text-[#0F172A] dark:text-[#F1F5F9] border-[#E5E2DC] dark:border-white/[0.08] hover:border-[#1D4ED8]/50 dark:hover:border-[#38BDF8]/50"
+                          ? "bg-t-accent text-white border-t-accent"
+                          : "bg-t-bg dark:bg-t-surface-2 text-t-text border-t-border hover:border-t-accent-hover/50"
                       }
                     `.trim()}
                   >
@@ -208,7 +208,7 @@ export function AIMentorCard({ guidance = {}, className = "" }) {
           </label>
           <div className="relative flex-1">
             <Terminal
-              className="h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="h-3.5 w-3.5 text-t-text-3 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -218,13 +218,13 @@ export function AIMentorCard({ guidance = {}, className = "" }) {
               value={askQuestion}
               onChange={(e) => setAskQuestion(e.target.value)}
               placeholder="Hỏi nhanh về CWE, MITRE ATT&CK hoặc bản vá..."
-              className="w-full rounded-lg border border-[#E5E2DC] dark:border-white/[0.09] bg-white dark:bg-[#0B0E14] pl-8 pr-2.5 py-1.5 text-xs text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B] dark:placeholder:text-[#64748B] outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+              className="w-full rounded-lg border border-t-border bg-t-surface dark:bg-t-bg pl-8 pr-2.5 py-1.5 text-xs text-t-text placeholder:text-t-text-3 outline-none focus:border-t-accent"
             />
           </div>
           <button
             type="submit"
             disabled={isQuerying || !askQuestion.trim()}
-            className="px-3 py-1.5 rounded-lg bg-[#0F172A] dark:bg-[#161C2A] hover:bg-[#1E293B] dark:hover:bg-[#1B2335] disabled:opacity-50 text-white dark:text-[#F1F5F9] border border-[#0F172A] dark:border-white/[0.12] text-xs font-medium transition-colors cursor-pointer disabled:cursor-not-allowed inline-flex items-center gap-1 shrink-0"
+            className="px-3 py-1.5 rounded-lg bg-[#0d1119] dark:bg-t-surface-2 hover:bg-[#0d1119] dark:hover:bg-t-hover disabled:opacity-50 text-white dark:text-t-text border border-t-border text-xs font-medium transition-colors cursor-pointer disabled:cursor-not-allowed inline-flex items-center gap-1 shrink-0"
           >
             {isQuerying ? (
               <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
@@ -237,13 +237,13 @@ export function AIMentorCard({ guidance = {}, className = "" }) {
 
         {/* Kết quả phản hồi nội tuyến */}
         {inlineReply && (
-          <div className="p-3.5 rounded-xl bg-[#FAF9F6] dark:bg-[#161C2A] border border-blue-200/80 dark:border-blue-500/25 space-y-2">
+          <div className="p-3.5 rounded-xl bg-t-bg dark:bg-t-surface-2 border border-t-accent/25 space-y-2">
             <div className="flex items-start justify-between gap-2">
               <div className="space-y-0.5 min-w-0">
-                <span className="inline-block font-mono-tech text-[10px] font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">
+                <span className="inline-block font-mono-tech text-[10px] font-semibold text-t-accent">
                   {inlineReply.tag}
                 </span>
-                <p className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-snug">
+                <p className="text-xs font-semibold text-t-text leading-snug">
                   {inlineReply.title}
                 </p>
               </div>
@@ -253,20 +253,20 @@ export function AIMentorCard({ guidance = {}, className = "" }) {
                   setInlineReply(null)
                   setSelectedPromptId(null)
                 }}
-                className="text-[#64748B] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] p-0.5 cursor-pointer shrink-0"
+                className="text-t-text-3 hover:text-t-text p-0.5 cursor-pointer shrink-0"
                 aria-label="Đóng nội dung trả lời"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
-            <p className="text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed whitespace-pre-line">
+            <p className="text-xs text-t-text-3 leading-relaxed whitespace-pre-line">
               {inlineReply.content}
             </p>
-            <div className="pt-1 flex items-center justify-between text-[10px] font-mono-tech text-[#64748B] dark:text-[#94A3B8]">
+            <div className="pt-1 flex items-center justify-between text-[10px] font-mono-tech text-t-text-3">
               <span>{inlineReply.source}</span>
               <Link
                 to="/workbench"
-                className="text-[#1D4ED8] dark:text-[#38BDF8] hover:underline font-medium"
+                className="text-t-accent hover:underline font-medium"
               >
                 Phân tích sâu hơn tại Workbench →
               </Link>

@@ -287,18 +287,18 @@ export function AdminDashboard() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card
           variant="flat"
-          className="p-4 sm:p-5 bg-[#FFFFFF] dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.08]"
+          className="p-4 sm:p-5 bg-t-surface border-t-border"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
+            <span className="text-xs font-medium text-t-text-3">
               Tổng người dùng
             </span>
-            <div className="p-2 rounded-lg bg-[#F3F1EC] dark:bg-[#161C2A] text-[#1D4ED8] dark:text-[#38BDF8] border border-[#E5E2DC] dark:border-white/[0.08]">
+            <div className="p-2 rounded-lg bg-t-surface-2 text-t-accent border border-t-border">
               <Users className="h-4 w-4" aria-hidden="true" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2 flex-wrap">
-            <span className="text-2xl font-bold font-mono-tech text-[#0F172A] dark:text-[#F1F5F9]">
+            <span className="text-2xl font-bold font-mono-tech text-t-text">
               {totalUsers !== null ? (
                 <CountUp key={totalUsers} end={totalUsers} duration={900} />
               ) : (
@@ -306,25 +306,25 @@ export function AdminDashboard() {
               )}
             </span>
           </div>
-          <p className="mt-1.5 text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+          <p className="mt-1.5 text-[11px] text-t-text-3">
             Tài khoản đã đăng ký trên hệ thống
           </p>
         </Card>
 
         <Card
           variant="flat"
-          className="p-4 sm:p-5 bg-[#FFFFFF] dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.08]"
+          className="p-4 sm:p-5 bg-t-surface border-t-border"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
+            <span className="text-xs font-medium text-t-text-3">
               Khóa học trên nền tảng
             </span>
-            <div className="p-2 rounded-lg bg-[#F3F1EC] dark:bg-[#161C2A] text-[#1D4ED8] dark:text-[#3B82F6] border border-[#E5E2DC] dark:border-white/[0.08]">
+            <div className="p-2 rounded-lg bg-t-surface-2 text-t-accent border border-t-border">
               <BookOpen className="h-4 w-4" aria-hidden="true" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2 flex-wrap">
-            <span className="text-2xl font-bold font-mono-tech text-[#0F172A] dark:text-[#F1F5F9]">
+            <span className="text-2xl font-bold font-mono-tech text-t-text">
               {totalCourses !== null ? (
                 <CountUp key={totalCourses} end={totalCourses} duration={900} />
               ) : (
@@ -332,25 +332,25 @@ export function AdminDashboard() {
               )}
             </span>
           </div>
-          <p className="mt-1.5 text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+          <p className="mt-1.5 text-[11px] text-t-text-3">
             Giáo trình và chuyên đề đào tạo hiện có
           </p>
         </Card>
 
         <Card
           variant="flat"
-          className="p-4 sm:p-5 bg-[#FFFFFF] dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.08]"
+          className="p-4 sm:p-5 bg-t-surface border-t-border"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
+            <span className="text-xs font-medium text-t-text-3">
               Phòng Lab CTF
             </span>
-            <div className="p-2 rounded-lg bg-[#F3F1EC] dark:bg-[#161C2A] text-emerald-700 dark:text-emerald-400 border border-[#E5E2DC] dark:border-white/[0.08]">
+            <div className="p-2 rounded-lg bg-t-surface-2 text-t-ok border border-t-border">
               <Flag className="h-4 w-4" aria-hidden="true" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2 flex-wrap">
-            <span className="text-2xl font-bold font-mono-tech text-[#0F172A] dark:text-[#F1F5F9]">
+            <span className="text-2xl font-bold font-mono-tech text-t-text">
               {totalLabs !== null ? (
                 <CountUp key={totalLabs} end={totalLabs} duration={900} />
               ) : (
@@ -358,25 +358,25 @@ export function AdminDashboard() {
               )}
             </span>
           </div>
-          <p className="mt-1.5 text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+          <p className="mt-1.5 text-[11px] text-t-text-3">
             Thử thách thực hành bảo mật trên hệ thống
           </p>
         </Card>
 
         <Card
           variant="flat"
-          className="p-4 sm:p-5 bg-[#FFFFFF] dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.08]"
+          className="p-4 sm:p-5 bg-t-surface border-t-border"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
+            <span className="text-xs font-medium text-t-text-3">
               Đồ án Capstone chờ duyệt
             </span>
-            <div className="p-2 rounded-lg bg-amber-50 dark:bg-amber-500/12 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/25">
+            <div className="p-2 rounded-lg bg-t-warn-bg text-t-warn border border-t-warn/25">
               <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2.5 flex-wrap">
-            <span className="text-2xl font-bold font-mono-tech text-[#0F172A] dark:text-[#F1F5F9]">
+            <span className="text-2xl font-bold font-mono-tech text-t-text">
               {pendingCapstones !== null ? (
                 <CountUp key={pendingCapstones} end={pendingCapstones} duration={700} />
               ) : (
@@ -389,7 +389,7 @@ export function AdminDashboard() {
               </Badge>
             )}
           </div>
-          <p className="mt-1.5 text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+          <p className="mt-1.5 text-[11px] text-t-text-3">
             Hồ sơ tốt nghiệp đang chờ đánh giá Rubric
           </p>
         </Card>
@@ -399,12 +399,12 @@ export function AdminDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         <Card
           variant="flat"
-          className="p-5 bg-[#FFFFFF] dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.08] space-y-4"
+          className="p-5 bg-t-surface border-t-border space-y-4"
         >
-          <div className="flex items-center justify-between pb-3 border-b border-[#E5E2DC] dark:border-white/[0.08]">
+          <div className="flex items-center justify-between pb-3 border-b border-t-border">
             <div className="flex items-center gap-2">
-              <Cpu className="h-4 w-4 text-[#1D4ED8] dark:text-[#38BDF8]" aria-hidden="true" />
-              <span className="text-xs font-semibold font-mono-tech text-[#0F172A] dark:text-[#F1F5F9] uppercase tracking-wider">
+              <Cpu className="h-4 w-4 text-t-accent" aria-hidden="true" />
+              <span className="text-xs font-semibold font-mono-tech text-t-text uppercase tracking-wider">
                 Tài nguyên máy chủ
               </span>
             </div>
@@ -415,9 +415,9 @@ export function AdminDashboard() {
 
           <div className="space-y-3.5 font-mono-tech text-xs">
             <div>
-              <div className="flex justify-between text-[#475569] dark:text-[#94A3B8] mb-1.5">
+              <div className="flex justify-between text-t-text-3 mb-1.5">
                 <span>Bộ nhớ JVM Heap</span>
-                <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                <span className="font-semibold text-t-text">
                   {jvmUsedMb !== null && jvmMaxMb !== null && jvmPercent !== null
                     ? `${jvmUsedMb} / ${jvmMaxMb} MB (${jvmPercent}%)`
                     : "—"}
@@ -427,9 +427,9 @@ export function AdminDashboard() {
             </div>
 
             <div>
-              <div className="flex justify-between text-[#475569] dark:text-[#94A3B8] mb-1.5">
+              <div className="flex justify-between text-t-text-3 mb-1.5">
                 <span>Kết nối CSDL (HikariCP)</span>
-                <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                <span className="font-semibold text-t-text">
                   {dbActive !== null && dbMax !== null
                     ? `${dbActive} / ${dbMax} phiên`
                     : "—"}
@@ -444,25 +444,25 @@ export function AdminDashboard() {
             </div>
 
             <div className="grid grid-cols-2 gap-2.5 pt-1">
-              <div className="p-2.5 rounded-lg bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#EFEDE7] dark:border-white/[0.06]">
-                <div className="text-[10px] text-[#64748B] dark:text-[#94A3B8] uppercase">
+              <div className="p-2.5 rounded-lg bg-t-surface-2 border border-t-border">
+                <div className="text-[10px] text-t-text-3 uppercase">
                   Thời gian hoạt động
                 </div>
-                <div className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] mt-0.5">
+                <div className="text-xs font-semibold text-t-text mt-0.5">
                   {uptimeDisplay}
                 </div>
               </div>
-              <div className="p-2.5 rounded-lg bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#EFEDE7] dark:border-white/[0.06]">
-                <div className="text-[10px] text-[#64748B] dark:text-[#94A3B8] uppercase">
+              <div className="p-2.5 rounded-lg bg-t-surface-2 border border-t-border">
+                <div className="text-[10px] text-t-text-3 uppercase">
                   Mạch bảo vệ Redis
                 </div>
                 <div
                   className={`text-xs font-semibold mt-0.5 ${
                     serverStatus?.redisCircuitBreakerState === "CLOSED"
-                      ? "text-emerald-700 dark:text-emerald-400"
+                      ? "text-t-ok"
                       : serverStatus?.redisCircuitBreakerState === "OPEN"
-                        ? "text-rose-600 dark:text-rose-400"
-                        : "text-[#0F172A] dark:text-[#F1F5F9]"
+                        ? "text-t-crit"
+                        : "text-t-text"
                   }`}
                 >
                   {circuitBreakerLabel}
@@ -471,7 +471,7 @@ export function AdminDashboard() {
             </div>
           </div>
 
-          <div className="pt-3 border-t border-[#E5E2DC] dark:border-white/[0.08] text-[11px] font-mono-tech text-[#64748B] dark:text-[#94A3B8] flex items-center justify-between flex-wrap gap-2">
+          <div className="pt-3 border-t border-t-border text-[11px] font-mono-tech text-t-text-3 flex items-center justify-between flex-wrap gap-2">
             <span className="inline-flex items-center gap-1">
               <Database className="h-3 w-3" aria-hidden="true" />
               {cpuCores !== null ? `${cpuCores} vCPU` : "— vCPU"} &middot;{" "}
@@ -488,15 +488,15 @@ export function AdminDashboard() {
 
         <Card
           variant="flat"
-          className="p-5 bg-[#FFFFFF] dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.08] space-y-3"
+          className="p-5 bg-t-surface border-t-border space-y-3"
         >
-          <div className="flex items-center justify-between pb-3 border-b border-[#E5E2DC] dark:border-white/[0.08]">
-            <span className="text-xs font-semibold font-mono-tech text-[#0F172A] dark:text-[#F1F5F9] uppercase tracking-wider">
+          <div className="flex items-center justify-between pb-3 border-b border-t-border">
+            <span className="text-xs font-semibold font-mono-tech text-t-text uppercase tracking-wider">
               Sự kiện kiểm toán mới nhất
             </span>
             <Link
               to="/admin/audit-logs"
-              className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1D4ED8] dark:text-[#38BDF8] hover:underline"
+              className="inline-flex items-center gap-1 text-[11px] font-medium text-t-accent hover:underline"
             >
               <span>Xem toàn bộ</span>
               <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -508,34 +508,34 @@ export function AdminDashboard() {
               {recentLogs.slice(0, 4).map((log) => (
                 <div
                   key={log.id}
-                  className="p-3 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#EFEDE7] dark:border-white/[0.06] text-xs space-y-1"
+                  className="p-3 rounded-xl bg-t-surface-2 border border-t-border text-xs space-y-1"
                 >
                   <div className="flex items-center justify-between gap-2 font-mono-tech text-[10px]">
                     <span
                       className={
                         log.severity === "CRITICAL"
-                          ? "text-rose-600 dark:text-rose-400 font-semibold"
+                          ? "text-t-crit font-semibold"
                           : log.severity === "WARN"
-                            ? "text-amber-700 dark:text-amber-400 font-semibold"
+                            ? "text-t-warn font-semibold"
                             : log.severity === "SUCCESS"
-                              ? "text-emerald-700 dark:text-emerald-400 font-semibold"
-                              : "text-[#1D4ED8] dark:text-[#38BDF8] font-semibold"
+                              ? "text-t-ok font-semibold"
+                              : "text-t-accent font-semibold"
                       }
                     >
                       [{log.eventType}]
                     </span>
-                    <span className="text-[#64748B] dark:text-[#94A3B8] shrink-0">
+                    <span className="text-t-text-3 shrink-0">
                       {log.timestamp}
                     </span>
                   </div>
-                  <p className="text-[#0F172A] dark:text-[#F1F5F9] text-[11px] leading-snug line-clamp-2">
+                  <p className="text-t-text text-[11px] leading-snug line-clamp-2">
                     {log.action}
                   </p>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="py-10 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+            <div className="py-10 text-center text-xs text-t-text-3">
               {loading
                 ? "Đang đồng bộ sự kiện kiểm toán..."
                 : "Chưa có sự kiện kiểm toán nào."}

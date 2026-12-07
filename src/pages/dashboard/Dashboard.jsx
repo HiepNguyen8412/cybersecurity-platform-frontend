@@ -450,10 +450,10 @@ export function Dashboard() {
         className="flex flex-col items-center justify-center min-h-[60vh] space-y-3"
       >
         <Loader2
-          className="h-7 w-7 animate-spin text-[#1D4ED8] dark:text-[#38BDF8]"
+          className="h-7 w-7 animate-spin text-t-accent"
           aria-hidden="true"
         />
-        <p className="text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">
+        <p className="text-xs font-medium text-t-text-3">
           Đang tải dữ liệu không gian học tập...
         </p>
       </div>

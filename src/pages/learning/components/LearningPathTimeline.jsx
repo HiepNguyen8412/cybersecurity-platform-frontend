@@ -39,28 +39,28 @@ export function LearningPathTimeline({ path, onSelectStage }) {
   const currentStageNum = activeStageIndex >= 0 ? activeStageIndex + 1 : 1
 
   return (
-    <div className="p-5 sm:p-6 rounded-xl border border-[#E5E2DC] dark:border-white/[0.08] bg-[#FAF9F6] dark:bg-[#0B0E14] space-y-6">
-      <div className="flex items-center justify-between flex-wrap gap-3 pb-4 border-b border-[#E5E2DC] dark:border-white/[0.08]">
+    <div className="p-5 sm:p-6 rounded-xl border border-t-border bg-t-bg space-y-6">
+      <div className="flex items-center justify-between flex-wrap gap-3 pb-4 border-b border-t-border">
         <div>
-          <span className="text-[10px] font-mono-tech font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8] block mb-1">
+          <span className="text-[10px] font-mono-tech font-semibold uppercase tracking-wider text-t-text-3 block mb-1">
             § TIẾN TRÌNH LỘ TRÌNH HỌC THUẬT
           </span>
-          <h3 className="font-serif-editorial text-lg font-medium text-[#0F172A] dark:text-[#F1F5F9] flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8] shrink-0" />
+          <h3 className="font-serif-editorial text-lg font-medium text-t-text flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-t-accent shrink-0" />
             <span>{path?.title || "Lộ Trình Chuyên Gia An Ninh Mạng"}</span>
           </h3>
-          <p className="text-xs text-[#475569] dark:text-[#94A3B8] font-mono-tech mt-1">
+          <p className="text-xs text-t-text-3 font-mono-tech mt-1">
             {stages.length} chặng đào tạo lũy tiến từ lý thuyết nền tảng đến bảo vệ Capstone
           </p>
         </div>
 
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-mono-tech font-semibold bg-blue-50 dark:bg-blue-500/12 text-[#1D4ED8] dark:text-[#93C5FD] border border-blue-200 dark:border-blue-500/25 whitespace-nowrap">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-mono-tech font-semibold bg-t-accent-bg text-t-accent border border-t-accent/25 whitespace-nowrap">
           <Compass className="w-3.5 h-3.5" />
           <span>Chặng {String(currentStageNum).padStart(2, "0")} Đang Mở</span>
         </span>
       </div>
 
-      <div className="relative pl-7 sm:pl-9 space-y-5 before:absolute before:left-3 sm:before:left-4 before:top-2 before:bottom-2 before:w-px before:bg-[#D0CCC3] dark:before:bg-white/[0.12]">
+      <div className="relative pl-7 sm:pl-9 space-y-5 before:absolute before:left-3 sm:before:left-4 before:top-2 before:bottom-2 before:w-px before:bg-t-border-strong dark:before:bg-white/[0.12]">
         {stages.map((st, idx) => {
           const isDone = st.status === "completed"
           const isCurrent = st.status === "in-progress" || st.status === "current"
@@ -90,10 +90,10 @@ export function LearningPathTimeline({ path, onSelectStage }) {
               <div
                 className={`absolute -left-7 sm:-left-9 top-1 w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-colors border ${
                   isDone
-                    ? "bg-emerald-600 border-emerald-600 text-white"
+                    ? "bg-t-ok border-t-ok text-white"
                     : isCurrent
-                    ? "bg-[#1D4ED8] dark:bg-[#3B82F6] border-[#1D4ED8] dark:border-[#3B82F6] text-white ring-4 ring-blue-500/15"
-                    : "bg-white dark:bg-[#121722] text-[#64748B] dark:text-[#94A3B8] border-[#D0CCC3] dark:border-white/[0.15]"
+                    ? "bg-t-accent border-t-accent text-white ring-4 ring-t-accent/15"
+                    : "bg-t-surface text-t-text-3 border-t-border-strong dark:border-t-border"
                 }`}
               >
                 {isDone ? (
@@ -109,20 +109,20 @@ export function LearningPathTimeline({ path, onSelectStage }) {
               <div
                 className={`p-4 rounded-xl border transition-colors ${
                   isCurrent
-                    ? "bg-white dark:bg-[#121722] border-[#1D4ED8] dark:border-[#3B82F6] shadow-xs"
+                    ? "bg-t-surface border-t-accent shadow-xs"
                     : isDone
-                    ? "bg-white dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.08]"
-                    : "bg-[#F3F1EC]/70 dark:bg-[#161C2A]/50 border-[#E5E2DC] dark:border-white/[0.06] opacity-75"
+                    ? "bg-t-surface border-t-border"
+                    : "bg-t-surface-2/70 dark:bg-t-surface-2/50 border-t-border opacity-75"
                 }`}
               >
                 <div className="flex items-center justify-between text-xs font-mono-tech mb-1.5 gap-2 flex-wrap">
                   <span
                     className={
                       isCurrent
-                        ? "text-[#1D4ED8] dark:text-[#38BDF8] font-semibold"
+                        ? "text-t-accent font-semibold"
                         : isDone
-                        ? "text-emerald-700 dark:text-emerald-400 font-semibold"
-                        : "text-[#64748B] dark:text-[#94A3B8]"
+                        ? "text-t-ok font-semibold"
+                        : "text-t-text-3"
                     }
                   >
                     Chặng {String(idx + 1).padStart(2, "0")} · {labsCount} Bài Lab Thực Nghiệm
@@ -130,22 +130,22 @@ export function LearningPathTimeline({ path, onSelectStage }) {
                   <span
                     className={`px-2 py-0.5 rounded text-[10px] font-mono-tech font-semibold border whitespace-nowrap ${
                       isDone
-                        ? "bg-emerald-50 dark:bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/25"
+                        ? "bg-t-ok-bg text-t-ok border-t-ok/25"
                         : isCurrent
-                        ? "bg-blue-50 dark:bg-blue-500/12 text-[#1D4ED8] dark:text-[#93C5FD] border-blue-200 dark:border-blue-500/25"
-                        : "bg-white dark:bg-[#121722] text-[#64748B] dark:text-[#94A3B8] border-[#E5E2DC] dark:border-white/[0.08]"
+                        ? "bg-t-accent-bg text-t-accent border-t-accent/25"
+                        : "bg-t-surface text-t-text-3 border-t-border"
                     }`}
                   >
                     {isDone ? "ĐÃ HOÀN THÀNH" : isCurrent ? "ĐANG HỌC" : "CHƯA MỞ KHÓA"}
                   </span>
                 </div>
 
-                <h4 className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9] group-hover:text-[#1D4ED8] dark:group-hover:text-[#38BDF8] transition-colors">
+                <h4 className="text-sm font-semibold text-t-text group-hover:text-t-accent-hover transition-colors">
                   {stageTitle}
                 </h4>
 
                 {st.desc && (
-                  <p className="text-xs text-[#475569] dark:text-[#94A3B8] mt-1 font-sans leading-relaxed">
+                  <p className="text-xs text-t-text-3 mt-1 font-sans leading-relaxed">
                     {st.desc}
                   </p>
                 )}
@@ -155,7 +155,7 @@ export function LearningPathTimeline({ path, onSelectStage }) {
                     {st.skills.map((skill) => (
                       <span
                         key={skill}
-                        className="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-[#F3F1EC] dark:bg-[#161C2A] text-[#475569] dark:text-[#94A3B8] border border-[#E5E2DC] dark:border-white/[0.08]"
+                        className="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-t-surface-2 text-t-text-3 border border-t-border"
                       >
                         {skill}
                       </span>

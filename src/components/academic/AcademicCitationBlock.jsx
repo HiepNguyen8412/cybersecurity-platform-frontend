@@ -5,37 +5,37 @@ const BLOOM_META = {
     tier: "BẬC 01",
     label: "Nhận biết",
     hint: "Ghi nhớ khái niệm, định danh lỗ hổng và thuật ngữ chuẩn",
-    tone: "bg-[#F3F1EC] text-[#475569] border-[#E5E2DC] dark:bg-[#161C2A] dark:text-[#94A3B8] dark:border-white/[0.1]",
+    tone: "bg-t-surface-2 text-t-text-3 border-t-border",
   },
   "thông hiểu": {
     tier: "BẬC 02",
     label: "Thông hiểu",
     hint: "Diễn giải cơ chế vận hành giao thức và nguyên nhân gốc rễ",
-    tone: "bg-sky-50 text-sky-800 border-sky-200 dark:bg-sky-500/12 dark:text-sky-300 dark:border-sky-500/25",
+    tone: "bg-t-accent-bg text-t-accent border-t-accent/25",
   },
   "vận dụng": {
     tier: "BẬC 03",
     label: "Vận dụng",
     hint: "Thực thi kiểm thử và triển khai biện pháp kiểm soát trong Sandbox",
-    tone: "bg-blue-50 text-[#1D4ED8] border-blue-200 dark:bg-blue-500/12 dark:text-[#93C5FD] dark:border-blue-500/25",
+    tone: "bg-t-accent-bg text-t-accent border-t-accent/25",
   },
   "phân tích": {
     tier: "BẬC 04",
     label: "Phân tích",
     hint: "Bóc tách luồng tấn công, ranh giới tin cậy và cây cú pháp",
-    tone: "bg-indigo-50 text-indigo-800 border-indigo-200 dark:bg-indigo-500/12 dark:text-indigo-300 dark:border-indigo-500/25",
+    tone: "bg-t-purple-bg text-t-purple border-t-purple/25",
   },
   "tổng hợp": {
     tier: "BẬC 05",
     label: "Tổng hợp",
     hint: "Thiết kế kiến trúc phòng thủ đa tầng và quy tắc phát hiện",
-    tone: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/12 dark:text-emerald-300 dark:border-emerald-500/25",
+    tone: "bg-t-ok-bg text-t-ok border-t-ok/25",
   },
   "đánh giá": {
     tier: "BẬC 06",
     label: "Đánh giá",
     hint: "Thẩm định rủi ro, biện minh giải pháp vá lỗi theo chuẩn NIST",
-    tone: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/12 dark:text-amber-300 dark:border-amber-500/25",
+    tone: "bg-t-warn-bg text-t-warn border-t-warn/25",
   },
 }
 
@@ -51,7 +51,7 @@ function resolveBloomBadge(bloomLevel) {
     tier: "BLOOM",
     label: bloomLevel.trim(),
     hint: "Phân tầng mục tiêu nhận thức học thuật",
-    tone: "bg-blue-50 text-[#1D4ED8] border-blue-200 dark:bg-blue-500/12 dark:text-[#93C5FD] dark:border-blue-500/25",
+    tone: "bg-t-accent-bg text-t-accent border-t-accent/25",
     raw: bloomLevel.trim(),
   }
 }
@@ -135,16 +135,16 @@ export function AcademicCitationBlock({
   return (
     <aside
       aria-label="Trích dẫn chuẩn mực học thuật và tài liệu tham chiếu"
-      className={`rounded-xl bg-[#FAF9F6] dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] overflow-hidden ${className}`.trim()}
+      className={`rounded-xl bg-t-bg dark:bg-t-surface border border-t-border overflow-hidden ${className}`.trim()}
     >
       {/* Archival Header */}
-      <div className="px-4 sm:px-5 py-3 bg-[#F3F1EC] dark:bg-[#161C2A] border-b border-[#E5E2DC] dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-2.5">
+      <div className="px-4 sm:px-5 py-3 bg-t-surface-2 border-b border-t-border flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2 min-w-0">
           <BookOpen
-            className="h-4 w-4 text-[#1D4ED8] dark:text-[#38BDF8] shrink-0"
+            className="h-4 w-4 text-t-accent shrink-0"
             strokeWidth={1.6}
           />
-          <h4 className="font-serif-editorial text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9] tracking-tight">
+          <h4 className="font-serif-editorial text-base font-semibold text-t-text tracking-tight">
             Hồ sơ Trích dẫn &amp; Chuẩn mực Tham chiếu
           </h4>
         </div>
@@ -165,7 +165,7 @@ export function AcademicCitationBlock({
       {/* Body */}
       <div className="p-4 sm:p-5 space-y-4">
         {!hasContent ? (
-          <p className="font-sans text-xs text-[#64748B] dark:text-[#94A3B8]">
+          <p className="font-sans text-xs text-t-text-3">
             Chưa có dữ liệu định danh chuẩn MITRE/CVE/RFC cho mục này.
           </p>
         ) : (
@@ -186,16 +186,16 @@ export function AcademicCitationBlock({
                   return (
                     <div
                       key={item.id}
-                      className="p-3 rounded-lg bg-white dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.08] space-y-1"
+                      className="p-3 rounded-lg bg-t-surface dark:bg-t-bg border border-t-border space-y-1"
                     >
-                      <div className="flex items-center gap-1.5 font-mono-tech text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
+                      <div className="flex items-center gap-1.5 font-mono-tech text-[10px] uppercase tracking-wider text-t-text-3">
                         <Icon
-                          className="h-3 w-3 text-[#1D4ED8] dark:text-[#38BDF8] shrink-0"
+                          className="h-3 w-3 text-t-accent shrink-0"
                           strokeWidth={1.6}
                         />
                         <span>{item.label}</span>
                       </div>
-                      <div className="font-mono-tech text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] break-words leading-snug">
+                      <div className="font-mono-tech text-xs font-semibold text-t-text break-words leading-snug">
                         {item.value}
                       </div>
                     </div>
@@ -206,11 +206,11 @@ export function AcademicCitationBlock({
 
             {/* Bloom Descriptor */}
             {bloom && (
-              <div className="px-3.5 py-2.5 rounded-lg bg-[#F3F1EC]/70 dark:bg-[#161C2A]/70 border border-[#EFEDE7] dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-mono-tech text-[11px] font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+              <div className="px-3.5 py-2.5 rounded-lg bg-t-surface-2/70 border border-t-border flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-mono-tech text-[11px] font-semibold text-t-text">
                   Phân loại nhận thức Bloom: {bloom.raw}
                 </span>
-                <span className="font-sans text-[#475569] dark:text-[#94A3B8]">
+                <span className="font-sans text-t-text-3">
                   {bloom.hint}
                 </span>
               </div>
@@ -219,10 +219,10 @@ export function AcademicCitationBlock({
             {/* Primary Reading List */}
             {normalizedRefs.length > 0 && (
               <div className="space-y-2">
-                <div className="font-mono-tech text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8] font-semibold">
+                <div className="font-mono-tech text-[10px] uppercase tracking-wider text-t-text-3 font-semibold">
                   Tài liệu gốc &amp; Đặc tả kỹ thuật liên quan
                 </div>
-                <ul className="divide-y divide-[#EFEDE7] dark:divide-white/[0.06] rounded-lg bg-white dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.08]">
+                <ul className="divide-y divide-t-border rounded-lg bg-t-surface dark:bg-t-bg border border-t-border">
                   {normalizedRefs.map((ref) => {
                     const safeUrl = isSafeReferenceUrl(ref.url)
                     return (
@@ -231,10 +231,10 @@ export function AcademicCitationBlock({
                         className="px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs"
                       >
                         <div className="flex items-baseline gap-2.5 min-w-0">
-                          <span className="font-mono-tech text-[11px] font-semibold text-[#1D4ED8] dark:text-[#38BDF8] shrink-0">
+                          <span className="font-mono-tech text-[11px] font-semibold text-t-accent shrink-0">
                             [{ref.code}]
                           </span>
-                          <span className="font-sans text-[#0F172A] dark:text-[#F1F5F9] leading-snug break-words">
+                          <span className="font-sans text-t-text leading-snug break-words">
                             {ref.title}
                           </span>
                         </div>
@@ -244,7 +244,7 @@ export function AcademicCitationBlock({
                             href={ref.url}
                             target={ref.url.startsWith("/") ? undefined : "_blank"}
                             rel={ref.url.startsWith("/") ? undefined : "noopener noreferrer"}
-                            className="inline-flex items-center gap-1 font-mono-tech text-[11px] text-[#1D4ED8] dark:text-[#38BDF8] hover:underline whitespace-nowrap shrink-0"
+                            className="inline-flex items-center gap-1 font-mono-tech text-[11px] text-t-accent hover:underline whitespace-nowrap shrink-0"
                           >
                             <span>Xem tài liệu</span>
                             <ExternalLink className="h-3 w-3 shrink-0" strokeWidth={1.7} />

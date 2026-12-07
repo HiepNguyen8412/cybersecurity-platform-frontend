@@ -262,40 +262,40 @@ export function Achievements() {
       {/* ====================================================================
           §01. TỔNG QUAN VĂN BẰNG & CHỨNG CHỈ HỌC THUẬT
          ==================================================================== */}
-      <section className="rounded-2xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] p-6 sm:p-8 shadow-xs">
+      <section className="rounded-2xl bg-t-surface border border-t-border p-6 sm:p-8 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-mono-tech text-[11px] font-semibold px-2.5 py-1 rounded-md bg-[#1D4ED8] dark:bg-[#3B82F6] text-white uppercase tracking-[0.08em]">
+              <span className="font-mono-tech text-[11px] font-semibold px-2.5 py-1 rounded-md bg-t-accent text-white uppercase tracking-[0.08em]">
                 §01 // VĂN BẰNG &amp; CHỨNG THỰC MẬT MÃ
               </span>
-              <span className="font-mono-tech text-[11px] font-semibold px-2.5 py-1 rounded-md border inline-flex items-center gap-1.5 bg-emerald-50 dark:bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/25">
+              <span className="font-mono-tech text-[11px] font-semibold px-2.5 py-1 rounded-md border inline-flex items-center gap-1.5 bg-t-ok-bg text-t-ok border-t-ok/25">
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 <span>{activeCertCount} VĂN BẰNG HỢP LỆ</span>
               </span>
-              <span className="font-mono-tech text-[11px] font-semibold px-2.5 py-1 rounded-md bg-[#F3F1EC] dark:bg-[#161C2A] text-[#1D4ED8] dark:text-[#38BDF8] border border-[#E5E2DC] dark:border-white/[0.08]">
+              <span className="font-mono-tech text-[11px] font-semibold px-2.5 py-1 rounded-md bg-t-surface-2 text-t-accent border border-t-border">
                 {totalXp.toLocaleString("vi-VN")} XP TÍCH LŨY
               </span>
             </div>
 
-            <h1 className="font-serif-editorial text-2xl sm:text-3xl lg:text-[2.25rem] font-medium text-[#0F172A] dark:text-[#F1F5F9] tracking-[-0.02em] leading-tight">
+            <h1 className="page-title">
               Hồ sơ Chứng chỉ Số &amp;{" "}
-              <em className="italic font-normal text-[#1D4ED8] dark:text-[#38BDF8]">
+              <em className="italic font-normal text-t-accent">
                 Huy hiệu Năng lực
               </em>
             </h1>
 
-            <p className="text-[#475569] dark:text-[#94A3B8] text-xs sm:text-sm leading-relaxed">
+            <p className="text-t-text-3 text-xs sm:text-sm leading-relaxed">
               Lưu trữ các văn bằng tốt nghiệp Capstone gắn dấu vân tay SHA-256 và chữ ký số Ed25519, cùng hệ thống huy hiệu năng lực đồng bộ trực tiếp từ cơ sở dữ liệu.
             </p>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 shrink-0">
-            <div className="p-3.5 rounded-xl bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-center min-w-[118px]">
-              <span className="text-[10px] font-mono-tech text-[#64748B] dark:text-[#94A3B8] uppercase block font-semibold">
+            <div className="p-3.5 rounded-xl bg-t-bg dark:bg-t-surface-2 border border-t-border text-center min-w-[118px]">
+              <span className="text-[10px] font-mono-tech text-t-text-3 uppercase block font-semibold">
                 Huy Hiệu Đã Đạt
               </span>
-              <span className="text-lg font-mono-tech font-bold text-[#1D4ED8] dark:text-[#38BDF8] mt-0.5 block">
+              <span className="text-lg font-mono-tech font-bold text-t-accent mt-0.5 block">
                 <CountUp
                   key={`badges-${unlockedCount}`}
                   end={unlockedCount}
@@ -306,11 +306,11 @@ export function Achievements() {
               </span>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-center min-w-[118px]">
-              <span className="text-[10px] font-mono-tech text-[#64748B] dark:text-[#94A3B8] uppercase block font-semibold">
+            <div className="p-3.5 rounded-xl bg-t-bg dark:bg-t-surface-2 border border-t-border text-center min-w-[118px]">
+              <span className="text-[10px] font-mono-tech text-t-text-3 uppercase block font-semibold">
                 Chứng Chỉ Số
               </span>
-              <span className="text-lg font-mono-tech font-bold text-emerald-700 dark:text-emerald-400 mt-0.5 block">
+              <span className="text-lg font-mono-tech font-bold text-t-ok mt-0.5 block">
                 <CountUp
                   key={`certs-${activeCertCount}`}
                   end={activeCertCount}
@@ -320,11 +320,11 @@ export function Achievements() {
               </span>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-center min-w-[118px] col-span-2 sm:col-span-1">
-              <span className="text-[10px] font-mono-tech text-[#64748B] dark:text-[#94A3B8] uppercase block font-semibold">
+            <div className="p-3.5 rounded-xl bg-t-bg dark:bg-t-surface-2 border border-t-border text-center min-w-[118px] col-span-2 sm:col-span-1">
+              <span className="text-[10px] font-mono-tech text-t-text-3 uppercase block font-semibold">
                 Chuẩn Xác Thực
               </span>
-              <span className="text-sm font-mono-tech font-bold text-[#0F172A] dark:text-[#F1F5F9] mt-1 block">
+              <span className="text-sm font-mono-tech font-bold text-t-text mt-1 block">
                 SHA-256 · Ed25519
               </span>
             </div>
@@ -338,11 +338,11 @@ export function Achievements() {
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-[#0F172A] dark:text-[#F1F5F9] flex items-center gap-2">
-              <FileCheck className="h-5 w-5 text-[#1D4ED8] dark:text-[#38BDF8]" />
+            <h2 className="text-lg font-bold text-t-text flex items-center gap-2">
+              <FileCheck className="h-5 w-5 text-t-accent" />
               <span>Văn bằng &amp; Chứng chỉ Học thuật (Sổ cái SHA-256)</span>
             </h2>
-            <p className="text-xs text-[#475569] dark:text-[#94A3B8] mt-0.5">
+            <p className="text-xs text-t-text-3 mt-0.5">
               Chứng thư ký mật mã dùng để đối chiếu trực tiếp qua cổng xác thực công khai không cần đăng nhập.
             </p>
           </div>
@@ -352,7 +352,7 @@ export function Achievements() {
               type="button"
               onClick={fetchAchievementsData}
               disabled={sourceMode === "loading"}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] text-xs font-medium text-[#0F172A] dark:text-[#F1F5F9] hover:border-[#1D4ED8] dark:hover:border-[#3B82F6] transition-colors cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-t-surface border border-t-border text-xs font-medium text-t-text hover:border-t-accent-hover transition-colors cursor-pointer disabled:opacity-60"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${sourceMode === "loading" ? "animate-spin" : ""}`}
@@ -361,7 +361,7 @@ export function Achievements() {
             </button>
             <Link
               to="/verify"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-xs font-semibold text-[#1D4ED8] dark:text-[#38BDF8] hover:border-[#1D4ED8] dark:hover:border-[#3B82F6] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-t-surface-2 border border-t-border text-xs font-semibold text-t-accent hover:border-t-accent-hover transition-colors"
             >
               <span>Cổng tra cứu</span>
               <ExternalLink className="h-3.5 w-3.5" />
@@ -375,15 +375,15 @@ export function Achievements() {
             {[0, 1].map((idx) => (
               <div
                 key={idx}
-                className="rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] p-6 space-y-4"
+                className="rounded-xl bg-t-surface border border-t-border p-6 space-y-4"
               >
-                <div className="flex items-center gap-2 font-mono-tech text-xs text-[#1D4ED8] dark:text-[#38BDF8]">
+                <div className="flex items-center gap-2 font-mono-tech text-xs text-t-accent">
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   <span>Đang truy vấn văn bằng từ sổ cái chính thức...</span>
                 </div>
-                <div className="h-6 w-3/4 rounded bg-[#F3F1EC] dark:bg-[#161C2A]" />
-                <div className="h-14 rounded-lg bg-[#F3F1EC] dark:bg-[#161C2A]" />
-                <div className="h-9 rounded-lg bg-[#F3F1EC] dark:bg-[#161C2A]" />
+                <div className="h-6 w-3/4 rounded bg-t-surface-2" />
+                <div className="h-14 rounded-lg bg-t-surface-2" />
+                <div className="h-9 rounded-lg bg-t-surface-2" />
               </div>
             ))}
           </div>
@@ -391,16 +391,16 @@ export function Achievements() {
 
         {/* Trạng thái chưa có văn bằng thực */}
         {sourceMode === "official_empty" && (
-          <div className="rounded-2xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] p-6 sm:p-8 space-y-4">
+          <div className="rounded-2xl bg-t-surface border border-t-border p-6 sm:p-8 space-y-4">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="space-y-1.5 max-w-xl">
-                <span className="font-mono-tech text-[11px] font-semibold text-[#1D4ED8] dark:text-[#38BDF8] uppercase">
+                <span className="font-mono-tech text-[11px] font-semibold text-t-accent uppercase">
                   SỔ CÁI ĐÃ ĐỒNG BỘ · 0 VĂN BẰNG ĐÃ CẤP
                 </span>
-                <h3 className="font-serif-editorial text-xl font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+                <h3 className="font-serif-editorial text-xl font-medium text-t-text">
                   Bạn chưa có chứng chỉ số chính thức nào được phát hành
                 </h3>
-                <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+                <p className="text-xs sm:text-sm text-t-text-3 leading-relaxed">
                   Để nhận văn bằng gắn mã băm SHA-256 và chữ ký số Ed25519, hãy hoàn thành 100% bài học trong một chuyên đề và bảo vệ đồ án Capstone đạt tối thiểu 80/100 điểm Rubric NIST NICE.
                 </p>
               </div>
@@ -431,8 +431,8 @@ export function Achievements() {
                   padding="lg"
                   className={`border-t-2 ${
                     isRevoked
-                      ? "border-t-rose-600 dark:border-t-rose-500"
-                      : "border-t-[#1D4ED8] dark:border-t-[#3B82F6]"
+                      ? "border-t-t-crit"
+                      : "border-t-t-accent"
                   } space-y-4`}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -441,8 +441,8 @@ export function Achievements() {
                         <span
                           className={`font-mono-tech text-[10px] font-semibold px-2 py-0.5 rounded border inline-flex items-center gap-1 ${
                             isRevoked
-                              ? "bg-rose-50 dark:bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/25"
-                              : "bg-emerald-50 dark:bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/25"
+                              ? "bg-t-crit-bg text-t-crit border-t-crit/25"
+                              : "bg-t-ok-bg text-t-ok border-t-ok/25"
                           }`}
                         >
                           {isRevoked ? (
@@ -458,42 +458,42 @@ export function Achievements() {
                           )}
                         </span>
 
-                        <span className="font-mono-tech text-[10px] font-medium px-2 py-0.5 rounded bg-[#F3F1EC] dark:bg-[#161C2A] text-[#475569] dark:text-[#94A3B8] border border-[#E5E2DC] dark:border-white/[0.08]">
+                        <span className="font-mono-tech text-[10px] font-medium px-2 py-0.5 rounded bg-t-surface-2 text-t-text-3 border border-t-border">
                           CHỨNG THƯ CHÍNH THỨC
                         </span>
                       </div>
 
-                      <h3 className="font-serif-editorial text-lg font-medium text-[#0F172A] dark:text-[#F1F5F9] leading-snug pt-0.5">
+                      <h3 className="font-serif-editorial text-lg font-medium text-t-text leading-snug pt-0.5">
                         {cert.courseTitle}
                       </h3>
                     </div>
 
-                    <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-500/12 border border-blue-200/80 dark:border-blue-500/25 flex items-center justify-center shrink-0">
-                      <Award className="h-5 w-5 text-[#1D4ED8] dark:text-[#38BDF8]" />
+                    <div className="h-10 w-10 rounded-xl bg-t-accent-bg border border-t-accent/25 flex items-center justify-center shrink-0">
+                      <Award className="h-5 w-5 text-t-accent" />
                     </div>
                   </div>
 
                   {/* Thông tin người nhận & ngày cấp */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                    <div className="p-2.5 rounded-lg bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#EFEDE7] dark:border-white/[0.06] flex items-center gap-2">
-                      <UserCheck className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-[#38BDF8] shrink-0" />
+                    <div className="p-2.5 rounded-lg bg-t-bg dark:bg-t-surface-2 border border-t-border flex items-center gap-2">
+                      <UserCheck className="h-3.5 w-3.5 text-t-accent shrink-0" />
                       <div className="min-w-0">
-                        <span className="block text-[10px] font-mono-tech text-[#64748B] dark:text-[#94A3B8] uppercase">
+                        <span className="block text-[10px] font-mono-tech text-t-text-3 uppercase">
                           Học viên được cấp
                         </span>
-                        <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9] truncate block">
+                        <span className="font-semibold text-t-text truncate block">
                           {cert.recipientName || "Học viên CyberPath"}
                         </span>
                       </div>
                     </div>
 
-                    <div className="p-2.5 rounded-lg bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#EFEDE7] dark:border-white/[0.06] flex items-center gap-2">
-                      <Calendar className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-[#38BDF8] shrink-0" />
+                    <div className="p-2.5 rounded-lg bg-t-bg dark:bg-t-surface-2 border border-t-border flex items-center gap-2">
+                      <Calendar className="h-3.5 w-3.5 text-t-accent shrink-0" />
                       <div className="min-w-0">
-                        <span className="block text-[10px] font-mono-tech text-[#64748B] dark:text-[#94A3B8] uppercase">
+                        <span className="block text-[10px] font-mono-tech text-t-text-3 uppercase">
                           Ngày cấp phát
                         </span>
-                        <span className="font-mono-tech font-semibold text-[#0F172A] dark:text-[#F1F5F9] block">
+                        <span className="font-mono-tech font-semibold text-t-text block">
                           {formatIssueDate(cert.issueDate)}
                         </span>
                       </div>
@@ -501,23 +501,23 @@ export function Achievements() {
                   </div>
 
                   {/* Khối Mã Định Danh & Dấu Vân Tay SHA-256 */}
-                  <div className="rounded-xl bg-[#FAF9F6] dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.08] p-3 space-y-2 text-xs">
+                  <div className="rounded-xl bg-t-bg border border-t-border p-3 space-y-2 text-xs">
                     <div className="flex items-center justify-between gap-2 font-mono-tech text-[11px]">
-                      <span className="text-[#475569] dark:text-[#94A3B8] truncate">
+                      <span className="text-t-text-3 truncate">
                         Mã số:{" "}
-                        <strong className="text-[#0F172A] dark:text-[#F1F5F9]">
+                        <strong className="text-t-text">
                           {cert.certificateCode}
                         </strong>
                       </span>
                       <button
                         type="button"
                         onClick={() => handleCopy(`code-${certKey}`, cert.certificateCode)}
-                        className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1D4ED8] dark:text-[#38BDF8] hover:underline cursor-pointer shrink-0"
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-t-accent hover:underline cursor-pointer shrink-0"
                         title="Sao chép mã chứng chỉ"
                       >
                         {copiedId === `code-${certKey}` ? (
                           <>
-                            <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                            <Check className="h-3 w-3 text-t-ok" />
                             <span>Đã chép mã</span>
                           </>
                         ) : (
@@ -530,20 +530,20 @@ export function Achievements() {
                     </div>
 
                     {cert.sha256Hash && (
-                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#EFEDE7] dark:border-white/[0.06] font-mono-tech text-[11px]">
-                        <span className="inline-flex items-center gap-1.5 text-[#64748B] dark:text-[#94A3B8] truncate">
-                          <Hash className="h-3 w-3 shrink-0 text-[#1D4ED8] dark:text-[#38BDF8]" />
+                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-t-border font-mono-tech text-[11px]">
+                        <span className="inline-flex items-center gap-1.5 text-t-text-3 truncate">
+                          <Hash className="h-3 w-3 shrink-0 text-t-accent" />
                           <span className="truncate">{truncateHash(cert.sha256Hash)}</span>
                         </span>
                         <button
                           type="button"
                           onClick={() => handleCopy(`hash-${certKey}`, cert.sha256Hash)}
-                          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1D4ED8] dark:text-[#38BDF8] hover:underline cursor-pointer shrink-0"
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-t-accent hover:underline cursor-pointer shrink-0"
                           title="Sao chép mã băm SHA-256"
                         >
                           {copiedId === `hash-${certKey}` ? (
                             <>
-                              <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                              <Check className="h-3 w-3 text-t-ok" />
                               <span>Đã chép Hash</span>
                             </>
                           ) : (
@@ -558,7 +558,7 @@ export function Achievements() {
                   </div>
 
                   {signatureText && isSigOpen && (
-                    <div className="rounded-xl border border-[#E5E2DC] dark:border-white/[0.08] bg-[#0F172A] dark:bg-[#080B10] p-3">
+                    <div className="rounded-xl border border-t-border bg-[#0d1119] p-3">
                       <pre className="m-0 font-mono-tech text-[10px] leading-relaxed text-slate-100 overflow-x-auto whitespace-pre-wrap break-all">
                         {signatureText}
                       </pre>
@@ -566,15 +566,15 @@ export function Achievements() {
                   )}
 
                   {/* Thanh hành động trực tiếp */}
-                  <div className="pt-2 border-t border-[#EFEDE7] dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-2.5">
+                  <div className="pt-2 border-t border-t-border flex flex-wrap items-center justify-between gap-2.5">
                     {signatureText ? (
                       <button
                         type="button"
                         onClick={() => toggleSignature(certKey)}
                         aria-expanded={isSigOpen}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-xs font-mono-tech font-medium text-[#0F172A] dark:text-[#F1F5F9] hover:border-[#1D4ED8] dark:hover:border-[#3B82F6] transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-t-bg dark:bg-t-surface-2 border border-t-border text-xs font-mono-tech font-medium text-t-text hover:border-t-accent-hover transition-colors cursor-pointer"
                       >
-                        <FileKey2 className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-[#38BDF8]" />
+                        <FileKey2 className="h-3.5 w-3.5 text-t-accent" />
                         <span>{isSigOpen ? "Ẩn chữ ký số" : "Xem chữ ký số"}</span>
                         {isSigOpen ? (
                           <ChevronUp className="h-3.5 w-3.5" />
@@ -583,14 +583,14 @@ export function Achievements() {
                         )}
                       </button>
                     ) : (
-                      <span className="font-mono-tech text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                      <span className="font-mono-tech text-[11px] text-t-text-3">
                         Sổ cái CyberPath
                       </span>
                     )}
 
                     <Link
                       to={`/verify/${encodeURIComponent(cert.certificateCode)}`}
-                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-t-accent hover:bg-t-accent-hover text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
                     >
                       <span>Xác thực công khai</span>
                       <ExternalLink className="h-3.5 w-3.5" />
@@ -609,11 +609,11 @@ export function Achievements() {
       <section className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-[#0F172A] dark:text-[#F1F5F9] flex items-center gap-2">
-              <Award className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+            <h2 className="text-lg font-bold text-t-text flex items-center gap-2">
+              <Award className="h-5 w-5 text-t-warn" />
               <span>Huy hiệu Năng lực Thực nghiệm</span>
             </h2>
-            <p className="text-xs text-[#475569] dark:text-[#94A3B8] mt-0.5">
+            <p className="text-xs text-t-text-3 mt-0.5">
               Cấp phát tự động khi hoàn thành các mục tiêu học phần và phòng thí nghiệm trên máy chủ.
             </p>
           </div>
@@ -628,8 +628,8 @@ export function Achievements() {
                   onClick={() => setActiveCategory(tab.id)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-mono-tech font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer border ${
                     isActive
-                      ? "bg-[#1D4ED8] dark:bg-[#3B82F6] text-white border-[#1D4ED8] dark:border-[#3B82F6]"
-                      : "bg-white dark:bg-[#121722] text-[#475569] dark:text-[#94A3B8] hover:bg-[#FAF9F6] dark:hover:bg-[#161C2A] border-[#E5E2DC] dark:border-white/[0.08]"
+                      ? "bg-t-accent text-white border-t-accent"
+                      : "bg-t-surface text-t-text-3 hover:bg-t-hover border-t-border"
                   }`}
                 >
                   {tab.label}
@@ -647,8 +647,8 @@ export function Achievements() {
               padding="md"
               className={`transition-colors flex flex-col justify-between space-y-4 ${
                 badge.unlocked
-                  ? "bg-white dark:bg-[#121722]"
-                  : "bg-[#FAF9F6] dark:bg-[#121722]/75"
+                  ? "bg-t-surface"
+                  : "bg-t-bg dark:bg-t-surface/75"
               }`}
             >
               <div className="space-y-3">
@@ -656,8 +656,8 @@ export function Achievements() {
                   <div
                     className={`h-11 w-11 rounded-xl border flex items-center justify-center shrink-0 ${
                       badge.unlocked
-                        ? "bg-blue-50 dark:bg-blue-500/12 border-blue-200 dark:border-blue-500/25 text-[#1D4ED8] dark:text-[#38BDF8]"
-                        : "bg-[#F3F1EC] dark:bg-[#161C2A] border-[#E5E2DC] dark:border-white/[0.08] text-[#64748B] dark:text-[#94A3B8]"
+                        ? "bg-t-accent-bg border-t-accent/25 text-t-accent"
+                        : "bg-t-surface-2 border-t-border text-t-text-3"
                     }`}
                   >
                     {badge.unlocked ? (
@@ -667,33 +667,33 @@ export function Achievements() {
                     )}
                   </div>
 
-                  <span className="font-mono-tech text-[10px] px-2 py-0.5 rounded bg-[#F3F1EC] dark:bg-[#161C2A] text-[#475569] dark:text-[#94A3B8] border border-[#E5E2DC] dark:border-white/[0.08]">
+                  <span className="font-mono-tech text-[10px] px-2 py-0.5 rounded bg-t-surface-2 text-t-text-3 border border-t-border">
                     {badge.tier}
                   </span>
                 </div>
 
                 <div className="space-y-1">
-                  <span className="font-mono-tech text-[10px] text-[#64748B] dark:text-[#94A3B8] block">
+                  <span className="font-mono-tech text-[10px] text-t-text-3 block">
                     {badge.standard}
                   </span>
-                  <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9]">
+                  <h3 className="text-sm font-bold text-t-text">
                     {badge.title}
                   </h3>
-                  <p className="text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+                  <p className="text-xs text-t-text-3 leading-relaxed">
                     {badge.description}
                   </p>
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[#EFEDE7] dark:border-white/[0.06] text-[11px] font-mono-tech">
+              <div className="pt-3 border-t border-t-border text-[11px] font-mono-tech">
                 {badge.unlocked ? (
-                  <span className="text-emerald-700 dark:text-emerald-400 font-semibold flex items-center gap-1.5">
+                  <span className="text-t-ok font-semibold flex items-center gap-1.5">
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                     <span>ĐÃ ĐẠT</span>
                   </span>
                 ) : (
                   <div className="w-full space-y-1.5">
-                    <div className="flex justify-between text-[#64748B] dark:text-[#94A3B8]">
+                    <div className="flex justify-between text-t-text-3">
                       <span>TIẾN ĐỘ</span>
                       <span>{badge.progress}%</span>
                     </div>
@@ -703,10 +703,10 @@ export function Achievements() {
                       aria-valuemin={0}
                       aria-valuemax={100}
                       aria-label={badge.title}
-                      className="h-1.5 w-full rounded-full bg-[#ECE9E2] dark:bg-[#161C2A] overflow-hidden"
+                      className="h-1.5 w-full rounded-full bg-t-surface-2 overflow-hidden"
                     >
                       <div
-                        className="h-full rounded-full bg-[#1D4ED8] dark:bg-[#3B82F6] transition-all duration-300"
+                        className="h-full rounded-full bg-t-accent transition-all duration-300"
                         style={{ width: `${badge.progress}%` }}
                       />
                     </div>
@@ -721,15 +721,15 @@ export function Achievements() {
       {/* ====================================================================
           §04. KÊU GỌI HÀNH ĐỘNG TIẾP THEO
          ==================================================================== */}
-      <section className="p-6 rounded-2xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <section className="p-6 rounded-2xl bg-t-surface-2 border border-t-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="space-y-1">
-          <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-[#1D4ED8] dark:text-[#38BDF8]">
+          <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-t-accent">
             §04 // TIẾP TỤC CHƯƠNG TRÌNH NGHIÊN CỨU
           </span>
-          <h3 className="font-serif-editorial text-lg font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+          <h3 className="font-serif-editorial text-lg font-medium text-t-text">
             Sẵn sàng chinh phục chứng chỉ an ninh mạng tiếp theo?
           </h3>
-          <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
+          <p className="text-xs text-t-text-3">
             Khởi chạy phòng thí nghiệm Cyber Range để hoàn tất các mục tiêu còn lại hoặc bảo vệ đồ án Capstone.
           </p>
         </div>

@@ -11,9 +11,7 @@ import useThemeStore from "./stores/useThemeStore"
 function App() {
   const initTheme = useThemeStore((state) => state.initTheme)
 
-  useEffect(() => {
-    initTheme()
-  }, [initTheme])
+  useEffect(initTheme, [initTheme])
 
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>

@@ -63,8 +63,8 @@ export function PageShell({
         }
         actions={
           <div className="flex items-center gap-2.5">
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-500/12 border border-amber-200/80 dark:border-amber-500/25 text-amber-800 dark:text-amber-300 text-xs font-semibold select-none">
-              <Flame className="h-4 w-4 text-amber-500 fill-amber-500" />
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-t-warn-bg border border-t-warn/25 text-t-warn text-xs font-semibold select-none">
+              <Flame className="h-4 w-4 text-t-warn fill-t-warn" />
               <span>
                 Chuỗi <CountUp end={3} duration={1400} /> ngày liên tiếp
               </span>
@@ -80,17 +80,17 @@ export function PageShell({
           <Card variant="default">
             <CardHeader className="mb-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-mono-tech font-semibold uppercase tracking-wider text-[#1D4ED8] dark:text-[#38BDF8] flex items-center gap-1.5">
+                <span className="text-[11px] font-mono-tech font-semibold uppercase tracking-wider text-t-accent flex items-center gap-1.5">
                   <Icon className="h-4 w-4" />
                   Học phần đang triển khai
                 </span>
-                <span className="text-xs text-[#64748B] dark:text-[#94A3B8] flex items-center gap-1">
+                <span className="text-xs text-t-text-3 flex items-center gap-1">
                   <Clock className="h-3.5 w-3.5" />
                   ~25 phút còn lại
                 </span>
               </div>
 
-              <CardTitle className="font-serif-editorial text-xl font-semibold text-[#0F172A] dark:text-[#F1F5F9] mt-1">
+              <CardTitle className="font-serif-editorial text-xl font-semibold text-t-text mt-1">
                 {activeModule}
               </CardTitle>
               <CardDescription>
@@ -100,19 +100,19 @@ export function PageShell({
 
             <CardContent className="space-y-4">
               {/* Thanh tiến độ */}
-              <div className="p-3.5 rounded-xl bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] space-y-2">
+              <div className="p-3.5 rounded-xl bg-t-bg dark:bg-t-surface-2 border border-t-border space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                  <span className="font-semibold text-t-text">
                     Tiến độ học phần
                   </span>
-                  <span className="font-mono-tech font-bold text-[#1D4ED8] dark:text-[#38BDF8] inline-flex items-center gap-1">
+                  <span className="font-mono-tech font-bold text-t-accent inline-flex items-center gap-1">
                     <CountUp end={progressPercent} suffix="%" duration={1800} /> Hoàn tất
                   </span>
                 </div>
                 <ProgressBar value={progressPercent} max={100} variant="primary" size="sm" />
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#64748B] dark:text-[#94A3B8] pt-0.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-t-text-3 pt-0.5">
                   <span>Bài 4/7: Kiểm tra &amp; Làm sạch Dữ liệu Đầu vào</span>
-                  <span className="text-emerald-700 dark:text-emerald-400 font-medium flex items-center gap-1">
+                  <span className="text-t-ok font-medium flex items-center gap-1">
                     <CheckCircle2 className="h-3 w-3" /> Đã vượt qua 3 bài kiểm tra
                   </span>
                 </div>
@@ -120,9 +120,9 @@ export function PageShell({
             </CardContent>
 
             <CardFooter className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3">
-              <div className="text-xs text-[#475569] dark:text-[#94A3B8]">
+              <div className="text-xs text-t-text-3">
                 Tiếp theo:{" "}
-                <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                <span className="font-semibold text-t-text">
                   Lab Thực chiến: Vượt Bộ lọc &amp; Biện pháp Phòng ngừa
                 </span>
               </div>
@@ -144,14 +144,14 @@ export function PageShell({
             <Card variant="interactive" className="p-4">
               <Link to="/learning-paths" className="block focus:outline-none">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] dark:bg-[#3B82F6]/12 border border-[#BFDBFE]/70 dark:border-[#3B82F6]/25 text-[#1D4ED8] dark:text-[#38BDF8]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-t-accent-bg dark:bg-t-accent/12 border border-t-chip/70 dark:border-t-accent/25 text-t-accent">
                     <Compass className="h-5 w-5" strokeWidth={1.8} />
                   </div>
                   <div>
-                    <h4 className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-tight">
+                    <h4 className="text-sm font-semibold text-t-text leading-tight">
                       Lộ trình Chuyên môn
                     </h4>
-                    <p className="text-xs text-[#475569] dark:text-[#94A3B8] mt-1 leading-normal">
+                    <p className="text-xs text-t-text-3 mt-1 leading-normal">
                       Khung chương trình chuẩn hóa cho Chuyên viên SOC &amp; Kỹ sư Bảo mật.
                     </p>
                   </div>
@@ -162,14 +162,14 @@ export function PageShell({
             <Card variant="interactive" className="p-4">
               <Link to="/labs" className="block focus:outline-none">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-500/12 border border-emerald-200/70 dark:border-emerald-500/25 text-emerald-700 dark:text-emerald-400">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-t-ok-bg border border-t-ok/25 text-t-ok">
                     <FlaskConical className="h-5 w-5" strokeWidth={1.8} />
                   </div>
                   <div>
-                    <h4 className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-tight">
+                    <h4 className="text-sm font-semibold text-t-text leading-tight">
                       Phòng Lab &amp; CTF
                     </h4>
-                    <p className="text-xs text-[#475569] dark:text-[#94A3B8] mt-1 leading-normal">
+                    <p className="text-xs text-t-text-3 mt-1 leading-normal">
                       Môi trường cô lập với các lỗ hổng thực tế cần phân tích và phòng thủ.
                     </p>
                   </div>
@@ -189,8 +189,8 @@ export function PageShell({
           <Card variant="subtle">
             <CardHeader className="mb-2">
               <div className="flex items-center gap-2">
-                <Compass className="h-4 w-4 text-[#1D4ED8] dark:text-[#38BDF8]" />
-                <CardTitle className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                <Compass className="h-4 w-4 text-t-accent" />
+                <CardTitle className="text-sm font-semibold text-t-text">
                   Cột mốc Kỹ năng
                 </CardTitle>
               </div>
@@ -199,15 +199,15 @@ export function PageShell({
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08]">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-500/12 text-amber-600 dark:text-amber-400 border border-amber-200/70 dark:border-amber-500/25">
+              <div className="flex items-center gap-3 p-3 rounded-xl bg-t-surface border border-t-border">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-t-warn-bg text-t-warn border border-t-warn/25">
                   <Award className="h-5 w-5" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] truncate">
+                  <p className="text-xs font-semibold text-t-text truncate">
                     Phòng thủ Web Cơ bản
                   </p>
-                  <p className="text-[11px] font-mono-tech text-[#64748B] dark:text-[#94A3B8]">
+                  <p className="text-[11px] font-mono-tech text-t-text-3">
                     1 / 2 bài lab hoàn tất
                   </p>
                 </div>

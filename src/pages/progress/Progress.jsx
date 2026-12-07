@@ -26,7 +26,7 @@ const NIST_DOMAINS = [
     name: "Bảo mật Ứng dụng Web (OWASP Top 10)",
     code: "OWASP A01–A10 · CWE-89",
     recommendedCode: "WEB-201",
-    color: "bg-[#1D4ED8] dark:bg-[#3B82F6]",
+    color: "bg-t-accent",
   },
   {
     id: "soc",
@@ -34,7 +34,7 @@ const NIST_DOMAINS = [
     name: "Phòng thủ SOC, SIEM & Săn lùng Mối đe dọa",
     code: "MITRE ATT&CK · Sigma",
     recommendedCode: "SOC-101",
-    color: "bg-emerald-600 dark:bg-emerald-500",
+    color: "bg-t-ok",
   },
   {
     id: "net",
@@ -42,7 +42,7 @@ const NIST_DOMAINS = [
     name: "Pháp chứng Gói tin & Giao thức Mạng",
     code: "PCAP · RFC 8446",
     recommendedCode: "NET-301",
-    color: "bg-sky-600 dark:bg-sky-400",
+    color: "bg-t-accent",
   },
   {
     id: "cloud",
@@ -50,7 +50,7 @@ const NIST_DOMAINS = [
     name: "Bảo mật Hạ tầng Đám mây & AWS IAM",
     code: "IMDSv2 · NIST NICE",
     recommendedCode: "CLD-401",
-    color: "bg-indigo-600 dark:bg-indigo-400",
+    color: "bg-t-purple",
   },
   {
     id: "rev",
@@ -58,7 +58,7 @@ const NIST_DOMAINS = [
     name: "Khai thác Nhị phân & Dịch ngược Mã nguồn",
     code: "CWE-121 · x86_64",
     recommendedCode: "PWN-301",
-    color: "bg-amber-600 dark:bg-amber-400",
+    color: "bg-t-warn",
   },
 ]
 
@@ -328,30 +328,30 @@ export function Progress() {
       {/* ====================================================================
           §01. TỔNG QUAN TIẾN ĐỘ & ĐO LƯỜNG NĂNG LỰC
          ==================================================================== */}
-      <section className="rounded-2xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] p-6 sm:p-8 shadow-xs">
+      <section className="rounded-2xl bg-t-surface border border-t-border p-6 sm:p-8 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-mono-tech text-[11px] font-semibold px-2.5 py-1 rounded-md bg-[#1D4ED8] dark:bg-[#3B82F6] text-white uppercase tracking-[0.08em]">
+              <span className="font-mono-tech text-[11px] font-semibold px-2.5 py-1 rounded-md bg-t-accent text-white uppercase tracking-[0.08em]">
                 §01 // ĐO LƯỜNG NĂNG LỰC &amp; TIẾN ĐỘ
               </span>
-              <span className="font-mono-tech text-[11px] font-semibold px-2.5 py-1 rounded-md bg-[#F3F1EC] dark:bg-[#161C2A] text-[#0F172A] dark:text-[#F1F5F9] border border-[#E5E2DC] dark:border-white/[0.08]">
+              <span className="font-mono-tech text-[11px] font-semibold px-2.5 py-1 rounded-md bg-t-surface-2 text-t-text border border-t-border">
                 CẤP BẬC: {researcherTier}
               </span>
-              <span className="font-mono-tech text-[11px] font-semibold px-2.5 py-1 rounded-md bg-amber-50 dark:bg-amber-500/12 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/25 inline-flex items-center gap-1.5">
-                <Flame className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+              <span className="font-mono-tech text-[11px] font-semibold px-2.5 py-1 rounded-md bg-t-warn-bg text-t-warn border border-t-warn/25 inline-flex items-center gap-1.5">
+                <Flame className="h-3.5 w-3.5 text-t-warn" />
                 <span>CHUỖI {streakDays} NGÀY</span>
               </span>
               <span
                 className={`font-mono-tech text-[11px] font-medium px-2.5 py-1 rounded-md border inline-flex items-center gap-1.5 ${
                   serverConnected
-                    ? "bg-emerald-50 dark:bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/25"
-                    : "bg-[#FAF9F6] dark:bg-[#161C2A] text-[#475569] dark:text-[#94A3B8] border-[#E5E2DC] dark:border-white/[0.08]"
+                    ? "bg-t-ok-bg text-t-ok border-t-ok/25"
+                    : "bg-t-bg dark:bg-t-surface-2 text-t-text-3 border-t-border"
                 }`}
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
-                    serverConnected ? "bg-emerald-500" : "bg-[#1D4ED8] dark:bg-[#38BDF8]"
+                    serverConnected ? "bg-t-ok" : "bg-t-accent"
                   }`}
                 />
                 <span>
@@ -364,34 +364,34 @@ export function Progress() {
               </span>
             </div>
 
-            <h1 className="font-serif-editorial text-2xl sm:text-3xl lg:text-[2.25rem] font-medium text-[#0F172A] dark:text-[#F1F5F9] tracking-[-0.02em] leading-tight">
+            <h1 className="page-title">
               Ma trận Làm chủ Kỹ năng &amp;{" "}
-              <em className="italic font-normal text-[#1D4ED8] dark:text-[#38BDF8]">
+              <em className="italic font-normal text-t-accent">
                 Thống kê Thực nghiệm
               </em>
             </h1>
 
-            <p className="text-[#475569] dark:text-[#94A3B8] text-xs sm:text-sm leading-relaxed">
+            <p className="text-t-text-3 text-xs sm:text-sm leading-relaxed">
               Kiểm toán theo thời gian thực năng lực tấn công và phòng thủ theo khung NIST NICE, tiến độ các học phần đã ghi danh và kết quả xác thực cờ CTF trong môi trường Sandbox.
             </p>
           </div>
 
           {/* Lưới 4 chỉ số tổng hợp */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
-            <div className="p-3.5 rounded-xl bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-center min-w-[112px]">
-              <span className="text-[10px] font-mono-tech text-[#64748B] dark:text-[#94A3B8] uppercase block font-semibold">
+            <div className="p-3.5 rounded-xl bg-t-bg dark:bg-t-surface-2 border border-t-border text-center min-w-[112px]">
+              <span className="text-[10px] font-mono-tech text-t-text-3 uppercase block font-semibold">
                 Tổng XP
               </span>
-              <span className="text-lg font-mono-tech font-bold text-[#1D4ED8] dark:text-[#38BDF8] mt-0.5 block">
+              <span className="text-lg font-mono-tech font-bold text-t-accent mt-0.5 block">
                 <CountUp key={`xp-${totalXp}`} end={totalXp} start={totalXp} duration={300} />
               </span>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-center min-w-[112px]">
-              <span className="text-[10px] font-mono-tech text-[#64748B] dark:text-[#94A3B8] uppercase block font-semibold">
+            <div className="p-3.5 rounded-xl bg-t-bg dark:bg-t-surface-2 border border-t-border text-center min-w-[112px]">
+              <span className="text-[10px] font-mono-tech text-t-text-3 uppercase block font-semibold">
                 Lab Đã Giải
               </span>
-              <span className="text-lg font-mono-tech font-bold text-emerald-700 dark:text-emerald-400 mt-0.5 block">
+              <span className="text-lg font-mono-tech font-bold text-t-ok mt-0.5 block">
                 <CountUp
                   key={`labs-${solvedLabsCount}`}
                   end={solvedLabsCount}
@@ -401,11 +401,11 @@ export function Progress() {
               </span>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-center min-w-[112px]">
-              <span className="text-[10px] font-mono-tech text-[#64748B] dark:text-[#94A3B8] uppercase block font-semibold">
+            <div className="p-3.5 rounded-xl bg-t-bg dark:bg-t-surface-2 border border-t-border text-center min-w-[112px]">
+              <span className="text-[10px] font-mono-tech text-t-text-3 uppercase block font-semibold">
                 Giờ Thực Hành
               </span>
-              <span className="text-lg font-mono-tech font-bold text-[#0F172A] dark:text-[#F1F5F9] mt-0.5 block">
+              <span className="text-lg font-mono-tech font-bold text-t-text mt-0.5 block">
                 <CountUp
                   key={`hrs-${practiceHours}`}
                   end={practiceHours}
@@ -416,11 +416,11 @@ export function Progress() {
               </span>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-center min-w-[112px]">
-              <span className="text-[10px] font-mono-tech text-[#64748B] dark:text-[#94A3B8] uppercase block font-semibold">
+            <div className="p-3.5 rounded-xl bg-t-bg dark:bg-t-surface-2 border border-t-border text-center min-w-[112px]">
+              <span className="text-[10px] font-mono-tech text-t-text-3 uppercase block font-semibold">
                 Hoàn Thành
               </span>
-              <span className="text-lg font-mono-tech font-bold text-amber-700 dark:text-amber-400 mt-0.5 block">
+              <span className="text-lg font-mono-tech font-bold text-t-warn mt-0.5 block">
                 <CountUp
                   key={`pct-${overallCompletionPct}`}
                   end={overallCompletionPct}
@@ -444,11 +444,11 @@ export function Progress() {
           <Card variant="flat" padding="lg" className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-bold text-[#0F172A] dark:text-[#F1F5F9] flex items-center gap-2">
-                  <BookOpen className="h-4 w-4 text-[#1D4ED8] dark:text-[#38BDF8]" />
+                <h2 className="text-base font-bold text-t-text flex items-center gap-2">
+                  <BookOpen className="h-4 w-4 text-t-accent" />
                   <span>Tiến độ Học phần Đã Ghi danh</span>
                 </h2>
-                <p className="text-xs text-[#475569] dark:text-[#94A3B8] mt-0.5">
+                <p className="text-xs text-t-text-3 mt-0.5">
                   Đồng bộ trực tiếp từ API ghi danh và trạng thái hoàn thành bài học cá nhân ({lessonTotals.done}/{lessonTotals.total} bài học).
                 </p>
               </div>
@@ -456,7 +456,7 @@ export function Progress() {
                 type="button"
                 onClick={loadProgressTelemetry}
                 disabled={isSyncing}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-xs font-medium text-[#0F172A] dark:text-[#F1F5F9] hover:border-[#1D4ED8] dark:hover:border-[#3B82F6] transition-colors cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-t-bg dark:bg-t-surface-2 border border-t-border text-xs font-medium text-t-text hover:border-t-accent-hover transition-colors cursor-pointer disabled:opacity-60"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${isSyncing ? "animate-spin" : ""}`} />
                 <span>{isSyncing ? "Đang đồng bộ..." : "Làm mới"}</span>
@@ -464,12 +464,12 @@ export function Progress() {
             </div>
 
             {mergedCourseProgress.length === 0 ? (
-              <div className="rounded-xl bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="rounded-xl bg-t-bg dark:bg-t-surface-2 border border-t-border p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1">
-                  <p className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                  <p className="text-sm font-semibold text-t-text">
                     Chưa có học phần nào được ghi danh
                   </p>
-                  <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
+                  <p className="text-xs text-t-text-3">
                     Khám phá danh mục giáo trình để bắt đầu theo dõi tiến độ từng bài học và bảo vệ đồ án Capstone.
                   </p>
                 </div>
@@ -484,38 +484,38 @@ export function Progress() {
                 {mergedCourseProgress.map((course) => (
                   <div
                     key={course.id}
-                    className="p-4 rounded-xl bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] space-y-2.5"
+                    className="p-4 rounded-xl bg-t-bg dark:bg-t-surface-2 border border-t-border space-y-2.5"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 space-y-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-mono-tech text-[10px] font-semibold px-2 py-0.5 rounded bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] text-[#1D4ED8] dark:text-[#38BDF8]">
+                          <span className="font-mono-tech text-[10px] font-semibold px-2 py-0.5 rounded bg-t-surface border border-t-border text-t-accent">
                             {course.code}
                           </span>
                           <span
                             className={`font-mono-tech text-[10px] font-semibold px-2 py-0.5 rounded border ${
                               course.percentage >= 100
-                                ? "bg-emerald-50 dark:bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/25"
-                                : "bg-blue-50 dark:bg-blue-500/12 text-[#1D4ED8] dark:text-[#93C5FD] border-blue-200 dark:border-blue-500/25"
+                                ? "bg-t-ok-bg text-t-ok border-t-ok/25"
+                                : "bg-t-accent-bg text-t-accent border-t-accent/25"
                             }`}
                           >
                             {course.status}
                           </span>
-                          <span className="font-mono-tech text-[10px] text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1">
+                          <span className="font-mono-tech text-[10px] text-t-ok inline-flex items-center gap-1">
                             <CheckCircle2 className="h-3 w-3" />
                             <span>Máy chủ</span>
                           </span>
                         </div>
-                        <h3 className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-snug">
+                        <h3 className="text-sm font-semibold text-t-text leading-snug">
                           {course.title}
                         </h3>
                       </div>
 
                       <div className="text-right shrink-0">
-                        <span className="font-mono-tech text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9] tabular-nums">
+                        <span className="font-mono-tech text-sm font-bold text-t-text tabular-nums">
                           {course.percentage}%
                         </span>
-                        <span className="block font-mono-tech text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                        <span className="block font-mono-tech text-[11px] text-t-text-3">
                           {course.doneLessons}/{course.totalLessons} bài
                         </span>
                       </div>
@@ -527,10 +527,10 @@ export function Progress() {
                       aria-valuemin={0}
                       aria-valuemax={100}
                       aria-label={`Tiến độ ${course.title}`}
-                      className="h-2 w-full rounded-full bg-[#ECE9E2] dark:bg-[#0B0E14] overflow-hidden"
+                      className="h-2 w-full rounded-full bg-t-surface-2 dark:bg-t-bg overflow-hidden"
                     >
                       <div
-                        className="h-full rounded-full bg-[#1D4ED8] dark:bg-[#3B82F6] transition-all duration-500"
+                        className="h-full rounded-full bg-t-accent transition-all duration-500"
                         style={{ width: `${course.percentage}%` }}
                       />
                     </div>
@@ -538,7 +538,7 @@ export function Progress() {
                     <div className="flex justify-end">
                       <Link
                         to={`/learning?course=${encodeURIComponent(course.id)}`}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] dark:text-[#38BDF8] hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-t-accent hover:underline"
                       >
                         <span>Tiếp tục chuyên đề</span>
                         <ChevronRight className="h-3.5 w-3.5" />
@@ -554,15 +554,15 @@ export function Progress() {
           <Card variant="flat" padding="lg" className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-base font-bold text-[#0F172A] dark:text-[#F1F5F9] flex items-center gap-2">
-                  <Shield className="h-4 w-4 text-[#1D4ED8] dark:text-[#38BDF8]" />
+                <h2 className="text-base font-bold text-t-text flex items-center gap-2">
+                  <Shield className="h-4 w-4 text-t-accent" />
                   <span>Phân rã Năng lực An ninh mạng (NIST NICE)</span>
                 </h2>
-                <p className="text-xs text-[#475569] dark:text-[#94A3B8] mt-0.5">
+                <p className="text-xs text-t-text-3 mt-0.5">
                   Tính toán trực tiếp từ tiến độ bài học và phòng Lab đã giải trong cơ sở dữ liệu.
                 </p>
               </div>
-              <span className="font-mono-tech text-xs text-[#1D4ED8] dark:text-[#38BDF8] font-bold">
+              <span className="font-mono-tech text-xs text-t-accent font-bold">
                 TRUNG BÌNH: {averageMastery}%
               </span>
             </div>
@@ -584,24 +584,24 @@ export function Progress() {
                     }}
                     className={`p-4 rounded-xl border transition-all cursor-pointer ${
                       isSelected
-                        ? "bg-blue-50/60 dark:bg-blue-500/10 border-[#1D4ED8] dark:border-[#3B82F6]"
-                        : "bg-white dark:bg-[#121722] hover:bg-[#FAF9F6] dark:hover:bg-[#161C2A] border-[#E5E2DC] dark:border-white/[0.08]"
+                        ? "bg-t-accent-bg border-t-accent"
+                        : "bg-t-surface hover:bg-t-hover border-t-border"
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold mb-2">
                       <div>
-                        <span className="text-[#0F172A] dark:text-[#F1F5F9] block">
+                        <span className="text-t-text block">
                           {domain.name}
                         </span>
-                        <span className="font-mono-tech text-[10px] font-normal text-[#64748B] dark:text-[#94A3B8]">
+                        <span className="font-mono-tech text-[10px] font-normal text-t-text-3">
                           {domain.code}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-[#F3F1EC] dark:bg-[#161C2A] text-[#475569] dark:text-[#94A3B8] border border-[#E5E2DC] dark:border-white/[0.08]">
+                        <span className="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-t-surface-2 text-t-text-3 border border-t-border">
                           {domain.level}
                         </span>
-                        <span className="font-mono-tech font-bold text-[#0F172A] dark:text-[#F1F5F9]">
+                        <span className="font-mono-tech font-bold text-t-text">
                           <CountUp
                             key={`dom-${domain.id}-${domain.score}`}
                             end={domain.score}
@@ -613,14 +613,14 @@ export function Progress() {
                       </div>
                     </div>
 
-                    <div className="h-2 w-full bg-[#ECE9E2] dark:bg-[#161C2A] rounded-full overflow-hidden mb-2.5">
+                    <div className="h-2 w-full bg-t-surface-2 rounded-full overflow-hidden mb-2.5">
                       <div
                         className={`h-full ${domain.color} rounded-full transition-all duration-500`}
                         style={{ width: `${domain.score}%` }}
                       />
                     </div>
 
-                    <div className="flex items-center justify-between text-[11px] text-[#64748B] dark:text-[#94A3B8] font-mono-tech">
+                    <div className="flex items-center justify-between text-[11px] text-t-text-3 font-mono-tech">
                       <span>
                         Lab hoàn thành: {domain.labsDone}/{domain.totalLabs}
                         {domain.lessonsTotal > 0
@@ -630,7 +630,7 @@ export function Progress() {
                       <Link
                         to="/labs"
                         onClick={(e) => e.stopPropagation()}
-                        className="text-[#1D4ED8] dark:text-[#38BDF8] font-semibold inline-flex items-center gap-0.5 hover:underline"
+                        className="text-t-accent font-semibold inline-flex items-center gap-0.5 hover:underline"
                       >
                         <span>Mở bài thực hành</span>
                         <ChevronRight className="h-3 w-3" />
@@ -646,32 +646,32 @@ export function Progress() {
           <Card variant="flat" padding="lg" className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="text-base font-bold text-[#0F172A] dark:text-[#F1F5F9] flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-[#1D4ED8] dark:text-[#38BDF8]" />
+                <h3 className="text-base font-bold text-t-text flex items-center gap-2">
+                  <Calendar className="h-4 w-4 text-t-accent" />
                   <span>Nhịp độ Thực nghiệm 28 Ngày</span>
                 </h3>
-                <p className="text-xs text-[#475569] dark:text-[#94A3B8] mt-0.5">
+                <p className="text-xs text-t-text-3 mt-0.5">
                   Tần suất thực hành và hoàn thành bài học trong 4 tuần gần nhất.
                 </p>
               </div>
-              <span className="text-[11px] font-mono-tech text-emerald-700 dark:text-emerald-300 font-semibold bg-emerald-50 dark:bg-emerald-500/12 px-2.5 py-1 rounded-md border border-emerald-200 dark:border-emerald-500/25">
+              <span className="text-[11px] font-mono-tech text-t-ok font-semibold bg-t-ok-bg px-2.5 py-1 rounded-md border border-t-ok/25">
                 {streakDays > 0 ? `CHUỖI ${streakDays} NGÀY` : "CHƯA CÓ HOẠT ĐỘNG"}
               </span>
             </div>
 
-            <div className="p-4 rounded-xl bg-[#FAF9F6] dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.08] space-y-3">
+            <div className="p-4 rounded-xl bg-t-bg border border-t-border space-y-3">
               <div className="grid grid-cols-7 gap-2">
                 {activityDays.map((d) => {
                   const bgClass =
                     d.level === 0
-                      ? "bg-[#ECE9E2] dark:bg-[#161C2A] text-[#64748B] dark:text-[#94A3B8]"
+                      ? "bg-t-surface-2 text-t-text-3"
                       : d.level === 1
-                      ? "bg-blue-100 dark:bg-blue-950/70 text-[#1E40AF] dark:text-[#93C5FD]"
+                      ? "bg-t-accent-bg text-t-accent-hover dark:text-t-accent"
                       : d.level === 2
-                      ? "bg-blue-300 dark:bg-blue-800/80 text-[#0F172A] dark:text-[#F1F5F9]"
+                      ? "bg-t-accent dark:bg-t-accent/80 text-t-text"
                       : d.level === 3
-                      ? "bg-[#2563EB] dark:bg-[#2563EB] text-white"
-                      : "bg-[#1E40AF] dark:bg-[#3B82F6] text-white"
+                      ? "bg-t-accent text-white"
+                      : "bg-t-accent-hover dark:bg-t-accent text-white"
 
                   return (
                     <div
@@ -685,14 +685,14 @@ export function Progress() {
                 })}
               </div>
 
-              <div className="flex items-center justify-between text-[11px] text-[#64748B] dark:text-[#94A3B8] pt-1 font-mono-tech">
+              <div className="flex items-center justify-between text-[11px] text-t-text-3 pt-1 font-mono-tech">
                 <span>Ít hoạt động</span>
                 <div className="flex items-center gap-1.5">
-                  <div className="h-3 w-3 rounded bg-[#ECE9E2] dark:bg-[#161C2A]" />
-                  <div className="h-3 w-3 rounded bg-blue-100 dark:bg-blue-950/70" />
-                  <div className="h-3 w-3 rounded bg-blue-300 dark:bg-blue-800/80" />
-                  <div className="h-3 w-3 rounded bg-[#2563EB]" />
-                  <div className="h-3 w-3 rounded bg-[#1E40AF] dark:bg-[#3B82F6]" />
+                  <div className="h-3 w-3 rounded bg-t-surface-2" />
+                  <div className="h-3 w-3 rounded bg-t-accent-bg" />
+                  <div className="h-3 w-3 rounded bg-t-accent dark:bg-t-accent/80" />
+                  <div className="h-3 w-3 rounded bg-t-accent" />
+                  <div className="h-3 w-3 rounded bg-t-accent-hover dark:bg-t-accent" />
                 </div>
                 <span>Cường độ cao</span>
               </div>
@@ -705,22 +705,22 @@ export function Progress() {
           <Card variant="flat" padding="lg" className="space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <FileCheck className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
-                <h3 className="text-base font-bold text-[#0F172A] dark:text-[#F1F5F9]">
+                <FileCheck className="h-4 w-4 text-t-ok" />
+                <h3 className="text-base font-bold text-t-text">
                   Nhật ký Xác thực Flag
                 </h3>
               </div>
-              <span className="font-mono-tech text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+              <span className="font-mono-tech text-[11px] text-t-text-3">
                 {validatedFlags.length} BẢN GHI
               </span>
             </div>
 
             {validatedFlags.length === 0 ? (
-              <div className="rounded-xl bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] p-4 text-center space-y-1">
-                <p className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+              <div className="rounded-xl bg-t-bg dark:bg-t-surface-2 border border-t-border p-4 text-center space-y-1">
+                <p className="text-xs font-semibold text-t-text">
                   Chưa có Flag nào được xác thực
                 </p>
-                <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                <p className="text-[11px] text-t-text-3">
                   Hoàn thành bài thực hành CTF để ghi nhận điểm XP và lịch sử xác thực tại đây.
                 </p>
               </div>
@@ -729,19 +729,19 @@ export function Progress() {
                 {validatedFlags.map((flag) => (
                   <div
                     key={flag.id}
-                    className="p-3.5 rounded-xl bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] space-y-2"
+                    className="p-3.5 rounded-xl bg-t-bg dark:bg-t-surface-2 border border-t-border space-y-2"
                   >
                     <div className="flex items-start justify-between gap-2 text-xs font-semibold">
-                      <span className="text-[#0F172A] dark:text-[#F1F5F9] leading-snug">
+                      <span className="text-t-text leading-snug">
                         {flag.title}
                       </span>
-                      <span className="font-mono-tech text-emerald-700 dark:text-emerald-400 font-bold shrink-0">
+                      <span className="font-mono-tech text-t-ok font-bold shrink-0">
                         {flag.xp}
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between text-[11px] text-[#64748B] dark:text-[#94A3B8] font-mono-tech">
-                      <span className="px-1.5 py-0.5 rounded bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] text-[#475569] dark:text-[#94A3B8]">
+                    <div className="flex items-center justify-between text-[11px] text-t-text-3 font-mono-tech">
+                      <span className="px-1.5 py-0.5 rounded bg-t-surface border border-t-border text-t-text-3">
                         {flag.cve}
                       </span>
                       <span className="inline-flex items-center gap-1">
@@ -762,23 +762,23 @@ export function Progress() {
           </Card>
 
           {/* LỘ TRÌNH KHUYẾN NGHỊ */}
-          <section className="p-6 rounded-2xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] space-y-3.5">
-            <div className="flex items-center gap-2 font-mono-tech text-[11px] font-semibold text-[#1D4ED8] dark:text-[#38BDF8] uppercase tracking-wider">
+          <section className="p-6 rounded-2xl bg-t-surface-2 border border-t-border space-y-3.5">
+            <div className="flex items-center gap-2 font-mono-tech text-[11px] font-semibold text-t-accent uppercase tracking-wider">
               <Compass className="h-4 w-4 shrink-0" />
               <span>Lộ trình Khuyến nghị // Bù đắp Khoảng trống Kỹ năng</span>
             </div>
 
-            <h4 className="font-serif-editorial text-lg font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+            <h4 className="font-serif-editorial text-lg font-medium text-t-text">
               Trọng tâm đề xuất: {lowestDomain.name}
             </h4>
 
-            <p className="text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+            <p className="text-xs text-t-text-3 leading-relaxed">
               Mức độ làm chủ hiện tại của miền này đạt{" "}
-              <strong className="text-[#0F172A] dark:text-[#F1F5F9] font-semibold">
+              <strong className="text-t-text font-semibold">
                 {lowestDomain.score}%
               </strong>{" "}
               (cấp độ {lowestDomain.level}). Hoàn thành chuyên đề{" "}
-              <code className="px-1.5 py-0.5 rounded bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] text-[#1D4ED8] dark:text-[#38BDF8] font-mono-tech font-semibold">
+              <code className="px-1.5 py-0.5 rounded bg-t-surface border border-t-border text-t-accent font-mono-tech font-semibold">
                 {lowestDomain.recommendedCode}
               </code>{" "}
               và các bài thực hành liên quan để cân bằng hồ sơ năng lực NIST NICE trước khi bảo vệ đồ án Capstone.

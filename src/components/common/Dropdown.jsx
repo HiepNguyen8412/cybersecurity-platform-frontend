@@ -68,7 +68,7 @@ export function Dropdown({
           role="menu"
           aria-orientation="vertical"
           className={`
-            absolute top-full mt-2 z-50 rounded-xl bg-white dark:bg-[#121722] p-1.5 shadow-lg dark:shadow-2xl dark:shadow-black/60 border border-[#E5E2DC] dark:border-white/[0.09]
+            absolute top-full mt-2 z-50 rounded-xl bg-t-surface p-1.5 shadow-lg dark:shadow-2xl dark:shadow-black/60 border border-t-border
             focus:outline-none animate-in fade-in zoom-in-95
             ${alignStyles[align] || alignStyles.right}
             ${width}
@@ -104,14 +104,14 @@ export function DropdownItem({
         disabled:opacity-50 disabled:cursor-not-allowed
         ${
           danger
-            ? "text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/12 active:bg-rose-100 dark:active:bg-rose-500/20"
-            : "text-[#0F172A] dark:text-[#F1F5F9] hover:bg-[#F3F1EC] dark:hover:bg-[#161C2A] active:bg-[#ECE9E2] dark:active:bg-[#1B2335]"
+            ? "text-t-crit hover:bg-t-crit-bg active:bg-t-crit-bg"
+            : "text-t-text hover:bg-t-hover active:bg-t-surface-2"
         }
         ${className}
       `.trim()}
       {...props}
     >
-      {icon && <span className="shrink-0 text-[#64748B] dark:text-[#94A3B8]">{icon}</span>}
+      {icon && <span className="shrink-0 text-t-text-3">{icon}</span>}
       <span className="grow truncate">{children}</span>
     </button>
   )
@@ -120,7 +120,7 @@ export function DropdownItem({
 export function DropdownHeader({ children, className = "" }) {
   return (
     <div
-      className={`px-3 py-2 text-[10px] font-mono-tech font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8] select-none ${className}`}
+      className={`px-3 py-2 text-[10px] font-mono-tech font-semibold uppercase tracking-wider text-t-text-3 select-none ${className}`}
     >
       {children}
     </div>
@@ -130,7 +130,7 @@ export function DropdownHeader({ children, className = "" }) {
 export function DropdownDivider({ className = "" }) {
   return (
     <div
-      className={`my-1 border-t border-[#EFEDE7] dark:border-white/[0.06] ${className}`}
+      className={`my-1 border-t border-t-border ${className}`}
     />
   )
 }

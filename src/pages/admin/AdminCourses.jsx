@@ -109,11 +109,11 @@ function formatDateTime(value) {
 function getCapstoneStatusMeta(status) {
   switch (String(status || "").toUpperCase()) {
     case "PASSED":
-      return { label: "Đạt chuẩn NIST", variant: "success", dot: "bg-emerald-500" }
+      return { label: "Đạt chuẩn NIST", variant: "success", dot: "bg-t-ok" }
     case "REJECTED":
-      return { label: "Cần bổ sung", variant: "danger", dot: "bg-rose-500" }
+      return { label: "Cần bổ sung", variant: "danger", dot: "bg-t-crit" }
     default:
-      return { label: "Chờ thẩm định", variant: "warning", dot: "bg-amber-500" }
+      return { label: "Chờ thẩm định", variant: "warning", dot: "bg-t-warn" }
   }
 }
 
@@ -574,7 +574,7 @@ export function AdminCourses() {
       <div
         role="tablist"
         aria-label="Phân khu quản trị đào tạo"
-        className="inline-flex items-center gap-1.5 p-1 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08]"
+        className="inline-flex items-center gap-1.5 p-1 rounded-xl bg-t-surface-2 border border-t-border"
       >
         <button
           type="button"
@@ -583,8 +583,8 @@ export function AdminCourses() {
           onClick={() => setActiveTab("courses")}
           className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
             activeTab === "courses"
-              ? "bg-[#FFFFFF] dark:bg-[#121722] text-[#0F172A] dark:text-[#F1F5F9] shadow-2xs border border-[#E5E2DC] dark:border-white/[0.08] font-semibold"
-              : "text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] border border-transparent"
+              ? "bg-t-surface text-t-text shadow-2xs border border-t-border font-semibold"
+              : "text-t-text-3 hover:text-t-text border border-transparent"
           }`}
         >
           <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
@@ -598,14 +598,14 @@ export function AdminCourses() {
           onClick={() => setActiveTab("capstone")}
           className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
             activeTab === "capstone"
-              ? "bg-[#FFFFFF] dark:bg-[#121722] text-[#0F172A] dark:text-[#F1F5F9] shadow-2xs border border-[#E5E2DC] dark:border-white/[0.08] font-semibold"
-              : "text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] border border-transparent"
+              ? "bg-t-surface text-t-text shadow-2xs border border-t-border font-semibold"
+              : "text-t-text-3 hover:text-t-text border border-transparent"
           }`}
         >
           <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Thẩm định Đồ án Capstone (NIST Rubric)</span>
           {pendingCapstoneCount > 0 && (
-            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono-tech font-semibold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono-tech font-semibold bg-t-warn-bg text-t-warn">
               {pendingCapstoneCount}
             </span>
           )}
@@ -617,10 +617,10 @@ export function AdminCourses() {
          ==================================================================== */}
       {activeTab === "courses" && (
         <div className="space-y-4">
-          <Card variant="flat" className="p-4 bg-[#FFFFFF] dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.08]">
+          <Card variant="flat" className="p-4 bg-t-surface border-t-border">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
               <div className="relative flex-1">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B]" aria-hidden="true" />
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-t-text-3" aria-hidden="true" />
                 <input
                   id="admin-courses-search"
                   name="adminCoursesSearch"
@@ -629,7 +629,7 @@ export function AdminCourses() {
                   placeholder="Tìm kiếm theo mã khóa học, tiêu đề hoặc chuyên đề..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 rounded-xl text-xs bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+                  className="w-full pl-10 pr-4 py-2 rounded-xl text-xs bg-t-surface-2 border border-t-border text-t-text placeholder:text-t-text-3 focus:outline-none focus:border-t-accent"
                 />
               </div>
 
@@ -639,7 +639,7 @@ export function AdminCourses() {
                 aria-label="Lọc khóa học theo cấp độ"
                 value={levelFilter}
                 onChange={(e) => setLevelFilter(e.target.value)}
-                className="px-3 py-2 rounded-xl text-xs bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6] cursor-pointer"
+                className="px-3 py-2 rounded-xl text-xs bg-t-surface-2 border border-t-border text-t-text focus:outline-none focus:border-t-accent cursor-pointer"
               >
                 <option value="all">Tất cả cấp độ</option>
                 <option value="Cơ bản">Cơ bản</option>
@@ -650,11 +650,11 @@ export function AdminCourses() {
             </div>
           </Card>
 
-          <Card variant="flat" padding="none" className="bg-[#FFFFFF] dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.08]">
+          <Card variant="flat" padding="none" className="bg-t-surface border-t-border">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full border-collapse text-left text-[13px]">
                 <thead>
-                  <tr className="bg-[#F3F1EC] dark:bg-[#161C2A] border-b border-[#E5E2DC] dark:border-white/[0.08] text-[#475569] dark:text-[#94A3B8] font-mono-tech text-[11px] uppercase tracking-wider">
+                  <tr className="bg-t-surface-2 border-b border-t-border text-t-text-3 font-semibold">
                     <th className="py-3 px-4">Mã & Giáo trình</th>
                     <th className="py-3 px-4">Chuyên đề</th>
                     <th className="py-3 px-4">Cấp độ</th>
@@ -664,27 +664,27 @@ export function AdminCourses() {
                     <th className="py-3 px-4 text-right">Thao tác</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EFEDE7] dark:divide-white/[0.06]">
+                <tbody className="divide-y divide-t-border">
                   {filteredCourses.map((c) => (
                     <tr
                       key={c.id}
-                      className="hover:bg-[#FAF9F6] dark:hover:bg-[#161C2A]/60 transition-colors"
+                      className="hover:bg-t-hover dark:hover:bg-t-hover/60 transition-colors"
                     >
                       <td className="py-3.5 px-4 max-w-[280px]">
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="font-mono-tech text-[10px] font-semibold px-2 py-0.5 rounded bg-[#F3F1EC] dark:bg-[#161C2A] text-[#1D4ED8] dark:text-[#38BDF8] border border-[#E5E2DC] dark:border-white/[0.08]">
+                          <span className="font-mono-tech text-[10px] font-semibold px-2 py-0.5 rounded bg-t-surface-2 text-t-accent border border-t-border">
                             {c.code}
                           </span>
-                          <span className="text-[10px] font-mono-tech text-[#64748B] dark:text-[#94A3B8] truncate">
+                          <span className="text-[10px] font-mono-tech text-t-text-3 truncate">
                             {c.slug}
                           </span>
                         </div>
-                        <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-snug">
+                        <div className="font-semibold text-t-text leading-snug">
                           {c.title}
                         </div>
                       </td>
 
-                      <td className="py-3.5 px-4 text-[#475569] dark:text-[#94A3B8] whitespace-nowrap">
+                      <td className="py-3.5 px-4 text-t-text-3 whitespace-nowrap">
                         {c.track}
                       </td>
 
@@ -694,27 +694,27 @@ export function AdminCourses() {
                         </Badge>
                       </td>
 
-                      <td className="py-3.5 px-4 font-mono-tech text-[11px] font-medium text-rose-700 dark:text-rose-300 whitespace-nowrap">
+                      <td className="py-3.5 px-4 font-mono-tech text-[11px] font-medium text-t-crit whitespace-nowrap">
                         CVSS {c.cvssBase}
                       </td>
 
-                      <td className="py-3.5 px-4 font-mono-tech text-[11px] text-[#475569] dark:text-[#94A3B8] whitespace-nowrap">
-                        <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                      <td className="py-3.5 px-4 font-mono-tech text-[11px] text-t-text-3 whitespace-nowrap">
+                        <div className="font-semibold text-t-text">
                           {c.lessonsCount} bài học
                         </div>
-                        <div className="text-[10px] text-[#64748B]">
+                        <div className="text-[10px] text-t-text-3">
                           {c.enrolledCount} học viên ghi danh
                         </div>
                       </td>
 
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         {c.status === "published" ? (
-                          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+                          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-t-ok">
+                            <span className="w-1.5 h-1.5 rounded-full bg-t-ok" aria-hidden="true" />
                             <span>Đã xuất bản</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-t-text-3">
                             <span className="w-1.5 h-1.5 rounded-full bg-slate-400" aria-hidden="true" />
                             <span>Bản nháp</span>
                           </span>
@@ -726,7 +726,7 @@ export function AdminCourses() {
                           <button
                             type="button"
                             onClick={() => handleOpenModulesDrawer(c)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium text-[#0F172A] dark:text-[#F1F5F9] bg-[#F3F1EC] dark:bg-[#161C2A] hover:bg-[#ECE9E2] dark:hover:bg-[#1B2335] border border-[#E5E2DC] dark:border-white/[0.08] transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium text-t-text bg-t-surface-2 hover:bg-t-hover border border-t-border transition-colors cursor-pointer"
                           >
                             <Layers className="h-3 w-3" aria-hidden="true" />
                             <span>Học phần</span>
@@ -734,7 +734,7 @@ export function AdminCourses() {
                           <button
                             type="button"
                             onClick={() => handleOpenEditCourse(c)}
-                            className="px-2.5 py-1 rounded-lg text-[11px] font-medium text-[#1D4ED8] dark:text-[#38BDF8] hover:bg-blue-50 dark:hover:bg-blue-500/12 border border-blue-200 dark:border-blue-500/25 transition-colors cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg text-[11px] font-medium text-t-accent hover:bg-t-accent-bg border border-t-accent/25 transition-colors cursor-pointer"
                           >
                             Chỉnh sửa
                           </button>
@@ -744,7 +744,7 @@ export function AdminCourses() {
                   ))}
                   {filteredCourses.length === 0 && (
                     <tr>
-                      <td colSpan={7} className="py-10 text-center text-[#64748B] dark:text-[#94A3B8]">
+                      <td colSpan={7} className="py-10 text-center text-t-text-3">
                         Không có khóa học nào khớp với tiêu chí tìm kiếm.
                       </td>
                     </tr>
@@ -763,45 +763,45 @@ export function AdminCourses() {
         <div className="space-y-4">
           {/* Tóm tắt hàng đợi thẩm định */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <Card variant="flat" className="p-4 bg-[#FFFFFF] dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.08]">
-              <div className="text-[11px] font-mono-tech uppercase text-[#64748B] dark:text-[#94A3B8]">
+            <Card variant="flat" className="p-4 bg-t-surface border-t-border">
+              <div className="text-[11px] font-mono-tech uppercase text-t-text-3">
                 Tổng hồ sơ Capstone
               </div>
-              <div className="mt-1 text-2xl font-bold font-mono-tech text-[#0F172A] dark:text-[#F1F5F9]">
+              <div className="mt-1 text-2xl font-bold font-mono-tech text-t-text">
                 {capstoneQueue.length}
               </div>
             </Card>
-            <Card variant="flat" className="p-4 bg-[#FFFFFF] dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.08]">
-              <div className="text-[11px] font-mono-tech uppercase text-[#64748B] dark:text-[#94A3B8]">
+            <Card variant="flat" className="p-4 bg-t-surface border-t-border">
+              <div className="text-[11px] font-mono-tech uppercase text-t-text-3">
                 Đang chờ chấm điểm
               </div>
-              <div className="mt-1 text-2xl font-bold font-mono-tech text-amber-700 dark:text-amber-400">
+              <div className="mt-1 text-2xl font-bold font-mono-tech text-t-warn">
                 {pendingCapstoneCount}
               </div>
             </Card>
-            <Card variant="flat" className="p-4 bg-[#FFFFFF] dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.08]">
-              <div className="text-[11px] font-mono-tech uppercase text-[#64748B] dark:text-[#94A3B8]">
+            <Card variant="flat" className="p-4 bg-t-surface border-t-border">
+              <div className="text-[11px] font-mono-tech uppercase text-t-text-3">
                 Đạt chuẩn (&ge; 80 điểm)
               </div>
-              <div className="mt-1 text-2xl font-bold font-mono-tech text-emerald-700 dark:text-emerald-400">
+              <div className="mt-1 text-2xl font-bold font-mono-tech text-t-ok">
                 {passedCapstoneCount}
               </div>
             </Card>
-            <Card variant="flat" className="p-4 bg-[#FFFFFF] dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.08]">
-              <div className="text-[11px] font-mono-tech uppercase text-[#64748B] dark:text-[#94A3B8]">
+            <Card variant="flat" className="p-4 bg-t-surface border-t-border">
+              <div className="text-[11px] font-mono-tech uppercase text-t-text-3">
                 Yêu cầu bổ sung
               </div>
-              <div className="mt-1 text-2xl font-bold font-mono-tech text-rose-600 dark:text-rose-400">
+              <div className="mt-1 text-2xl font-bold font-mono-tech text-t-crit">
                 {rejectedCapstoneCount}
               </div>
             </Card>
           </div>
 
           {/* Thanh lọc hàng đợi Capstone */}
-          <Card variant="flat" className="p-4 bg-[#FFFFFF] dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.08]">
+          <Card variant="flat" className="p-4 bg-t-surface border-t-border">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
               <div className="relative flex-1">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B]" aria-hidden="true" />
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-t-text-3" aria-hidden="true" />
                 <input
                   id="capstone-search"
                   name="capstoneSearch"
@@ -810,7 +810,7 @@ export function AdminCourses() {
                   placeholder="Tìm kiếm theo mã hồ sơ, tên học viên hoặc khóa học..."
                   value={capstoneSearch}
                   onChange={(e) => setCapstoneSearch(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 rounded-xl text-xs bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+                  className="w-full pl-10 pr-4 py-2 rounded-xl text-xs bg-t-surface-2 border border-t-border text-t-text placeholder:text-t-text-3 focus:outline-none focus:border-t-accent"
                 />
               </div>
 
@@ -820,7 +820,7 @@ export function AdminCourses() {
                 aria-label="Lọc hồ sơ Capstone theo trạng thái"
                 value={capstoneStatusFilter}
                 onChange={(e) => setCapstoneStatusFilter(e.target.value)}
-                className="px-3 py-2 rounded-xl text-xs bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6] cursor-pointer"
+                className="px-3 py-2 rounded-xl text-xs bg-t-surface-2 border border-t-border text-t-text focus:outline-none focus:border-t-accent cursor-pointer"
               >
                 <option value="all">Tất cả trạng thái</option>
                 <option value="SUBMITTED">Chờ thẩm định</option>
@@ -831,11 +831,11 @@ export function AdminCourses() {
           </Card>
 
           {/* Bảng hàng đợi thẩm định Đồ án Capstone */}
-          <Card variant="flat" padding="none" className="bg-[#FFFFFF] dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.08]">
+          <Card variant="flat" padding="none" className="bg-t-surface border-t-border">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full border-collapse text-left text-[13px]">
                 <thead>
-                  <tr className="bg-[#F3F1EC] dark:bg-[#161C2A] border-b border-[#E5E2DC] dark:border-white/[0.08] text-[#475569] dark:text-[#94A3B8] font-mono-tech text-[11px] uppercase tracking-wider">
+                  <tr className="bg-t-surface-2 border-b border-t-border text-t-text-3 font-semibold">
                     <th className="py-3 px-4">Mã & Học viên</th>
                     <th className="py-3 px-4">Khóa học Capstone</th>
                     <th className="py-3 px-4">Hồ sơ đính kèm</th>
@@ -844,33 +844,33 @@ export function AdminCourses() {
                     <th className="py-3 px-4 text-right">Thao tác</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EFEDE7] dark:divide-white/[0.06]">
+                <tbody className="divide-y divide-t-border">
                   {filteredCapstones.map((sub) => {
                     const meta = getCapstoneStatusMeta(sub.status)
                     return (
                       <tr
                         key={sub.id}
-                        className="hover:bg-[#FAF9F6] dark:hover:bg-[#161C2A]/60 transition-colors"
+                        className="hover:bg-t-hover dark:hover:bg-t-hover/60 transition-colors"
                       >
                         <td className="py-3.5 px-4 whitespace-nowrap">
                           <div className="flex items-center gap-2">
-                            <span className="font-mono-tech text-[11px] font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">
+                            <span className="font-mono-tech text-[11px] font-semibold text-t-accent">
                               #{sub.id}
                             </span>
-                            <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                            <span className="font-semibold text-t-text">
                               {sub.learnerName || sub.username}
                             </span>
                           </div>
-                          <div className="text-[10px] font-mono-tech text-[#64748B] dark:text-[#94A3B8] mt-0.5">
+                          <div className="text-[10px] font-mono-tech text-t-text-3 mt-0.5">
                             Nộp lúc: {formatDateTime(sub.submittedAt)}
                           </div>
                         </td>
 
                         <td className="py-3.5 px-4 max-w-[240px]">
-                          <div className="font-medium text-[#0F172A] dark:text-[#F1F5F9] truncate" title={sub.courseTitle}>
+                          <div className="font-medium text-t-text truncate" title={sub.courseTitle}>
                             {sub.courseTitle}
                           </div>
-                          <div className="text-[11px] text-[#64748B] dark:text-[#94A3B8] line-clamp-1">
+                          <div className="text-[11px] text-t-text-3 line-clamp-1">
                             {sub.reportContent}
                           </div>
                         </td>
@@ -881,21 +881,21 @@ export function AdminCourses() {
                               href={sub.solutionUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-[11px] font-mono-tech text-[#1D4ED8] dark:text-[#38BDF8] hover:underline"
+                              className="inline-flex items-center gap-1 text-[11px] font-mono-tech text-t-accent hover:underline"
                             >
                               <span>Kho báo cáo</span>
                               <ExternalLink className="h-3 w-3" aria-hidden="true" />
                             </a>
                           ) : (
-                            <span className="text-[11px] text-[#64748B]">Báo cáo nội tuyến</span>
+                            <span className="text-[11px] text-t-text-3">Báo cáo nội tuyến</span>
                           )}
                         </td>
 
                         <td className="py-3.5 px-4 font-mono-tech text-[11px] whitespace-nowrap">
-                          <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                          <div className="font-semibold text-t-text">
                             {sub.totalScore ?? 0} / 100 điểm
                           </div>
-                          <div className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
+                          <div className="text-[10px] text-t-text-3">
                             TS:{sub.rubricReconScore ?? 0}/20 &middot; KT:{sub.rubricExploitScore ?? 0}/35 &middot; Vá:{sub.rubricRemediationScore ?? 0}/30 &middot; BC:{sub.rubricReportScore ?? 0}/15
                           </div>
                         </td>
@@ -910,7 +910,7 @@ export function AdminCourses() {
                           <button
                             type="button"
                             onClick={() => handleOpenCapstoneReview(sub)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium text-[#1D4ED8] dark:text-[#38BDF8] hover:bg-blue-50 dark:hover:bg-blue-500/12 border border-blue-200 dark:border-blue-500/25 transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium text-t-accent hover:bg-t-accent-bg border border-t-accent/25 transition-colors cursor-pointer"
                           >
                             <ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Thẩm định Rubric</span>
@@ -921,7 +921,7 @@ export function AdminCourses() {
                   })}
                   {filteredCapstones.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="py-10 text-center text-[#64748B] dark:text-[#94A3B8]">
+                      <td colSpan={6} className="py-10 text-center text-t-text-3">
                         Không có hồ sơ Capstone nào khớp với bộ lọc hiện tại.
                       </td>
                     </tr>
@@ -943,11 +943,11 @@ export function AdminCourses() {
           aria-labelledby="course-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs"
         >
-          <div className="w-full max-w-lg bg-[#FFFFFF] dark:bg-[#121722] rounded-2xl border border-[#E5E2DC] dark:border-white/[0.08] p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-[#E5E2DC] dark:border-white/[0.08]">
+          <div className="w-full max-w-lg bg-t-surface rounded-2xl border border-t-border p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-t-border">
               <h3
                 id="course-modal-title"
-                className="font-serif-editorial text-lg font-semibold text-[#0F172A] dark:text-[#F1F5F9]"
+                className="font-serif-editorial text-lg font-semibold text-t-text"
               >
                 {selectedCourse ? "Chỉnh sửa Khóa học" : "Thêm Khóa học mới"}
               </h3>
@@ -955,7 +955,7 @@ export function AdminCourses() {
                 type="button"
                 aria-label="Đóng hộp thoại khóa học"
                 onClick={() => setIsCourseModalOpen(false)}
-                className="p-1 rounded-lg text-[#64748B] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:bg-[#F3F1EC] dark:hover:bg-[#161C2A] cursor-pointer"
+                className="p-1 rounded-lg text-t-text-3 hover:text-t-text hover:bg-t-hover cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -966,7 +966,7 @@ export function AdminCourses() {
                 <div>
                   <label
                     htmlFor="course-form-code"
-                    className="block text-[#0F172A] dark:text-[#F1F5F9] font-medium mb-1.5"
+                    className="block text-t-text font-medium mb-1.5"
                   >
                     Mã khóa học
                   </label>
@@ -977,13 +977,13 @@ export function AdminCourses() {
                     required
                     value={formData.code}
                     onChange={(e) => setFormData({ ...formData, code: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] font-mono-tech focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+                    className="w-full px-3 py-2 rounded-xl bg-t-surface-2 border border-t-border text-t-text font-mono-tech focus:outline-none focus:border-t-accent"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="course-form-level"
-                    className="block text-[#0F172A] dark:text-[#F1F5F9] font-medium mb-1.5"
+                    className="block text-t-text font-medium mb-1.5"
                   >
                     Cấp độ đào tạo
                   </label>
@@ -992,7 +992,7 @@ export function AdminCourses() {
                     name="courseLevel"
                     value={formData.level}
                     onChange={(e) => setFormData({ ...formData, level: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+                    className="w-full px-3 py-2 rounded-xl bg-t-surface-2 border border-t-border text-t-text focus:outline-none focus:border-t-accent"
                   >
                     <option value="Cơ bản">Cơ bản</option>
                     <option value="Trung cấp">Trung cấp</option>
@@ -1005,7 +1005,7 @@ export function AdminCourses() {
               <div>
                 <label
                   htmlFor="course-form-title"
-                  className="block text-[#0F172A] dark:text-[#F1F5F9] font-medium mb-1.5"
+                  className="block text-t-text font-medium mb-1.5"
                 >
                   Tên khóa học
                 </label>
@@ -1017,14 +1017,14 @@ export function AdminCourses() {
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   placeholder="Ví dụ: Kỹ thuật phân tích mã độc nâng cao"
-                  className="w-full px-3 py-2 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+                  className="w-full px-3 py-2 rounded-xl bg-t-surface-2 border border-t-border text-t-text placeholder:text-t-text-3 focus:outline-none focus:border-t-accent"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="course-form-track"
-                  className="block text-[#0F172A] dark:text-[#F1F5F9] font-medium mb-1.5"
+                  className="block text-t-text font-medium mb-1.5"
                 >
                   Chuyên đề đào tạo
                 </label>
@@ -1033,7 +1033,7 @@ export function AdminCourses() {
                   name="courseTrack"
                   value={formData.track}
                   onChange={(e) => setFormData({ ...formData, track: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+                  className="w-full px-3 py-2 rounded-xl bg-t-surface-2 border border-t-border text-t-text focus:outline-none focus:border-t-accent"
                 >
                   {TRACK_OPTIONS.map((t) => (
                     <option key={t} value={t}>
@@ -1046,7 +1046,7 @@ export function AdminCourses() {
               <div>
                 <label
                   htmlFor="course-form-description"
-                  className="block text-[#0F172A] dark:text-[#F1F5F9] font-medium mb-1.5"
+                  className="block text-t-text font-medium mb-1.5"
                 >
                   Tóm tắt mục tiêu học thuật
                 </label>
@@ -1057,7 +1057,7 @@ export function AdminCourses() {
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   placeholder="Mô tả trọng tâm kiến thức, chuẩn tham chiếu và năng lực đầu ra..."
-                  className="w-full px-3 py-2 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+                  className="w-full px-3 py-2 rounded-xl bg-t-surface-2 border border-t-border text-t-text placeholder:text-t-text-3 focus:outline-none focus:border-t-accent"
                 />
               </div>
 
@@ -1065,7 +1065,7 @@ export function AdminCourses() {
                 <div>
                   <label
                     htmlFor="course-form-cvss"
-                    className="block text-[#0F172A] dark:text-[#F1F5F9] font-medium mb-1.5"
+                    className="block text-t-text font-medium mb-1.5"
                   >
                     Điểm CVSS tham chiếu
                   </label>
@@ -1075,13 +1075,13 @@ export function AdminCourses() {
                     type="text"
                     value={formData.cvssBase}
                     onChange={(e) => setFormData({ ...formData, cvssBase: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] font-mono-tech focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+                    className="w-full px-3 py-2 rounded-xl bg-t-surface-2 border border-t-border text-t-text font-mono-tech focus:outline-none focus:border-t-accent"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="course-form-lessons"
-                    className="block text-[#0F172A] dark:text-[#F1F5F9] font-medium mb-1.5"
+                    className="block text-t-text font-medium mb-1.5"
                   >
                     Số bài học
                   </label>
@@ -1092,13 +1092,13 @@ export function AdminCourses() {
                     min={1}
                     value={formData.lessonsCount}
                     onChange={(e) => setFormData({ ...formData, lessonsCount: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] font-mono-tech focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+                    className="w-full px-3 py-2 rounded-xl bg-t-surface-2 border border-t-border text-t-text font-mono-tech focus:outline-none focus:border-t-accent"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="course-form-status"
-                    className="block text-[#0F172A] dark:text-[#F1F5F9] font-medium mb-1.5"
+                    className="block text-t-text font-medium mb-1.5"
                   >
                     Trạng thái
                   </label>
@@ -1107,7 +1107,7 @@ export function AdminCourses() {
                     name="courseStatus"
                     value={formData.status}
                     onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+                    className="w-full px-3 py-2 rounded-xl bg-t-surface-2 border border-t-border text-t-text focus:outline-none focus:border-t-accent"
                   >
                     <option value="published">Đã xuất bản</option>
                     <option value="draft">Bản nháp</option>
@@ -1115,7 +1115,7 @@ export function AdminCourses() {
                 </div>
               </div>
 
-              <div className="pt-3 flex justify-end gap-2 border-t border-[#E5E2DC] dark:border-white/[0.08]">
+              <div className="pt-3 flex justify-end gap-2 border-t border-t-border">
                 <Button
                   variant="outline"
                   size="sm"
@@ -1149,15 +1149,15 @@ export function AdminCourses() {
           aria-labelledby="modules-drawer-title"
           className="fixed inset-0 z-50 flex justify-end bg-slate-950/60 backdrop-blur-xs"
         >
-          <div className="w-full max-w-xl h-full bg-[#FFFFFF] dark:bg-[#121722] border-l border-[#E5E2DC] dark:border-white/[0.08] flex flex-col shadow-2xl">
-            <div className="p-5 border-b border-[#E5E2DC] dark:border-white/[0.08] flex items-start justify-between gap-3">
+          <div className="w-full max-w-xl h-full bg-t-surface border-l border-t-border flex flex-col shadow-2xl">
+            <div className="p-5 border-b border-t-border flex items-start justify-between gap-3">
               <div>
-                <div className="text-[11px] font-mono-tech uppercase text-[#1D4ED8] dark:text-[#38BDF8] font-semibold">
+                <div className="text-[11px] font-mono-tech uppercase text-t-accent font-semibold">
                   Cấu trúc học phần &middot; {modulesCourse.code}
                 </div>
                 <h3
                   id="modules-drawer-title"
-                  className="font-serif-editorial text-lg font-semibold text-[#0F172A] dark:text-[#F1F5F9] mt-0.5"
+                  className="font-serif-editorial text-lg font-semibold text-t-text mt-0.5"
                 >
                   {modulesCourse.title}
                 </h3>
@@ -1166,7 +1166,7 @@ export function AdminCourses() {
                 type="button"
                 aria-label="Đóng ngăn kéo học phần"
                 onClick={() => setModulesCourse(null)}
-                className="p-1.5 rounded-lg text-[#64748B] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:bg-[#F3F1EC] dark:hover:bg-[#161C2A] cursor-pointer"
+                className="p-1.5 rounded-lg text-t-text-3 hover:text-t-text hover:bg-t-hover cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -1176,11 +1176,11 @@ export function AdminCourses() {
               {/* Danh sách học phần */}
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                  <span className="font-semibold text-t-text">
                     Danh sách học phần hiện có ({courseModules.length})
                   </span>
                   {loadingModules && (
-                    <span className="font-mono-tech text-[11px] text-[#64748B]">
+                    <span className="font-mono-tech text-[11px] text-t-text-3">
                       Đang tải dữ liệu...
                     </span>
                   )}
@@ -1189,19 +1189,19 @@ export function AdminCourses() {
                 {courseModules.map((mod) => (
                   <div
                     key={mod.id}
-                    className="p-3.5 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] flex items-start justify-between gap-3"
+                    className="p-3.5 rounded-xl bg-t-surface-2 border border-t-border flex items-start justify-between gap-3"
                   >
                     <div className="space-y-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono-tech font-semibold bg-[#FFFFFF] dark:bg-[#121722] text-[#1D4ED8] dark:text-[#38BDF8] border border-[#E5E2DC] dark:border-white/[0.08]">
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono-tech font-semibold bg-t-surface text-t-accent border border-t-border">
                           Chương {mod.position}
                         </span>
-                        <h4 className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] truncate">
+                        <h4 className="text-xs font-semibold text-t-text truncate">
                           {mod.title}
                         </h4>
                       </div>
                       {mod.description && (
-                        <p className="text-[11px] text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+                        <p className="text-[11px] text-t-text-3 leading-relaxed">
                           {mod.description}
                         </p>
                       )}
@@ -1211,7 +1211,7 @@ export function AdminCourses() {
                       type="button"
                       onClick={() => handleDeleteModule(mod)}
                       aria-label={`Gỡ học phần ${mod.title}`}
-                      className="p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/12 shrink-0 cursor-pointer"
+                      className="p-1.5 rounded-lg text-t-crit hover:bg-t-crit-bg shrink-0 cursor-pointer"
                       title="Gỡ học phần"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1220,7 +1220,7 @@ export function AdminCourses() {
                 ))}
 
                 {!loadingModules && courseModules.length === 0 && (
-                  <div className="p-6 text-center rounded-xl border border-dashed border-[#D0CCC3] dark:border-white/[0.12] text-xs text-[#64748B] dark:text-[#94A3B8]">
+                  <div className="p-6 text-center rounded-xl border border-dashed border-t-border-strong dark:border-t-border text-xs text-t-text-3">
                     Chưa có học phần nào được khởi tạo cho khóa học này.
                   </div>
                 )}
@@ -1229,9 +1229,9 @@ export function AdminCourses() {
               {/* Biểu mẫu thêm học phần */}
               <form
                 onSubmit={handleAddModule}
-                className="p-4 rounded-xl bg-[#FAF9F6] dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.08] space-y-3 text-xs"
+                className="p-4 rounded-xl bg-t-bg border border-t-border space-y-3 text-xs"
               >
-                <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                <div className="font-semibold text-t-text">
                   Bổ sung học phần mới
                 </div>
 
@@ -1239,7 +1239,7 @@ export function AdminCourses() {
                   <div className="sm:col-span-1">
                     <label
                       htmlFor="module-form-position"
-                      className="block text-[#475569] dark:text-[#94A3B8] font-medium mb-1"
+                      className="block text-t-text-3 font-medium mb-1"
                     >
                       Thứ tự
                     </label>
@@ -1253,13 +1253,13 @@ export function AdminCourses() {
                       onChange={(e) =>
                         setNewModuleForm({ ...newModuleForm, position: Number(e.target.value) })
                       }
-                      className="w-full px-3 py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] font-mono-tech focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+                      className="w-full px-3 py-2 rounded-xl bg-t-surface border border-t-border text-t-text font-mono-tech focus:outline-none focus:border-t-accent"
                     />
                   </div>
                   <div className="sm:col-span-3">
                     <label
                       htmlFor="module-form-title"
-                      className="block text-[#475569] dark:text-[#94A3B8] font-medium mb-1"
+                      className="block text-t-text-3 font-medium mb-1"
                     >
                       Tiêu đề học phần
                     </label>
@@ -1273,7 +1273,7 @@ export function AdminCourses() {
                       onChange={(e) =>
                         setNewModuleForm({ ...newModuleForm, title: e.target.value })
                       }
-                      className="w-full px-3 py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+                      className="w-full px-3 py-2 rounded-xl bg-t-surface border border-t-border text-t-text placeholder:text-t-text-3 focus:outline-none focus:border-t-accent"
                     />
                   </div>
                 </div>
@@ -1281,7 +1281,7 @@ export function AdminCourses() {
                 <div>
                   <label
                     htmlFor="module-form-description"
-                    className="block text-[#475569] dark:text-[#94A3B8] font-medium mb-1"
+                    className="block text-t-text-3 font-medium mb-1"
                   >
                     Mô tả nội dung
                   </label>
@@ -1294,7 +1294,7 @@ export function AdminCourses() {
                     onChange={(e) =>
                       setNewModuleForm({ ...newModuleForm, description: e.target.value })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+                    className="w-full px-3 py-2 rounded-xl bg-t-surface border border-t-border text-t-text placeholder:text-t-text-3 focus:outline-none focus:border-t-accent"
                   />
                 </div>
 
@@ -1325,27 +1325,27 @@ export function AdminCourses() {
           aria-labelledby="capstone-drawer-title"
           className="fixed inset-0 z-50 flex justify-end bg-slate-950/60 backdrop-blur-xs"
         >
-          <div className="w-full max-w-2xl h-full bg-[#FFFFFF] dark:bg-[#121722] border-l border-[#E5E2DC] dark:border-white/[0.08] flex flex-col shadow-2xl">
-            <div className="p-5 border-b border-[#E5E2DC] dark:border-white/[0.08] flex items-start justify-between gap-3">
+          <div className="w-full max-w-2xl h-full bg-t-surface border-l border-t-border flex flex-col shadow-2xl">
+            <div className="p-5 border-b border-t-border flex items-start justify-between gap-3">
               <div className="space-y-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-mono-tech text-[10px] font-semibold uppercase px-2 py-0.5 rounded bg-[#F3F1EC] dark:bg-[#161C2A] text-[#1D4ED8] dark:text-[#38BDF8] border border-[#E5E2DC] dark:border-white/[0.08]">
+                  <span className="font-mono-tech text-[10px] font-semibold uppercase px-2 py-0.5 rounded bg-t-surface-2 text-t-accent border border-t-border">
                     HỘI ĐỒNG THẨM ĐỊNH NIST NICE
                   </span>
                   {!activeSubmission.isManualLookup && (
-                    <span className="font-mono-tech text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                    <span className="font-mono-tech text-[11px] text-t-text-3">
                       Hồ sơ #{activeSubmission.id}
                     </span>
                   )}
                 </div>
                 <h3
                   id="capstone-drawer-title"
-                  className="font-serif-editorial text-lg font-semibold text-[#0F172A] dark:text-[#F1F5F9]"
+                  className="font-serif-editorial text-lg font-semibold text-t-text"
                 >
                   {activeSubmission.courseTitle}
                 </h3>
-                <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
-                  Học viên: <strong className="text-[#0F172A] dark:text-[#F1F5F9]">{activeSubmission.learnerName || activeSubmission.username}</strong>
+                <p className="text-xs text-t-text-3">
+                  Học viên: <strong className="text-t-text">{activeSubmission.learnerName || activeSubmission.username}</strong>
                   {activeSubmission.submittedAt && ` · Nộp lúc ${formatDateTime(activeSubmission.submittedAt)}`}
                 </p>
               </div>
@@ -1353,7 +1353,7 @@ export function AdminCourses() {
                 type="button"
                 aria-label="Đóng ngăn kéo thẩm định Capstone"
                 onClick={() => setActiveSubmission(null)}
-                className="p-1.5 rounded-lg text-[#64748B] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:bg-[#F3F1EC] dark:hover:bg-[#161C2A] cursor-pointer"
+                className="p-1.5 rounded-lg text-t-text-3 hover:text-t-text hover:bg-t-hover cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -1364,9 +1364,9 @@ export function AdminCourses() {
               className="flex-1 overflow-y-auto p-5 space-y-5 text-xs"
             >
               {/* Nội dung hồ sơ học viên nộp */}
-              <div className="p-4 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] space-y-2.5">
+              <div className="p-4 rounded-xl bg-t-surface-2 border border-t-border space-y-2.5">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                  <span className="font-semibold text-t-text">
                     Báo cáo kỹ thuật của học viên
                   </span>
                   {isSafeHttpUrl(activeSubmission.solutionUrl) && (
@@ -1374,14 +1374,14 @@ export function AdminCourses() {
                       href={activeSubmission.solutionUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-mono-tech text-[11px] text-[#1D4ED8] dark:text-[#38BDF8] hover:underline"
+                      className="inline-flex items-center gap-1 font-mono-tech text-[11px] text-t-accent hover:underline"
                     >
                       <span>Mở kho mã nguồn / bằng chứng</span>
                       <ExternalLink className="h-3 w-3" aria-hidden="true" />
                     </a>
                   )}
                 </div>
-                <pre className="whitespace-pre-wrap font-sans text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+                <pre className="whitespace-pre-wrap font-sans text-xs text-t-text-3 leading-relaxed">
                   {activeSubmission.reportContent}
                 </pre>
               </div>
@@ -1391,7 +1391,7 @@ export function AdminCourses() {
                 <div>
                   <label
                     htmlFor="capstone-submission-id"
-                    className="block text-[#0F172A] dark:text-[#F1F5F9] font-medium mb-1.5"
+                    className="block text-t-text font-medium mb-1.5"
                   >
                     Mã hồ sơ trên máy chủ (Submission ID)
                   </label>
@@ -1406,15 +1406,15 @@ export function AdminCourses() {
                     onChange={(e) =>
                       setRubricForm({ ...rubricForm, submissionId: e.target.value })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] font-mono-tech focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+                    className="w-full px-3 py-2 rounded-xl bg-t-surface-2 border border-t-border text-t-text font-mono-tech focus:outline-none focus:border-t-accent"
                   />
                 </div>
               )}
 
               {/* 4 Tiêu chí NIST NICE Rubric (Tổng 100 điểm) */}
               <div className="space-y-4">
-                <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#E5E2DC] dark:border-white/[0.08]">
-                  <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                <div className="flex items-center justify-between gap-2 pb-2 border-b border-t-border">
+                  <span className="font-semibold text-t-text">
                     Bảng điểm NIST NICE Rubric (Ngưỡng đạt: &ge; 80/100)
                   </span>
                   <Badge variant={isPassingScore ? "success" : "danger"} size="sm" dot>
@@ -1423,11 +1423,11 @@ export function AdminCourses() {
                 </div>
 
                 {/* 1. Trinh sát (0 - 20) */}
-                <div className="p-3.5 rounded-xl border border-[#E5E2DC] dark:border-white/[0.08] bg-[#FAF9F6] dark:bg-[#0B0E14] space-y-2">
+                <div className="p-3.5 rounded-xl border border-t-border bg-t-bg space-y-2">
                   <div className="flex items-center justify-between gap-3">
                     <label
                       htmlFor="capstone-recon-input"
-                      className="font-medium text-[#0F172A] dark:text-[#F1F5F9]"
+                      className="font-medium text-t-text"
                     >
                       1. Trinh sát & Lập bản đồ bề mặt (Tối đa 20)
                     </label>
@@ -1445,7 +1445,7 @@ export function AdminCourses() {
                           rubricReconScore: Math.min(20, Math.max(0, Number(e.target.value) || 0)),
                         })
                       }
-                      className="w-20 px-2.5 py-1 rounded-lg text-right font-mono-tech font-semibold bg-[#FFFFFF] dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9]"
+                      className="w-20 px-2.5 py-1 rounded-lg text-right font-mono-tech font-semibold bg-t-surface border border-t-border text-t-text"
                     />
                   </div>
                   <input
@@ -1459,16 +1459,16 @@ export function AdminCourses() {
                     onChange={(e) =>
                       setRubricForm({ ...rubricForm, rubricReconScore: Number(e.target.value) })
                     }
-                    className="w-full accent-[#1D4ED8] dark:accent-[#3B82F6] cursor-pointer"
+                    className="w-full accent-t-accent cursor-pointer"
                   />
                 </div>
 
                 {/* 2. Khai thác (0 - 35) */}
-                <div className="p-3.5 rounded-xl border border-[#E5E2DC] dark:border-white/[0.08] bg-[#FAF9F6] dark:bg-[#0B0E14] space-y-2">
+                <div className="p-3.5 rounded-xl border border-t-border bg-t-bg space-y-2">
                   <div className="flex items-center justify-between gap-3">
                     <label
                       htmlFor="capstone-exploit-input"
-                      className="font-medium text-[#0F172A] dark:text-[#F1F5F9]"
+                      className="font-medium text-t-text"
                     >
                       2. Phân tích & Khai thác lỗ hổng (Tối đa 35)
                     </label>
@@ -1486,7 +1486,7 @@ export function AdminCourses() {
                           rubricExploitScore: Math.min(35, Math.max(0, Number(e.target.value) || 0)),
                         })
                       }
-                      className="w-20 px-2.5 py-1 rounded-lg text-right font-mono-tech font-semibold bg-[#FFFFFF] dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9]"
+                      className="w-20 px-2.5 py-1 rounded-lg text-right font-mono-tech font-semibold bg-t-surface border border-t-border text-t-text"
                     />
                   </div>
                   <input
@@ -1500,16 +1500,16 @@ export function AdminCourses() {
                     onChange={(e) =>
                       setRubricForm({ ...rubricForm, rubricExploitScore: Number(e.target.value) })
                     }
-                    className="w-full accent-[#1D4ED8] dark:accent-[#3B82F6] cursor-pointer"
+                    className="w-full accent-t-accent cursor-pointer"
                   />
                 </div>
 
                 {/* 3. Vá lỗi & Gia cố (0 - 30) */}
-                <div className="p-3.5 rounded-xl border border-[#E5E2DC] dark:border-white/[0.08] bg-[#FAF9F6] dark:bg-[#0B0E14] space-y-2">
+                <div className="p-3.5 rounded-xl border border-t-border bg-t-bg space-y-2">
                   <div className="flex items-center justify-between gap-3">
                     <label
                       htmlFor="capstone-remediation-input"
-                      className="font-medium text-[#0F172A] dark:text-[#F1F5F9]"
+                      className="font-medium text-t-text"
                     >
                       3. Vá lỗi & Gia cố kiến trúc (Tối đa 30)
                     </label>
@@ -1527,7 +1527,7 @@ export function AdminCourses() {
                           rubricRemediationScore: Math.min(30, Math.max(0, Number(e.target.value) || 0)),
                         })
                       }
-                      className="w-20 px-2.5 py-1 rounded-lg text-right font-mono-tech font-semibold bg-[#FFFFFF] dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9]"
+                      className="w-20 px-2.5 py-1 rounded-lg text-right font-mono-tech font-semibold bg-t-surface border border-t-border text-t-text"
                     />
                   </div>
                   <input
@@ -1541,16 +1541,16 @@ export function AdminCourses() {
                     onChange={(e) =>
                       setRubricForm({ ...rubricForm, rubricRemediationScore: Number(e.target.value) })
                     }
-                    className="w-full accent-[#1D4ED8] dark:accent-[#3B82F6] cursor-pointer"
+                    className="w-full accent-t-accent cursor-pointer"
                   />
                 </div>
 
                 {/* 4. Báo cáo kỹ thuật (0 - 15) */}
-                <div className="p-3.5 rounded-xl border border-[#E5E2DC] dark:border-white/[0.08] bg-[#FAF9F6] dark:bg-[#0B0E14] space-y-2">
+                <div className="p-3.5 rounded-xl border border-t-border bg-t-bg space-y-2">
                   <div className="flex items-center justify-between gap-3">
                     <label
                       htmlFor="capstone-report-input"
-                      className="font-medium text-[#0F172A] dark:text-[#F1F5F9]"
+                      className="font-medium text-t-text"
                     >
                       4. Chất lượng báo cáo & Bằng chứng (Tối đa 15)
                     </label>
@@ -1568,7 +1568,7 @@ export function AdminCourses() {
                           rubricReportScore: Math.min(15, Math.max(0, Number(e.target.value) || 0)),
                         })
                       }
-                      className="w-20 px-2.5 py-1 rounded-lg text-right font-mono-tech font-semibold bg-[#FFFFFF] dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9]"
+                      className="w-20 px-2.5 py-1 rounded-lg text-right font-mono-tech font-semibold bg-t-surface border border-t-border text-t-text"
                     />
                   </div>
                   <input
@@ -1582,7 +1582,7 @@ export function AdminCourses() {
                     onChange={(e) =>
                       setRubricForm({ ...rubricForm, rubricReportScore: Number(e.target.value) })
                     }
-                    className="w-full accent-[#1D4ED8] dark:accent-[#3B82F6] cursor-pointer"
+                    className="w-full accent-t-accent cursor-pointer"
                   />
                 </div>
               </div>
@@ -1592,14 +1592,14 @@ export function AdminCourses() {
                 <div className="flex items-center justify-between">
                   <label
                     htmlFor="capstone-feedback"
-                    className="font-medium text-[#0F172A] dark:text-[#F1F5F9]"
+                    className="font-medium text-t-text"
                   >
                     Nhận xét của Hội đồng thẩm định
                   </label>
                   <button
                     type="button"
                     onClick={handleInsertFeedbackTemplate}
-                    className="text-[11px] font-medium text-[#1D4ED8] dark:text-[#38BDF8] hover:underline cursor-pointer"
+                    className="text-[11px] font-medium text-t-accent hover:underline cursor-pointer"
                   >
                     Chèn nhận xét chuẩn theo điểm
                   </button>
@@ -1611,11 +1611,11 @@ export function AdminCourses() {
                   value={rubricForm.feedback}
                   onChange={(e) => setRubricForm({ ...rubricForm, feedback: e.target.value })}
                   placeholder="Ghi nhận điểm mạnh, lỗ hổng cần bổ sung bằng chứng hoặc khuyến nghị phòng thủ..."
-                  className="w-full px-3 py-2 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+                  className="w-full px-3 py-2 rounded-xl bg-t-surface-2 border border-t-border text-t-text placeholder:text-t-text-3 focus:outline-none focus:border-t-accent"
                 />
               </div>
 
-              <div className="pt-3 flex items-center justify-end gap-2 border-t border-[#E5E2DC] dark:border-white/[0.08]">
+              <div className="pt-3 flex items-center justify-end gap-2 border-t border-t-border">
                 <Button
                   variant="outline"
                   size="sm"

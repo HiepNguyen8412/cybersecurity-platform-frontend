@@ -13,44 +13,44 @@ export function Badge({
 }) {
   const variantStyles = {
     primary:
-      "bg-blue-50 text-[#1D4ED8] border-blue-200/80 dark:bg-blue-500/12 dark:text-[#93C5FD] dark:border-blue-500/25",
+      "bg-t-accent-bg text-t-accent border-t-accent/25",
     secondary:
-      "bg-[#F3F1EC] text-[#475569] border-[#E5E2DC] dark:bg-[#161C2A] dark:text-[#94A3B8] dark:border-white/[0.09]",
+      "bg-t-surface-2 text-t-text-3 border-t-border",
     success:
-      "bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-500/12 dark:text-emerald-300 dark:border-emerald-500/25",
+      "bg-t-ok-bg text-t-ok border-t-ok/25",
     warning:
-      "bg-amber-50 text-amber-800 border-amber-200/80 dark:bg-amber-500/12 dark:text-amber-300 dark:border-amber-500/25",
+      "bg-t-warn-bg text-t-warn border-t-warn/25",
     error:
-      "bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-500/12 dark:text-rose-300 dark:border-rose-500/25",
+      "bg-t-crit-bg text-t-crit border-t-crit/25",
     danger:
-      "bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-500/12 dark:text-rose-300 dark:border-rose-500/25",
+      "bg-t-crit-bg text-t-crit border-t-crit/25",
     info:
-      "bg-sky-50 text-sky-700 border-sky-200/80 dark:bg-sky-500/12 dark:text-sky-300 dark:border-sky-500/25",
+      "bg-t-accent-bg text-t-accent border-t-accent/25",
     purple:
-      "bg-indigo-50 text-indigo-700 border-indigo-200/80 dark:bg-indigo-500/12 dark:text-indigo-300 dark:border-indigo-500/25",
+      "bg-t-purple-bg text-t-purple border-t-purple/25",
     outline:
-      "bg-white text-[#475569] border-[#E5E2DC] dark:bg-transparent dark:text-[#94A3B8] dark:border-white/[0.12]",
+      "bg-t-surface text-t-text-3 border-t-border dark:bg-transparent",
     cyber:
-      "font-mono-tech bg-blue-50/90 text-[#1D4ED8] border-blue-200/80 dark:bg-blue-500/12 dark:text-[#93C5FD] dark:border-blue-500/25 font-semibold tracking-tight",
+      "font-mono-tech bg-t-accent-bg text-t-accent border-t-accent/25 font-semibold tracking-tight",
     live:
-      "font-mono-tech bg-emerald-50/90 text-emerald-800 border-emerald-200/80 dark:bg-emerald-500/12 dark:text-emerald-300 dark:border-emerald-500/25 font-semibold tracking-tight",
+      "font-mono-tech bg-t-ok-bg text-t-ok border-t-ok/25 font-semibold tracking-tight",
     alert:
-      "font-mono-tech bg-rose-50/90 text-rose-700 border-rose-200/80 dark:bg-rose-500/12 dark:text-rose-300 dark:border-rose-500/25 font-semibold tracking-tight",
+      "font-mono-tech bg-t-crit-bg text-t-crit border-t-crit/25 font-semibold tracking-tight",
   }
 
   const dotColors = {
-    primary: "bg-[#1D4ED8] dark:bg-[#3B82F6]",
+    primary: "bg-t-accent",
     secondary: "bg-slate-400",
-    success: "bg-emerald-500",
-    warning: "bg-amber-500",
-    error: "bg-rose-500",
-    danger: "bg-rose-500",
-    info: "bg-sky-500",
-    purple: "bg-indigo-500",
+    success: "bg-t-ok",
+    warning: "bg-t-warn",
+    error: "bg-t-crit",
+    danger: "bg-t-crit",
+    info: "bg-t-accent",
+    purple: "bg-t-purple",
     outline: "bg-slate-400",
-    cyber: "bg-[#1D4ED8] dark:bg-[#3B82F6]",
-    live: "bg-emerald-500",
-    alert: "bg-rose-500",
+    cyber: "bg-t-accent",
+    live: "bg-t-ok",
+    alert: "bg-t-crit",
   }
 
   const sizeStyles = {

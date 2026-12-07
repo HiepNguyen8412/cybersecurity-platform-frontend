@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" class="dark">
 
 <head>
   <meta charset="UTF-8" />
@@ -12,32 +12,15 @@
   <meta name="theme-color" content="#1a1c23" />
   <title>CyberPath — Học Viện An Ninh Mạng &amp; Phòng Thí Nghiệm Thực Hành</title>
 
-  <!-- Instant 2-Theme Resolver: Pentest_security Dark (default) & Light -->
   <script>
-    (function () {
-      try {
-        var rawTheme = localStorage.getItem("cyber_theme");
-        var savedTheme = rawTheme === "light" ? "light" : "dark";
-        if (rawTheme === "cyberpunk") {
-          localStorage.setItem("cyber_theme", "dark");
-        }
-        var root = document.documentElement;
-        root.classList.remove("light", "dark", "cyberpunk");
-        if (savedTheme === "dark") {
-          root.classList.add("dark");
-          root.setAttribute("data-theme", "dark");
-          root.style.colorScheme = "dark";
-        } else {
-          root.classList.add("light");
-          root.setAttribute("data-theme", "light");
-          root.style.colorScheme = "light";
-        }
-        var themeColorMeta = document.querySelector('meta[name="theme-color"]');
-        if (themeColorMeta) {
-          themeColorMeta.setAttribute("content", savedTheme === "dark" ? "#1a1c23" : "#ffffff");
-        }
-      } catch (e) { }
-    })();
+    // Resolve the saved preference before the initial paint.
+    try {
+      const mode = localStorage.getItem("cyber_theme")
+      const light = mode === "light" || (mode === "system" && !matchMedia("(prefers-color-scheme: dark)").matches)
+      document.documentElement.className = light ? "light" : "dark"
+      document.documentElement.dataset.theme = light ? "light" : "dark"
+      document.querySelector('meta[name="theme-color"]').content = light ? "#ffffff" : "#1a1c23"
+    } catch { /* The document defaults to dark. */ }
   </script>
 
   <style>
@@ -65,7 +48,7 @@
       align-items: center;
       justify-content: center;
       z-index: 999999;
-      font-family: var(--font-sans, system-ui, sans-serif);
+      font-family: "Inter", system-ui, sans-serif;
       user-select: none;
       will-change: opacity, transform;
       transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1),

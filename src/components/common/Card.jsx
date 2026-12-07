@@ -12,13 +12,13 @@ export function Card({
 }) {
   const variantStyles = {
     default: "cyber-card",
-    flat: "bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.09] shadow-2xs",
+    flat: "bg-t-surface border border-t-border shadow-2xs",
     interactive:
-      "cyber-card hover:border-[#1D4ED8]/50 dark:hover:border-[#3B82F6]/50 transition-all duration-200 cursor-pointer",
+      "cyber-card hover:border-t-accent-hover/50 transition-all duration-200 cursor-pointer",
     focal: "cyber-card-focal",
     subtle:
-      "bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#EFEDE7] dark:border-white/[0.06]",
-    terminal: "cyber-terminal text-[#F1F5F9]",
+      "bg-t-surface-2 border border-t-border",
+    terminal: "cyber-terminal text-[#c9d2e3]",
   }
 
   const paddingStyles = {
@@ -49,7 +49,7 @@ export function CardHeader({ children, className = "", ...props }) {
 export function CardTitle({ children, className = "", as: Component = "h3", ...props }) {
   return (
     <Component
-      className={`text-base font-semibold leading-tight text-[#0F172A] dark:text-[#F1F5F9] tracking-tight ${className}`.trim()}
+      className={`text-base font-semibold leading-tight text-t-text tracking-tight ${className}`.trim()}
       {...props}
     >
       {children}
@@ -60,7 +60,7 @@ export function CardTitle({ children, className = "", as: Component = "h3", ...p
 export function CardDescription({ children, className = "", ...props }) {
   return (
     <p
-      className={`text-sm text-[#475569] dark:text-[#94A3B8] leading-normal ${className}`.trim()}
+      className={`text-sm text-t-text-3 leading-normal ${className}`.trim()}
       {...props}
     >
       {children}
@@ -71,7 +71,7 @@ export function CardDescription({ children, className = "", ...props }) {
 export function CardContent({ children, className = "", ...props }) {
   return (
     <div
-      className={`text-sm text-[#475569] dark:text-[#94A3B8] ${className}`.trim()}
+      className={`text-sm text-t-text-3 ${className}`.trim()}
       {...props}
     >
       {children}
@@ -82,7 +82,7 @@ export function CardContent({ children, className = "", ...props }) {
 export function CardFooter({ children, className = "", ...props }) {
   return (
     <div
-      className={`mt-4 pt-4 border-t border-[#EFEDE7] dark:border-white/[0.06] flex items-center justify-between text-sm ${className}`.trim()}
+      className={`mt-4 pt-4 border-t border-t-border flex items-center justify-between text-sm ${className}`.trim()}
       {...props}
     >
       {children}

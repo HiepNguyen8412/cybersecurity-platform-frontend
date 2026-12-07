@@ -16,20 +16,20 @@ export function LearningPathCard({ paths = [], className = "" }) {
   return (
     <Card
       variant="default"
-      className={`overflow-hidden bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] ${className}`.trim()}
+      className={`overflow-hidden bg-t-surface border border-t-border ${className}`.trim()}
     >
       <div className="space-y-4">
         {/* Tiêu đề khối */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-[#EFEDE7] dark:border-white/[0.06]">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-t-border">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-500/12 text-[#1D4ED8] dark:text-[#38BDF8] border border-blue-200/80 dark:border-blue-500/25">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-t-accent-bg text-t-accent border border-t-accent/25">
               <Compass className="h-4 w-4 stroke-[1.9]" aria-hidden="true" />
             </div>
             <div>
-              <h2 className="font-serif-editorial text-lg font-medium text-[#0F172A] dark:text-[#F1F5F9] tracking-tight leading-tight">
+              <h2 className="font-serif-editorial text-lg font-medium text-t-text tracking-tight leading-tight">
                 Lộ trình chuyên môn hiện tại
               </h2>
-              <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+              <p className="text-[11px] text-t-text-3">
                 Khung đào tạo chuẩn hóa theo vị trí công việc NIST NICE
               </p>
             </div>
@@ -37,7 +37,7 @@ export function LearningPathCard({ paths = [], className = "" }) {
 
           <Link
             to="/learning-paths"
-            className="text-xs font-medium text-[#1D4ED8] dark:text-[#38BDF8] hover:underline inline-flex items-center gap-1 transition-colors self-start sm:self-auto"
+            className="text-xs font-medium text-t-accent hover:underline inline-flex items-center gap-1 transition-colors self-start sm:self-auto"
           >
             <span>Xem toàn bộ lộ trình</span>
             <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -66,8 +66,8 @@ export function LearningPathCard({ paths = [], className = "" }) {
                     px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer select-none border
                     ${
                       isSelected
-                        ? "bg-[#0F172A] dark:bg-[#F1F5F9] text-white dark:text-[#0B0E14] border-[#0F172A] dark:border-[#F1F5F9] font-semibold"
-                        : "bg-[#FAF9F6] dark:bg-[#161C2A] text-[#475569] dark:text-[#94A3B8] border-[#E5E2DC] dark:border-white/[0.08] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]"
+                        ? "bg-t-selected text-t-accent border-t-accent font-semibold"
+                        : "bg-t-bg dark:bg-t-surface-2 text-t-text-3 border-t-border hover:text-t-text"
                     }
                   `.trim()}
                 >
@@ -77,8 +77,8 @@ export function LearningPathCard({ paths = [], className = "" }) {
                       <span
                         className={`h-1.5 w-1.5 rounded-full ${
                           isSelected
-                            ? "bg-emerald-400 dark:bg-emerald-600"
-                            : "bg-[#1D4ED8] dark:bg-[#38BDF8]"
+                            ? "bg-t-ok"
+                            : "bg-t-accent"
                         }`}
                         aria-hidden="true"
                       />
@@ -91,12 +91,12 @@ export function LearningPathCard({ paths = [], className = "" }) {
         )}
 
         {/* Nội dung lộ trình đang chọn */}
-        <div className="rounded-xl border border-[#E5E2DC] dark:border-white/[0.08] bg-[#FAF9F6] dark:bg-[#161C2A] p-4 space-y-3.5">
+        <div className="rounded-xl border border-t-border bg-t-bg dark:bg-t-surface-2 p-4 space-y-3.5">
           {/* Tên lộ trình & % hoàn thành */}
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-1.5">
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="font-serif-editorial text-lg font-medium text-[#0F172A] dark:text-[#F1F5F9] tracking-tight">
+                <h3 className="font-serif-editorial text-lg font-medium text-t-text tracking-tight">
                   {activePath.title}
                 </h3>
                 {activePath.isCurrent ? (
@@ -109,16 +109,16 @@ export function LearningPathCard({ paths = [], className = "" }) {
                   </Badge>
                 )}
               </div>
-              <p className="text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed max-w-2xl">
+              <p className="text-xs text-t-text-3 leading-relaxed max-w-2xl">
                 {activePath.description}
               </p>
             </div>
 
             <div className="text-right shrink-0">
-              <span className="text-xl sm:text-2xl font-bold font-mono-tech text-[#1D4ED8] dark:text-[#38BDF8] tabular-nums">
+              <span className="text-xl sm:text-2xl font-bold font-mono-tech text-t-accent tabular-nums">
                 <CountUp key={`path-${activePath.id}-${activePath.progress || 0}`} end={activePath.progress || 0} suffix="%" duration={900} />
               </span>
-              <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8] font-medium">
+              <p className="text-[10px] text-t-text-3 font-medium">
                 Hoàn tất
               </p>
             </div>
@@ -132,11 +132,11 @@ export function LearningPathCard({ paths = [], className = "" }) {
               variant="primary"
               size="md"
               label={`Tiến độ lộ trình ${activePath.title || ""}`}
-              className="[&_[role=progressbar]]:bg-[#ECE9E2] dark:[&_[role=progressbar]]:bg-white/[0.08] [&>div:first-child]:sr-only"
+              className="[&_[role=progressbar]]:bg-t-surface-2 dark:[&_[role=progressbar]]:bg-white/[0.08] [&>div:first-child]:sr-only"
             />
 
-            <div className="flex items-center justify-between gap-2 text-xs text-[#64748B] dark:text-[#94A3B8] font-medium flex-wrap">
-              <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+            <div className="flex items-center justify-between gap-2 text-xs text-t-text-3 font-medium flex-wrap">
+              <span className="font-semibold text-t-text">
                 {activePath.currentStage}
               </span>
               <span className="font-mono-tech text-[11px]">
@@ -146,17 +146,17 @@ export function LearningPathCard({ paths = [], className = "" }) {
           </div>
 
           {/* Thông số cấu trúc lộ trình */}
-          <div className="grid grid-cols-3 gap-2 pt-2.5 border-t border-[#E5E2DC] dark:border-white/[0.06] text-center sm:text-left font-mono-tech">
-            <div className="flex items-center sm:justify-start justify-center gap-1.5 text-xs text-[#475569] dark:text-[#94A3B8]">
-              <Layers className="h-3.5 w-3.5 text-[#64748B] shrink-0" aria-hidden="true" />
+          <div className="grid grid-cols-3 gap-2 pt-2.5 border-t border-t-border text-center sm:text-left font-mono-tech">
+            <div className="flex items-center sm:justify-start justify-center gap-1.5 text-xs text-t-text-3">
+              <Layers className="h-3.5 w-3.5 text-t-text-3 shrink-0" aria-hidden="true" />
               <span>{activePath.modulesCount || 12} học phần</span>
             </div>
-            <div className="flex items-center sm:justify-start justify-center gap-1.5 text-xs text-[#475569] dark:text-[#94A3B8]">
-              <FlaskConical className="h-3.5 w-3.5 text-[#64748B] shrink-0" aria-hidden="true" />
+            <div className="flex items-center sm:justify-start justify-center gap-1.5 text-xs text-t-text-3">
+              <FlaskConical className="h-3.5 w-3.5 text-t-text-3 shrink-0" aria-hidden="true" />
               <span>{activePath.labsCount || 20} phòng Lab</span>
             </div>
-            <div className="flex items-center sm:justify-start justify-center gap-1.5 text-xs text-[#475569] dark:text-[#94A3B8]">
-              <Clock className="h-3.5 w-3.5 text-[#64748B] shrink-0" aria-hidden="true" />
+            <div className="flex items-center sm:justify-start justify-center gap-1.5 text-xs text-t-text-3">
+              <Clock className="h-3.5 w-3.5 text-t-text-3 shrink-0" aria-hidden="true" />
               <span>{activePath.estimatedHours || "18 giờ"}</span>
             </div>
           </div>
@@ -164,7 +164,7 @@ export function LearningPathCard({ paths = [], className = "" }) {
           {/* Danh sách chặng đào tạo */}
           {activePath.stages && activePath.stages.length > 0 && (
             <div className="pt-1">
-              <p className="text-[11px] font-semibold font-mono-tech text-[#64748B] dark:text-[#94A3B8] uppercase tracking-wider mb-2">
+              <p className="text-[11px] font-semibold font-mono-tech text-t-text-3 uppercase tracking-wider mb-2">
                 Các chặng trong lộ trình
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
@@ -179,10 +179,10 @@ export function LearningPathCard({ paths = [], className = "" }) {
                         p-2.5 rounded-lg border text-left transition-colors
                         ${
                           isDone
-                            ? "bg-emerald-50/80 dark:bg-emerald-500/10 border-emerald-200/80 dark:border-emerald-500/25 text-emerald-900 dark:text-emerald-200"
+                            ? "bg-t-ok-bg border-t-ok/25 text-t-ok"
                             : isCurrent
-                              ? "bg-blue-50/90 dark:bg-blue-500/12 border-blue-200 dark:border-blue-500/30 text-[#0F172A] dark:text-[#F1F5F9]"
-                              : "bg-white dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.06] text-[#64748B] dark:text-[#94A3B8]"
+                              ? "bg-t-accent-bg border-t-accent/25 dark:border-t-accent/30 text-t-text"
+                              : "bg-t-surface border-t-border text-t-text-3"
                         }
                       `.trim()}
                     >
@@ -190,13 +190,13 @@ export function LearningPathCard({ paths = [], className = "" }) {
                         <span>CHẶNG {stage.id}</span>
                         {isDone && (
                           <CheckCircle2
-                            className="h-3 w-3 text-emerald-600 dark:text-emerald-400"
+                            className="h-3 w-3 text-t-ok"
                             aria-hidden="true"
                           />
                         )}
                         {isCurrent && (
                           <span
-                            className="h-1.5 w-1.5 rounded-full bg-[#1D4ED8] dark:bg-[#38BDF8]"
+                            className="h-1.5 w-1.5 rounded-full bg-t-accent"
                             aria-hidden="true"
                           />
                         )}
@@ -213,7 +213,7 @@ export function LearningPathCard({ paths = [], className = "" }) {
 
           {/* Nút điều hướng */}
           <div className="flex items-center justify-between gap-3 pt-2">
-            <span className="text-xs text-[#64748B] dark:text-[#94A3B8] hidden sm:inline-block">
+            <span className="text-xs text-t-text-3 hidden sm:inline-block">
               Định hướng đạt chuẩn năng lực Chuyên viên Phân tích An ninh mạng.
             </span>
 

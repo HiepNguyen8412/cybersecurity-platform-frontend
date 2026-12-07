@@ -582,7 +582,7 @@ function renderInlineSegments(text, keyPrefix) {
   return parts.map((part, idx) => {
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
       return (
-        <strong key={`${keyPrefix}-b-${idx}`} className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+        <strong key={`${keyPrefix}-b-${idx}`} className="font-semibold text-t-text">
           {part.slice(2, -2)}
         </strong>
       )
@@ -591,7 +591,7 @@ function renderInlineSegments(text, keyPrefix) {
       return (
         <code
           key={`${keyPrefix}-c-${idx}`}
-          className="font-mono-tech text-[12px] px-1.5 py-0.5 rounded bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#1D4ED8] dark:text-[#38BDF8]"
+          className="font-mono-tech text-[12px] px-1.5 py-0.5 rounded bg-t-surface-2 border border-t-border text-t-accent"
         >
           {part.slice(1, -1)}
         </code>
@@ -672,13 +672,13 @@ function StructuredMarkdownBody({ content }) {
   }
 
   return (
-    <div className="space-y-3 text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+    <div className="space-y-3 text-sm text-t-text-3 leading-relaxed">
       {blocks.map((block, index) => {
         if (block.type === "h3") {
           return (
             <h4
               key={index}
-              className="font-serif-editorial text-lg font-medium text-[#0F172A] dark:text-[#F1F5F9] pt-1 border-b border-[#EFEDE7] dark:border-white/[0.06] pb-1.5"
+              className="font-serif-editorial text-lg font-medium text-t-text pt-1 border-b border-t-border pb-1.5"
             >
               {renderInlineSegments(block.text, `h3-${index}`)}
             </h4>
@@ -688,7 +688,7 @@ function StructuredMarkdownBody({ content }) {
           return (
             <h5
               key={index}
-              className="font-sans text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9] pt-1"
+              className="font-sans text-sm font-semibold text-t-text pt-1"
             >
               {renderInlineSegments(block.text, `h4-${index}`)}
             </h5>
@@ -698,7 +698,7 @@ function StructuredMarkdownBody({ content }) {
           return (
             <div
               key={index}
-              className="pl-3.5 py-2 pr-3 border-l-2 border-[#1D4ED8] dark:border-[#38BDF8] bg-[#FAF9F6] dark:bg-[#161C2A] rounded-r-lg text-xs text-[#475569] dark:text-[#94A3B8]"
+              className="pl-3.5 py-2 pr-3 border-l-2 border-t-accent bg-t-bg dark:bg-t-surface-2 rounded-r-lg text-xs text-t-text-3"
             >
               {renderInlineSegments(block.text, `q-${index}`)}
             </div>
@@ -708,7 +708,7 @@ function StructuredMarkdownBody({ content }) {
           return (
             <div
               key={index}
-              className="rounded-lg bg-[#0F172A] dark:bg-[#080B10] border border-[#1E293B] dark:border-white/[0.08] overflow-hidden"
+              className="rounded-lg bg-[#0d1119] border border-t-border overflow-hidden"
             >
               {block.lang && (
                 <div className="px-3 py-1.5 border-b border-white/[0.08] text-[10px] font-mono-tech uppercase tracking-wider text-slate-400">
@@ -723,7 +723,7 @@ function StructuredMarkdownBody({ content }) {
         }
         if (block.type === "ul") {
           return (
-            <ul key={index} className="space-y-1.5 pl-4 list-disc marker:text-[#1D4ED8] dark:marker:text-[#38BDF8]">
+            <ul key={index} className="space-y-1.5 pl-4 list-disc marker:text-t-accent">
               {block.items.map((item, itemIdx) => (
                 <li key={itemIdx}>{renderInlineSegments(item, `ul-${index}-${itemIdx}`)}</li>
               ))}
@@ -732,7 +732,7 @@ function StructuredMarkdownBody({ content }) {
         }
         if (block.type === "ol") {
           return (
-            <ol key={index} className="space-y-1.5 pl-5 list-decimal marker:font-mono-tech marker:text-xs marker:text-[#1D4ED8] dark:marker:text-[#38BDF8]">
+            <ol key={index} className="space-y-1.5 pl-5 list-decimal marker:font-mono-tech marker:text-xs marker:text-t-accent">
               {block.items.map((item, itemIdx) => (
                 <li key={itemIdx}>{renderInlineSegments(item, `ol-${index}-${itemIdx}`)}</li>
               ))}
@@ -976,23 +976,23 @@ export function SecurityWorkbench() {
   const showFallbackBanner = !isAuthenticated || currentExecutionMode === "fallback"
 
   return (
-    <div className="w-full bg-[#FAF9F6] dark:bg-[#0B0E14] text-[#0F172A] dark:text-[#F1F5F9] transition-colors duration-200 py-10 sm:py-14">
+    <div className="w-full bg-t-bg text-t-text transition-colors duration-200 py-10 sm:py-14">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
         {/* ====================================================================
             TIÊU ĐỀ BÀN NGHIÊN CỨU HỌC THUẬT
            ==================================================================== */}
-        <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[#E5E2DC] dark:border-white/[0.08]">
+        <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-t-border">
           <div className="space-y-3 max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] font-mono-tech text-[11px] uppercase tracking-[0.12em] text-[#1D4ED8] dark:text-[#38BDF8]">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-t-surface-2 border border-t-border font-mono-tech text-[11px] uppercase tracking-[0.12em] text-t-accent">
               <Cpu className="h-3.5 w-3.5" strokeWidth={1.75} />
               <span>TRẠM NGHIÊN CỨU AI BẢO MẬT // v2</span>
             </div>
 
-            <h1 className="font-serif-editorial text-3xl sm:text-4xl lg:text-[2.65rem] font-medium tracking-[-0.02em] leading-[1.12] text-[#0F172A] dark:text-[#F1F5F9]">
+            <h1 className="page-title">
               Bàn Nghiên Cứu &amp; Kiểm Toán Bảo Mật AI
             </h1>
 
-            <p className="font-sans text-sm sm:text-base text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+            <p className="font-sans text-sm sm:text-base text-t-text-3 leading-relaxed">
               Không gian thực nghiệm đa mô hình tích hợp bộ định tuyến AI Security Router: kiểm toán mã nguồn tĩnh, truy vết nhật ký SOC, tình báo CVE, mô hình hóa STRIDE/ATT&amp;CK và đối thoại Socratic.
             </p>
           </div>
@@ -1001,13 +1001,13 @@ export function SecurityWorkbench() {
             <div
               className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border font-mono-tech text-xs ${
                 isAuthenticated
-                  ? "bg-emerald-50 dark:bg-emerald-500/12 border-emerald-200 dark:border-emerald-500/25 text-emerald-700 dark:text-emerald-300"
-                  : "bg-[#F3F1EC] dark:bg-[#161C2A] border-[#E5E2DC] dark:border-white/[0.08] text-[#475569] dark:text-[#94A3B8]"
+                  ? "bg-t-ok-bg border-t-ok/25 text-t-ok"
+                  : "bg-t-surface-2 border-t-border text-t-text-3"
               }`}
             >
               <span
                 className={`h-2 w-2 rounded-full ${
-                  isAuthenticated ? "bg-emerald-500" : "bg-amber-500"
+                  isAuthenticated ? "bg-t-ok" : "bg-t-warn"
                 }`}
               />
               <span>
@@ -1023,9 +1023,9 @@ export function SecurityWorkbench() {
 
             <Link
               to="/labs"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] hover:border-[#1D4ED8] dark:hover:border-[#3B82F6] text-xs font-medium text-[#0F172A] dark:text-[#F1F5F9] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-t-surface border border-t-border hover:border-t-accent-hover text-xs font-medium text-t-text transition-colors"
             >
-              <Terminal className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-[#38BDF8]" />
+              <Terminal className="h-3.5 w-3.5 text-t-accent" />
               <span>Phòng Lab Sandbox</span>
             </Link>
           </div>
@@ -1035,16 +1035,16 @@ export function SecurityWorkbench() {
             BIỂU NGỮ HỌC THUẬT (GUEST / FALLBACK) HOẶC CẢNH BÁO GUARDRAIL
            ==================================================================== */}
         {showFallbackBanner && (
-          <div className="rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="rounded-xl bg-t-surface-2 border border-t-border px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start sm:items-center gap-3">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] text-[#1D4ED8] dark:text-[#38BDF8]">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-t-surface border border-t-border text-t-accent">
                 <BookOpen className="h-4 w-4" strokeWidth={1.75} />
               </div>
               <div className="space-y-0.5">
-                <p className="text-xs sm:text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+                <p className="text-xs sm:text-sm font-medium text-t-text">
                   Chế độ Phân Tích Mẫu Học Thuật — Đăng nhập để chạy suy luận AI Backend trực tiếp
                 </p>
-                <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
+                <p className="text-xs text-t-text-3">
                   Hệ thống tự động sử dụng bộ phân tích heuristic chuẩn hóa (SQLi, XSS, SSRF/IMDS, Log4Shell, STRIDE) khi chưa đăng nhập hoặc máy chủ AI tạm gián đoạn.
                 </p>
               </div>
@@ -1053,7 +1053,7 @@ export function SecurityWorkbench() {
             {!isAuthenticated && (
               <Link
                 to="/login"
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] text-white text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-t-accent hover:bg-t-accent-hover text-white text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
               >
                 <LogIn className="h-3.5 w-3.5" />
                 <span>Đăng nhập ngay</span>
@@ -1067,15 +1067,15 @@ export function SecurityWorkbench() {
             role="alert"
             className={`rounded-xl border px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
               guardrailAlert.kind === "PROMPT_INJECTION"
-                ? "bg-rose-50 dark:bg-rose-500/12 border-rose-200 dark:border-rose-500/30 text-rose-900 dark:text-rose-200"
-                : "bg-amber-50 dark:bg-amber-500/12 border-amber-200 dark:border-amber-500/30 text-amber-900 dark:text-amber-200"
+                ? "bg-t-crit-bg border-t-crit/25 dark:border-t-crit/30 text-t-crit"
+                : "bg-t-warn-bg border-t-warn/25 dark:border-t-warn/30 text-t-warn"
             }`}
           >
             <div className="flex items-start gap-3">
               {guardrailAlert.kind === "PROMPT_INJECTION" ? (
-                <ShieldAlert className="h-5 w-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                <ShieldAlert className="h-5 w-5 text-t-crit shrink-0 mt-0.5" />
               ) : (
-                <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                <AlertTriangle className="h-5 w-5 text-t-warn shrink-0 mt-0.5" />
               )}
               <div className="space-y-1">
                 <p className="text-xs sm:text-sm font-semibold">{guardrailAlert.title}</p>
@@ -1092,7 +1092,7 @@ export function SecurityWorkbench() {
                   recordTabResult(tabId, fallbackRes, "fallback", guardrailAlert.pendingChatMsg)
                   setGuardrailAlert(null)
                 }}
-                className="px-3.5 py-2 rounded-lg bg-white dark:bg-[#121722] border border-amber-300 dark:border-amber-500/40 text-xs font-semibold text-amber-900 dark:text-amber-200 hover:bg-amber-100/70 dark:hover:bg-[#161C2A] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                className="px-3.5 py-2 rounded-lg bg-t-surface border border-t-warn/25 dark:border-t-warn/40 text-xs font-semibold text-t-warn hover:bg-t-warn-bg dark:hover:bg-t-hover whitespace-nowrap shrink-0 cursor-pointer transition-colors"
               >
                 Chạy Phân tích Mẫu Cục bộ
               </button>
@@ -1123,13 +1123,13 @@ export function SecurityWorkbench() {
                 }}
                 className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border text-xs sm:text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   isActive
-                    ? "bg-[#1D4ED8] dark:bg-[#2563EB] text-white border-[#1D4ED8] dark:border-[#3B82F6] font-semibold"
-                    : "bg-white dark:bg-[#121722] text-[#475569] dark:text-[#94A3B8] border-[#E5E2DC] dark:border-white/[0.08] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:bg-[#F3F1EC] dark:hover:bg-[#161C2A]"
+                    ? "bg-t-accent text-white border-t-accent font-semibold"
+                    : "bg-t-surface text-t-text-3 border-t-border hover:text-t-text hover:bg-t-hover"
                 }`}
               >
                 <span
                   className={`font-mono-tech text-[10px] ${
-                    isActive ? "text-blue-100" : "text-[#64748B] dark:text-[#64748B]"
+                    isActive ? "text-blue-100" : "text-t-text-3"
                   }`}
                 >
                   {tab.code}
@@ -1146,15 +1146,15 @@ export function SecurityWorkbench() {
            ==================================================================== */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* CỘT TRÁI: VÙNG NHẬP LIỆU & MẪU NGHIÊN CỨU */}
-          <section className="lg:col-span-6 rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] p-5 sm:p-6 space-y-5">
-            <div className="space-y-1.5 border-b border-[#EFEDE7] dark:border-white/[0.06] pb-4">
-              <div className="font-mono-tech text-[11px] uppercase tracking-[0.12em] text-[#1D4ED8] dark:text-[#38BDF8]">
+          <section className="lg:col-span-6 rounded-xl bg-t-surface border border-t-border p-5 sm:p-6 space-y-5">
+            <div className="space-y-1.5 border-b border-t-border pb-4">
+              <div className="font-mono-tech text-[11px] uppercase tracking-[0.12em] text-t-accent">
                 {currentTabMeta.code} // ĐẦU VÀO THỰC NGHIỆM
               </div>
-              <h2 className="font-serif-editorial text-xl sm:text-2xl font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+              <h2 className="font-serif-editorial text-xl sm:text-2xl font-medium text-t-text">
                 {currentTabMeta.label}
               </h2>
-              <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8]">
+              <p className="text-xs sm:text-sm text-t-text-3">
                 {currentTabMeta.subtitle}
               </p>
             </div>
@@ -1165,7 +1165,7 @@ export function SecurityWorkbench() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <label
                     htmlFor="workbench-audit-language"
-                    className="font-mono-tech text-[11px] uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]"
+                    className="font-mono-tech text-[11px] uppercase tracking-wider text-t-text-3"
                   >
                     Ngôn ngữ đích (Target Language)
                   </label>
@@ -1174,7 +1174,7 @@ export function SecurityWorkbench() {
                     name="auditLanguage"
                     value={auditLanguage}
                     onChange={(e) => setAuditLanguage(e.target.value)}
-                    className="sm:w-64 rounded-lg border border-[#E5E2DC] dark:border-white/[0.12] bg-[#FAF9F6] dark:bg-[#161C2A] px-3 py-2 text-xs font-medium text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+                    className="sm:w-64 rounded-lg border border-t-border bg-t-bg dark:bg-t-surface-2 px-3 py-2 text-xs font-medium text-t-text focus:outline-none focus:border-t-accent"
                   >
                     {AUDIT_LANGUAGES.map((lang) => (
                       <option key={lang.value} value={lang.value}>
@@ -1185,7 +1185,7 @@ export function SecurityWorkbench() {
                 </div>
 
                 <div className="space-y-2">
-                  <span className="block font-mono-tech text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
+                  <span className="block font-mono-tech text-[10px] uppercase tracking-wider text-t-text-3">
                     Mẫu mã nguồn chứa lỗ hổng điển hình:
                   </span>
                   <div className="flex flex-wrap gap-1.5">
@@ -1198,7 +1198,7 @@ export function SecurityWorkbench() {
                           setAuditCode(preset.code)
                           setGuardrailAlert(null)
                         }}
-                        className="px-2.5 py-1 rounded-md border border-[#E5E2DC] dark:border-white/[0.08] bg-[#FAF9F6] dark:bg-[#161C2A] hover:border-[#1D4ED8] dark:hover:border-[#3B82F6] text-[11px] font-mono-tech text-[#0F172A] dark:text-[#F1F5F9] transition-colors cursor-pointer"
+                        className="px-2.5 py-1 rounded-md border border-t-border bg-t-bg dark:bg-t-surface-2 hover:border-t-accent-hover text-[11px] font-mono-tech text-t-text transition-colors cursor-pointer"
                       >
                         {preset.label}
                       </button>
@@ -1210,11 +1210,11 @@ export function SecurityWorkbench() {
                   <div className="flex items-center justify-between">
                     <label
                       htmlFor="workbench-audit-code"
-                      className="font-mono-tech text-[11px] uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]"
+                      className="font-mono-tech text-[11px] uppercase tracking-wider text-t-text-3"
                     >
                       Mã nguồn kiểm toán
                     </label>
-                    <span className="font-mono-tech text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                    <span className="font-mono-tech text-[11px] text-t-text-3">
                       {lineCount} dòng · {auditCode.length} ký tự
                     </span>
                   </div>
@@ -1231,7 +1231,7 @@ export function SecurityWorkbench() {
                       }
                     }}
                     placeholder="Dán đoạn mã nguồn Java, JavaScript, Python, SQL hoặc C cần phân tích lỗ hổng..."
-                    className="w-full rounded-xl border border-[#E5E2DC] dark:border-white/[0.12] bg-[#FAF9F6] dark:bg-[#0B0E14] p-3.5 font-mono-tech text-xs leading-relaxed text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6] resize-y"
+                    className="w-full rounded-xl border border-t-border bg-t-bg p-3.5 font-mono-tech text-xs leading-relaxed text-t-text placeholder:text-t-text-3 focus:outline-none focus:border-t-accent resize-y"
                   />
                 </div>
               </div>
@@ -1241,7 +1241,7 @@ export function SecurityWorkbench() {
             {activeTab === "logs" && (
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <span className="block font-mono-tech text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
+                  <span className="block font-mono-tech text-[10px] uppercase tracking-wider text-t-text-3">
                     Tập nhật ký tấn công mẫu (HTTP / WAF / Sysmon):
                   </span>
                   <div className="flex flex-wrap gap-1.5">
@@ -1253,7 +1253,7 @@ export function SecurityWorkbench() {
                           setLogContent(preset.content)
                           setGuardrailAlert(null)
                         }}
-                        className="px-2.5 py-1 rounded-md border border-[#E5E2DC] dark:border-white/[0.08] bg-[#FAF9F6] dark:bg-[#161C2A] hover:border-[#1D4ED8] dark:hover:border-[#3B82F6] text-[11px] font-mono-tech text-[#0F172A] dark:text-[#F1F5F9] transition-colors cursor-pointer"
+                        className="px-2.5 py-1 rounded-md border border-t-border bg-t-bg dark:bg-t-surface-2 hover:border-t-accent-hover text-[11px] font-mono-tech text-t-text transition-colors cursor-pointer"
                       >
                         {preset.label}
                       </button>
@@ -1265,11 +1265,11 @@ export function SecurityWorkbench() {
                   <div className="flex items-center justify-between">
                     <label
                       htmlFor="workbench-log-content"
-                      className="font-mono-tech text-[11px] uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]"
+                      className="font-mono-tech text-[11px] uppercase tracking-wider text-t-text-3"
                     >
                       Dòng sự kiện nhật ký (Raw Telemetry)
                     </label>
-                    <span className="font-mono-tech text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                    <span className="font-mono-tech text-[11px] text-t-text-3">
                       {logContent ? logContent.split(/\r?\n/).filter(Boolean).length : 0} sự kiện
                     </span>
                   </div>
@@ -1286,7 +1286,7 @@ export function SecurityWorkbench() {
                       }
                     }}
                     placeholder="Dán nhật ký Nginx/Apache Access Log, Firewall hoặc Windows Sysmon Event..."
-                    className="w-full rounded-xl border border-[#E5E2DC] dark:border-white/[0.12] bg-[#FAF9F6] dark:bg-[#0B0E14] p-3.5 font-mono-tech text-xs leading-relaxed text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6] resize-y"
+                    className="w-full rounded-xl border border-t-border bg-t-bg p-3.5 font-mono-tech text-xs leading-relaxed text-t-text placeholder:text-t-text-3 focus:outline-none focus:border-t-accent resize-y"
                   />
                 </div>
               </div>
@@ -1296,7 +1296,7 @@ export function SecurityWorkbench() {
             {activeTab === "cve" && (
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <span className="block font-mono-tech text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
+                  <span className="block font-mono-tech text-[10px] uppercase tracking-wider text-t-text-3">
                     Lỗ hổng trọng yếu thường tra cứu:
                   </span>
                   <div className="flex flex-wrap gap-2">
@@ -1312,12 +1312,12 @@ export function SecurityWorkbench() {
                           }}
                           className={`px-3 py-1.5 rounded-lg border text-left transition-colors cursor-pointer ${
                             selected
-                              ? "bg-[#1D4ED8]/10 dark:bg-[#3B82F6]/15 border-[#1D4ED8] dark:border-[#3B82F6] text-[#1D4ED8] dark:text-[#38BDF8]"
-                              : "bg-[#FAF9F6] dark:bg-[#161C2A] border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] hover:border-[#1D4ED8] dark:hover:border-[#3B82F6]"
+                              ? "bg-t-accent/10 dark:bg-t-accent/15 border-t-accent text-t-accent"
+                              : "bg-t-bg dark:bg-t-surface-2 border-t-border text-t-text hover:border-t-accent-hover"
                           }`}
                         >
                           <div className="font-mono-tech text-xs font-semibold">{chip.id}</div>
-                          <div className="font-sans text-[10px] text-[#64748B] dark:text-[#94A3B8]">
+                          <div className="font-sans text-[10px] text-t-text-3">
                             {chip.tag}
                           </div>
                         </button>
@@ -1329,7 +1329,7 @@ export function SecurityWorkbench() {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="workbench-cve-id"
-                    className="block font-mono-tech text-[11px] uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]"
+                    className="block font-mono-tech text-[11px] uppercase tracking-wider text-t-text-3"
                   >
                     Mã định danh CVE (CVE Identifier)
                   </label>
@@ -1346,7 +1346,7 @@ export function SecurityWorkbench() {
                       }
                     }}
                     placeholder="VD: CVE-2021-44228"
-                    className="w-full rounded-xl border border-[#E5E2DC] dark:border-white/[0.12] bg-[#FAF9F6] dark:bg-[#0B0E14] px-4 py-3 font-mono-tech text-sm text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+                    className="w-full rounded-xl border border-t-border bg-t-bg px-4 py-3 font-mono-tech text-sm text-t-text placeholder:text-t-text-3 focus:outline-none focus:border-t-accent"
                   />
                 </div>
               </div>
@@ -1356,7 +1356,7 @@ export function SecurityWorkbench() {
             {activeTab === "threat" && (
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <span className="block font-mono-tech text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
+                  <span className="block font-mono-tech text-[10px] uppercase tracking-wider text-t-text-3">
                     Kịch bản kiến trúc mẫu:
                   </span>
                   <div className="flex flex-col gap-1.5">
@@ -1368,7 +1368,7 @@ export function SecurityWorkbench() {
                           setThreatTopic(preset)
                           setGuardrailAlert(null)
                         }}
-                        className="text-left px-3 py-2 rounded-lg border border-[#E5E2DC] dark:border-white/[0.08] bg-[#FAF9F6] dark:bg-[#161C2A] hover:border-[#1D4ED8] dark:hover:border-[#3B82F6] text-xs text-[#0F172A] dark:text-[#F1F5F9] transition-colors cursor-pointer"
+                        className="text-left px-3 py-2 rounded-lg border border-t-border bg-t-bg dark:bg-t-surface-2 hover:border-t-accent-hover text-xs text-t-text transition-colors cursor-pointer"
                       >
                         {preset}
                       </button>
@@ -1379,7 +1379,7 @@ export function SecurityWorkbench() {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="workbench-threat-topic"
-                    className="block font-mono-tech text-[11px] uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]"
+                    className="block font-mono-tech text-[11px] uppercase tracking-wider text-t-text-3"
                   >
                     Mô tả Hệ thống / Chủ đề Mô hình hóa
                   </label>
@@ -1396,7 +1396,7 @@ export function SecurityWorkbench() {
                       }
                     }}
                     placeholder="Mô tả thành phần hạ tầng, luồng dữ liệu, giao thức xác thực để lập ma trận STRIDE & ATT&CK..."
-                    className="w-full rounded-xl border border-[#E5E2DC] dark:border-white/[0.12] bg-[#FAF9F6] dark:bg-[#0B0E14] p-3.5 text-xs sm:text-sm leading-relaxed text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6] resize-y"
+                    className="w-full rounded-xl border border-t-border bg-t-bg p-3.5 text-xs sm:text-sm leading-relaxed text-t-text placeholder:text-t-text-3 focus:outline-none focus:border-t-accent resize-y"
                   />
                 </div>
               </div>
@@ -1409,7 +1409,7 @@ export function SecurityWorkbench() {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <label
                       htmlFor="workbench-chat-provider"
-                      className="font-mono-tech text-[11px] uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]"
+                      className="font-mono-tech text-[11px] uppercase tracking-wider text-t-text-3"
                     >
                       Chọn Mô hình Suy luận (AI Provider)
                     </label>
@@ -1418,7 +1418,7 @@ export function SecurityWorkbench() {
                       name="chatProvider"
                       value={chatProvider}
                       onChange={(e) => setChatProvider(e.target.value)}
-                      className="sm:w-64 rounded-lg border border-[#E5E2DC] dark:border-white/[0.12] bg-[#FAF9F6] dark:bg-[#161C2A] px-3 py-2 text-xs font-medium text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+                      className="sm:w-64 rounded-lg border border-t-border bg-t-bg dark:bg-t-surface-2 px-3 py-2 text-xs font-medium text-t-text focus:outline-none focus:border-t-accent"
                     >
                       {CHAT_PROVIDERS.map((p) => (
                         <option key={p.id} value={p.id}>
@@ -1428,13 +1428,13 @@ export function SecurityWorkbench() {
                     </select>
                   </div>
 
-                  <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] px-3 py-2 rounded-lg bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#EFEDE7] dark:border-white/[0.06]">
+                  <p className="text-[11px] text-t-text-3 px-3 py-2 rounded-lg bg-t-bg dark:bg-t-surface-2 border border-t-border">
                     {CHAT_PROVIDERS.find((p) => p.id === chatProvider)?.description}
                   </p>
                 </div>
 
                 <div className="space-y-2">
-                  <span className="block font-mono-tech text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
+                  <span className="block font-mono-tech text-[10px] uppercase tracking-wider text-t-text-3">
                     Câu hỏi Socratic gợi mở:
                   </span>
                   <div className="flex flex-col gap-1.5">
@@ -1446,7 +1446,7 @@ export function SecurityWorkbench() {
                           setChatMessage(q)
                           runAnalysis("chat", { message: q, provider: chatProvider })
                         }}
-                        className="text-left px-3 py-2 rounded-lg border border-[#E5E2DC] dark:border-white/[0.08] bg-[#FAF9F6] dark:bg-[#161C2A] hover:border-[#1D4ED8] dark:hover:border-[#3B82F6] text-xs text-[#0F172A] dark:text-[#F1F5F9] transition-colors cursor-pointer"
+                        className="text-left px-3 py-2 rounded-lg border border-t-border bg-t-bg dark:bg-t-surface-2 hover:border-t-accent-hover text-xs text-t-text transition-colors cursor-pointer"
                       >
                         {q}
                       </button>
@@ -1457,7 +1457,7 @@ export function SecurityWorkbench() {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="workbench-chat-message"
-                    className="block font-mono-tech text-[11px] uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]"
+                    className="block font-mono-tech text-[11px] uppercase tracking-wider text-t-text-3"
                   >
                     Câu hỏi Nghiên cứu
                   </label>
@@ -1474,13 +1474,13 @@ export function SecurityWorkbench() {
                       }
                     }}
                     placeholder="Đặt câu hỏi về nguyên lý giao thức, cơ chế tấn công hoặc cách phòng vệ sâu..."
-                    className="w-full rounded-xl border border-[#E5E2DC] dark:border-white/[0.12] bg-[#FAF9F6] dark:bg-[#0B0E14] p-3.5 text-xs sm:text-sm leading-relaxed text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6] resize-y"
+                    className="w-full rounded-xl border border-t-border bg-t-bg p-3.5 text-xs sm:text-sm leading-relaxed text-t-text placeholder:text-t-text-3 focus:outline-none focus:border-t-accent resize-y"
                   />
                 </div>
 
                 {chatHistory.length > 0 && (
-                  <div className="pt-2 border-t border-[#EFEDE7] dark:border-white/[0.06] space-y-2">
-                    <span className="font-mono-tech text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
+                  <div className="pt-2 border-t border-t-border space-y-2">
+                    <span className="font-mono-tech text-[10px] uppercase tracking-wider text-t-text-3">
                       Nhật ký đối thoại phiên hiện tại ({chatHistory.length})
                     </span>
                     <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
@@ -1492,13 +1492,13 @@ export function SecurityWorkbench() {
                             setResultsByTab((prev) => ({ ...prev, chat: item.response }))
                             setExecutionModeByTab((prev) => ({ ...prev, chat: item.mode }))
                           }}
-                          className="w-full text-left px-3 py-2 rounded-lg bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] hover:border-[#1D4ED8] dark:hover:border-[#3B82F6] text-xs transition-colors cursor-pointer"
+                          className="w-full text-left px-3 py-2 rounded-lg bg-t-bg dark:bg-t-surface-2 border border-t-border hover:border-t-accent-hover text-xs transition-colors cursor-pointer"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9] truncate">
+                            <span className="font-medium text-t-text truncate">
                               {item.question}
                             </span>
-                            <span className="font-mono-tech text-[10px] uppercase text-[#1D4ED8] dark:text-[#38BDF8] shrink-0">
+                            <span className="font-mono-tech text-[10px] uppercase text-t-accent shrink-0">
                               {item.provider}
                             </span>
                           </div>
@@ -1511,9 +1511,9 @@ export function SecurityWorkbench() {
             )}
 
             {/* THANH THỰC THI HÀNH ĐỘNG */}
-            <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-[#EFEDE7] dark:border-white/[0.06]">
-              <span className="font-mono-tech text-[11px] text-[#64748B] dark:text-[#94A3B8]">
-                Mẹo: Nhấn <kbd className="px-1.5 py-0.5 rounded bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08]">Ctrl + Enter</kbd> để chạy nhanh
+            <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-t-border">
+              <span className="font-mono-tech text-[11px] text-t-text-3">
+                Mẹo: Nhấn <kbd className="px-1.5 py-0.5 rounded bg-t-surface-2 border border-t-border">Ctrl + Enter</kbd> để chạy nhanh
               </span>
 
               <div className="flex items-center gap-2">
@@ -1524,7 +1524,7 @@ export function SecurityWorkbench() {
                       setResultsByTab((prev) => ({ ...prev, [activeTab]: null }))
                       setGuardrailAlert(null)
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E5E2DC] dark:border-white/[0.08] text-xs font-medium text-[#475569] dark:text-[#94A3B8] hover:bg-[#F3F1EC] dark:hover:bg-[#161C2A] cursor-pointer transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-t-border text-xs font-medium text-t-text-3 hover:bg-t-hover cursor-pointer transition-colors"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     <span>Xóa kết quả</span>
@@ -1535,7 +1535,7 @@ export function SecurityWorkbench() {
                   type="button"
                   disabled={isAnalyzing}
                   onClick={() => runAnalysis(activeTab)}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-t-accent hover:bg-t-accent-hover disabled:opacity-60 text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
                 >
                   {isAnalyzing ? (
                     <>
@@ -1560,37 +1560,37 @@ export function SecurityWorkbench() {
           </section>
 
           {/* CỘT PHẢI: TRÌNH HIỂN THỊ KẾT QUẢ CHUẨN AiResponse */}
-          <section className="lg:col-span-6 rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] p-5 sm:p-6 min-h-[520px] flex flex-col">
+          <section className="lg:col-span-6 rounded-xl bg-t-surface border border-t-border p-5 sm:p-6 min-h-[520px] flex flex-col">
             {isAnalyzing ? (
               <div className="space-y-4" aria-busy="true">
-                <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#EFEDE7] dark:border-white/[0.06]">
-                  <span className="inline-flex items-center gap-2 font-mono-tech text-xs text-[#1D4ED8] dark:text-[#38BDF8]">
+                <div className="flex items-center justify-between gap-2 pb-4 border-b border-t-border">
+                  <span className="inline-flex items-center gap-2 font-mono-tech text-xs text-t-accent">
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     <span>Đang tổng hợp phân tích từ AI Router...</span>
                   </span>
-                  <div className="h-5 w-24 rounded bg-[#F3F1EC] dark:bg-[#161C2A]" />
+                  <div className="h-5 w-24 rounded bg-t-surface-2" />
                 </div>
-                <div className="h-7 w-3/4 rounded bg-[#F3F1EC] dark:bg-[#161C2A]" />
+                <div className="h-7 w-3/4 rounded bg-t-surface-2" />
                 <div className="space-y-2 pt-2">
-                  <div className="h-4 w-full rounded bg-[#F3F1EC] dark:bg-[#161C2A]" />
-                  <div className="h-4 w-5/6 rounded bg-[#F3F1EC] dark:bg-[#161C2A]" />
-                  <div className="h-4 w-2/3 rounded bg-[#F3F1EC] dark:bg-[#161C2A]" />
+                  <div className="h-4 w-full rounded bg-t-surface-2" />
+                  <div className="h-4 w-5/6 rounded bg-t-surface-2" />
+                  <div className="h-4 w-2/3 rounded bg-t-surface-2" />
                 </div>
-                <div className="h-32 w-full rounded-lg bg-[#F3F1EC] dark:bg-[#161C2A]" />
-                <div className="h-24 w-full rounded-lg bg-[#F3F1EC] dark:bg-[#161C2A]" />
+                <div className="h-32 w-full rounded-lg bg-t-surface-2" />
+                <div className="h-24 w-full rounded-lg bg-t-surface-2" />
               </div>
             ) : currentResult ? (
               <div className="space-y-5 flex-1">
                 {/* Thanh Telemetry AiResponse */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#EFEDE7] dark:border-white/[0.06]">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-t-border">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#1D4ED8]/10 dark:bg-[#3B82F6]/15 border border-[#1D4ED8]/20 dark:border-[#3B82F6]/30 font-mono-tech text-[11px] font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-t-accent/10 dark:bg-t-accent/15 border border-t-accent/20 dark:border-t-accent/30 font-mono-tech text-[11px] font-semibold text-t-accent">
                       {currentResult.provider || "AI_ROUTER"}
                     </span>
-                    <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] font-mono-tech text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-t-surface-2 border border-t-border font-mono-tech text-[11px] text-t-text-3">
                       {currentResult.modelName || "Standard Model"}
                     </span>
-                    <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#FAF9F6] dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.08] font-mono-tech text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                    <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-t-bg border border-t-border font-mono-tech text-[11px] text-t-text-3">
                       <Clock className="h-3 w-3" />
                       {currentResult.processingTimeMs ?? 0} ms
                     </span>
@@ -1600,8 +1600,8 @@ export function SecurityWorkbench() {
                     <span
                       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-mono-tech font-medium ${
                         currentResult.source === "LIVE_AI"
-                          ? "bg-emerald-50 dark:bg-emerald-500/12 border-emerald-200 dark:border-emerald-500/25 text-emerald-700 dark:text-emerald-300"
-                          : "bg-amber-50 dark:bg-amber-500/12 border-amber-200 dark:border-amber-500/25 text-amber-800 dark:text-amber-300"
+                          ? "bg-t-ok-bg border-t-ok/25 text-t-ok"
+                          : "bg-t-warn-bg border-t-warn/25 text-t-warn"
                       }`}
                     >
                       {currentResult.source === "LIVE_AI"
@@ -1614,11 +1614,11 @@ export function SecurityWorkbench() {
                     <button
                       type="button"
                       onClick={handleCopyReport}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#E5E2DC] dark:border-white/[0.08] bg-[#FAF9F6] dark:bg-[#161C2A] hover:border-[#1D4ED8] dark:hover:border-[#3B82F6] text-[11px] font-medium text-[#0F172A] dark:text-[#F1F5F9] cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-t-border bg-t-bg dark:bg-t-surface-2 hover:border-t-accent-hover text-[11px] font-medium text-t-text cursor-pointer transition-colors"
                     >
                       {copiedReport ? (
                         <>
-                          <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                          <Check className="h-3.5 w-3.5 text-t-ok" />
                           <span>Đã sao chép</span>
                         </>
                       ) : (
@@ -1633,15 +1633,15 @@ export function SecurityWorkbench() {
 
                 {/* Tiêu đề báo cáo */}
                 <div>
-                  <h3 className="font-serif-editorial text-xl sm:text-2xl font-medium text-[#0F172A] dark:text-[#F1F5F9] leading-snug">
+                  <h3 className="font-serif-editorial text-xl sm:text-2xl font-medium text-t-text leading-snug">
                     {currentResult.title}
                   </h3>
                 </div>
 
                 {/* Danh sách phát hiện trọng tâm (keyFindings[]) */}
                 {Array.isArray(currentResult.keyFindings) && currentResult.keyFindings.length > 0 && (
-                  <div className="rounded-xl bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] p-4 space-y-2.5">
-                    <div className="flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-wider text-[#1D4ED8] dark:text-[#38BDF8]">
+                  <div className="rounded-xl bg-t-bg dark:bg-t-surface-2 border border-t-border p-4 space-y-2.5">
+                    <div className="flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-wider text-t-accent">
                       <Info className="h-3.5 w-3.5" />
                       <span>Phát hiện Trọng tâm ({currentResult.keyFindings.length})</span>
                     </div>
@@ -1649,9 +1649,9 @@ export function SecurityWorkbench() {
                       {currentResult.keyFindings.map((finding, idx) => (
                         <li
                           key={idx}
-                          className="flex items-start gap-2.5 text-xs sm:text-sm text-[#0F172A] dark:text-[#F1F5F9] leading-relaxed"
+                          className="flex items-start gap-2.5 text-xs sm:text-sm text-t-text leading-relaxed"
                         >
-                          <span className="font-mono-tech text-[11px] font-semibold text-[#1D4ED8] dark:text-[#38BDF8] mt-0.5 shrink-0">
+                          <span className="font-mono-tech text-[11px] font-semibold text-t-accent mt-0.5 shrink-0">
                             0{idx + 1}
                           </span>
                           <span>{finding}</span>
@@ -1670,8 +1670,8 @@ export function SecurityWorkbench() {
 
                 {/* Khuyến nghị phòng thủ (recommendations[]) */}
                 {Array.isArray(currentResult.recommendations) && currentResult.recommendations.length > 0 && (
-                  <div className="rounded-xl bg-emerald-50/60 dark:bg-emerald-500/8 border border-emerald-200/80 dark:border-emerald-500/25 p-4 space-y-2.5">
-                    <div className="flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                  <div className="rounded-xl bg-t-ok-bg dark:bg-t-ok/8 border border-t-ok/25 p-4 space-y-2.5">
+                    <div className="flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-wider text-t-ok">
                       <ShieldCheck className="h-3.5 w-3.5" />
                       <span>Khuyến nghị Khắc phục &amp; Kiểm soát ({currentResult.recommendations.length})</span>
                     </div>
@@ -1679,9 +1679,9 @@ export function SecurityWorkbench() {
                       {currentResult.recommendations.map((rec, idx) => (
                         <li
                           key={idx}
-                          className="flex items-start gap-2 text-xs sm:text-sm text-[#0F172A] dark:text-[#F1F5F9] leading-relaxed"
+                          className="flex items-start gap-2 text-xs sm:text-sm text-t-text leading-relaxed"
                         >
-                          <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                          <CheckCircle2 className="h-4 w-4 text-t-ok shrink-0 mt-0.5" />
                           <span>{rec}</span>
                         </li>
                       ))}
@@ -1693,23 +1693,23 @@ export function SecurityWorkbench() {
               /* TRẠNG THÁI CHỜ (EMPTY STATE CÓ HÀNH ĐỘNG RÕ RÀNG) */
               <div className="flex-1 flex flex-col justify-between">
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between pb-4 border-b border-[#EFEDE7] dark:border-white/[0.06]">
-                    <span className="font-mono-tech text-[11px] uppercase tracking-[0.12em] text-[#64748B] dark:text-[#94A3B8]">
+                  <div className="flex items-center justify-between pb-4 border-b border-t-border">
+                    <span className="font-mono-tech text-[11px] uppercase tracking-[0.12em] text-t-text-3">
                       TRÌNH HIỂN THỊ KẾT QUẢ AI // CHỜ LỆNH
                     </span>
-                    <span className="font-mono-tech text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                    <span className="font-mono-tech text-[11px] text-t-text-3">
                       Cấu trúc: AiResponse v1
                     </span>
                   </div>
 
                   <div className="py-10 px-4 text-center space-y-4 max-w-md mx-auto">
-                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#1D4ED8] dark:text-[#38BDF8]">
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-t-surface-2 border border-t-border text-t-accent">
                       <Cpu className="h-6 w-6" strokeWidth={1.6} />
                     </div>
-                    <h3 className="font-serif-editorial text-xl font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+                    <h3 className="font-serif-editorial text-xl font-medium text-t-text">
                       Sẵn sàng tiếp nhận dữ liệu phân tích
                     </h3>
-                    <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+                    <p className="text-xs sm:text-sm text-t-text-3 leading-relaxed">
                       Kết quả sẽ được cấu trúc thành 4 thành phần chuẩn hóa: Thông số mô hình, Phát hiện trọng tâm (<code className="font-mono-tech text-[11px]">keyFindings</code>), Giải phẫu kỹ thuật và Khuyến nghị vá lỗi (<code className="font-mono-tech text-[11px]">recommendations</code>).
                     </p>
                     <button
@@ -1723,30 +1723,30 @@ export function SecurityWorkbench() {
                           runAnalysis(activeTab)
                         }
                       }}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#F3F1EC] dark:bg-[#161C2A] hover:bg-[#ECE9E2] dark:hover:bg-[#1B2335] border border-[#E5E2DC] dark:border-white/[0.08] text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-t-surface-2 hover:bg-t-hover border border-t-border text-xs font-semibold text-t-text cursor-pointer transition-colors"
                     >
                       <span>Chạy thử ngay với dữ liệu mẫu hiện tại</span>
-                      <ArrowRight className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-[#38BDF8]" />
+                      <ArrowRight className="h-3.5 w-3.5 text-t-accent" />
                     </button>
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-[#EFEDE7] dark:border-white/[0.06] grid grid-cols-3 gap-3 text-center">
-                  <div className="p-2.5 rounded-lg bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#EFEDE7] dark:border-white/[0.06]">
-                    <div className="font-mono-tech text-[10px] text-[#64748B] dark:text-[#94A3B8]">BỘ LỌC AN TOÀN</div>
-                    <div className="font-sans text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] mt-0.5">
+                <div className="pt-4 border-t border-t-border grid grid-cols-3 gap-3 text-center">
+                  <div className="p-2.5 rounded-lg bg-t-bg dark:bg-t-surface-2 border border-t-border">
+                    <div className="font-mono-tech text-[10px] text-t-text-3">BỘ LỌC AN TOÀN</div>
+                    <div className="font-sans text-xs font-semibold text-t-text mt-0.5">
                       Chống Prompt Injection
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#EFEDE7] dark:border-white/[0.06]">
-                    <div className="font-mono-tech text-[10px] text-[#64748B] dark:text-[#94A3B8]">TIÊU CHUẨN</div>
-                    <div className="font-sans text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] mt-0.5">
+                  <div className="p-2.5 rounded-lg bg-t-bg dark:bg-t-surface-2 border border-t-border">
+                    <div className="font-mono-tech text-[10px] text-t-text-3">TIÊU CHUẨN</div>
+                    <div className="font-sans text-xs font-semibold text-t-text mt-0.5">
                       CWE · ATT&amp;CK
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#EFEDE7] dark:border-white/[0.06]">
-                    <div className="font-mono-tech text-[10px] text-[#64748B] dark:text-[#94A3B8]">NHẬT KÝ KIỂM TOÁN</div>
-                    <div className="font-sans text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] mt-0.5">
+                  <div className="p-2.5 rounded-lg bg-t-bg dark:bg-t-surface-2 border border-t-border">
+                    <div className="font-mono-tech text-[10px] text-t-text-3">NHẬT KÝ KIỂM TOÁN</div>
+                    <div className="font-sans text-xs font-semibold text-t-text mt-0.5">
                       Theo dõi Quota
                     </div>
                   </div>

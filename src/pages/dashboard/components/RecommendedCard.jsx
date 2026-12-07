@@ -55,8 +55,8 @@ export function RecommendedCard({ item, className = "" }) {
   return (
     <div
       className={`
-        group relative flex flex-col justify-between p-4.5 rounded-xl bg-white dark:bg-[#121722]
-        border border-[#E5E2DC] dark:border-white/[0.08] hover:border-[#1D4ED8]/45 dark:hover:border-[#3B82F6]/45
+        group relative flex flex-col justify-between p-4.5 rounded-xl bg-t-surface
+        border border-t-border hover:border-t-accent-hover/45
         shadow-2xs transition-colors ${className}
       `.trim()}
     >
@@ -69,8 +69,8 @@ export function RecommendedCard({ item, className = "" }) {
                 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border
                 ${
                   isLab
-                    ? "bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-500/12 dark:text-emerald-400 dark:border-emerald-500/25"
-                    : "bg-blue-50 text-[#1D4ED8] border-blue-200/80 dark:bg-blue-500/12 dark:text-[#38BDF8] dark:border-blue-500/25"
+                    ? "bg-t-ok-bg text-t-ok border-t-ok/25"
+                    : "bg-t-accent-bg text-t-accent border-t-accent/25"
                 }
               `}
               aria-hidden="true"
@@ -78,7 +78,7 @@ export function RecommendedCard({ item, className = "" }) {
               {isLab ? <FlaskConical className="h-3.5 w-3.5" /> : <BookOpen className="h-3.5 w-3.5" />}
             </span>
 
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8] font-mono-tech">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-t-text-3 font-mono-tech">
               {type}
             </span>
           </div>
@@ -90,27 +90,27 @@ export function RecommendedCard({ item, className = "" }) {
 
         {/* Tiêu đề & Mô tả */}
         <div className="space-y-1">
-          <h3 className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-snug group-hover:text-[#1D4ED8] dark:group-hover:text-[#38BDF8] transition-colors line-clamp-1">
+          <h3 className="text-sm font-semibold text-t-text leading-snug group-hover:text-t-accent-hover transition-colors line-clamp-1">
             {title}
           </h3>
-          <p className="text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed line-clamp-2">
+          <p className="text-xs text-t-text-3 leading-relaxed line-clamp-2">
             {description}
           </p>
         </div>
       </div>
 
       {/* Chân thẻ: Thời lượng & Điều hướng */}
-      <div className="mt-3.5 pt-3 border-t border-[#EFEDE7] dark:border-white/[0.06] flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1 text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8] font-mono-tech min-w-0">
+      <div className="mt-3.5 pt-3 border-t border-t-border flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1 text-[11px] font-medium text-t-text-3 font-mono-tech min-w-0">
           <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
           <span className="truncate">{duration}</span>
           {isStarted && !isCompleted && (
-            <span className="text-[#1D4ED8] dark:text-[#38BDF8] font-semibold ml-1 shrink-0">
+            <span className="text-t-accent font-semibold ml-1 shrink-0">
               • {progress}%
             </span>
           )}
           {isCompleted && (
-            <span className="text-emerald-700 dark:text-emerald-400 font-semibold ml-1 inline-flex items-center gap-0.5 shrink-0">
+            <span className="text-t-ok font-semibold ml-1 inline-flex items-center gap-0.5 shrink-0">
               <CheckCircle2 className="h-3 w-3" aria-hidden="true" /> Hoàn thành
             </span>
           )}

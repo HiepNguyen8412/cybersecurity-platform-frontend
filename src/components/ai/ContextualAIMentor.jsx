@@ -235,48 +235,48 @@ export function ContextualAIMentor({
   return (
     <div
       className={`
-        rounded-2xl border border-[#E5E2DC] dark:border-white/[0.08]
-        bg-white dark:bg-[#121722]
+        rounded-2xl border border-t-border
+        bg-t-surface
         ${compact ? "p-3 sm:p-3.5" : "p-4 sm:p-5"} shadow-xs
-        transition-colors duration-200 text-[#0F172A] dark:text-[#F1F5F9]
+        transition-colors duration-200 text-t-text
         ${className}
       `.trim()}
     >
       {/* Header: Editorial Intelligence branding */}
       <div className="flex items-start justify-between gap-2.5 mb-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#1D4ED8] dark:bg-[#2563EB] text-white border border-[#1E40AF]/20 dark:border-white/[0.12]">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-t-accent text-white border border-t-accent-hover/20 dark:border-t-border">
             <UserCheck className="h-4 w-4" strokeWidth={1.75} />
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F172A] dark:text-[#F1F5F9]">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-t-text">
                 SỔ TAY TÁC CHIẾN // SOC INTEL
               </h3>
               <span
                 className={`inline-flex items-center gap-1 text-[10px] font-mono-tech font-semibold px-2 py-0.5 rounded-full border whitespace-nowrap ${
                   headerModeIsLive
-                    ? "text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/12 border-emerald-200 dark:border-emerald-500/25"
-                    : "text-[#475569] dark:text-[#94A3B8] bg-[#F3F1EC] dark:bg-[#161C2A] border-[#E5E2DC] dark:border-white/[0.09]"
+                    ? "text-t-ok bg-t-ok-bg border-t-ok/25"
+                    : "text-t-text-3 bg-t-surface-2 border-t-border"
                 }`}
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
-                    headerModeIsLive ? "bg-emerald-500" : "bg-slate-400"
+                    headerModeIsLive ? "bg-t-ok" : "bg-slate-400"
                   }`}
                 />
                 {headerModeIsLive ? "Live AI" : "Tài liệu Tham khảo Tĩnh"}
               </span>
             </div>
-            <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] font-medium truncate mt-0.5">
+            <p className="text-[11px] text-t-text-3 font-medium truncate mt-0.5">
               Chủ đề:{" "}
-              <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">{topic}</span>
+              <span className="font-semibold text-t-text">{topic}</span>
             </p>
           </div>
         </div>
       </div>
 
-      <p className="text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed mb-3.5">
+      <p className="text-xs text-t-text-3 leading-relaxed mb-3.5">
         {contextDescription}
       </p>
 
@@ -295,12 +295,12 @@ export function ContextualAIMentor({
                 flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-left transition-colors cursor-pointer border select-none
                 ${
                   isCurrent
-                    ? "bg-[#1D4ED8]/10 dark:bg-[#3B82F6]/15 text-[#1D4ED8] dark:text-[#38BDF8] border-[#1D4ED8]/40 dark:border-[#3B82F6]/50 font-semibold"
-                    : "bg-[#FAF9F6] dark:bg-[#161C2A] text-[#0F172A] dark:text-[#F1F5F9] border-[#E5E2DC] dark:border-white/[0.08] hover:border-[#1D4ED8] dark:hover:border-[#3B82F6]"
+                    ? "bg-t-accent/10 dark:bg-t-accent/15 text-t-accent border-t-accent/40 dark:border-t-accent/50 font-semibold"
+                    : "bg-t-bg dark:bg-t-surface-2 text-t-text border-t-border hover:border-t-accent-hover"
                 }
               `.trim()}
             >
-              <Icon className="h-3.5 w-3.5 shrink-0 text-[#1D4ED8] dark:text-[#38BDF8]" />
+              <Icon className="h-3.5 w-3.5 shrink-0 text-t-accent" />
               <span className="truncate">{action.label}</span>
             </button>
           )
@@ -309,9 +309,9 @@ export function ContextualAIMentor({
 
       {/* Expanded Knowledge Panel */}
       {isExpanded && (
-        <div className="p-3.5 rounded-xl bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] space-y-2.5">
+        <div className="p-3.5 rounded-xl bg-t-bg dark:bg-t-surface-2 border border-t-border space-y-2.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-mono-tech font-bold uppercase tracking-wider text-[#1D4ED8] dark:text-[#38BDF8] flex items-center gap-1.5 min-w-0 truncate">
+            <span className="text-[11px] font-mono-tech font-bold uppercase tracking-wider text-t-accent flex items-center gap-1.5 min-w-0 truncate">
               <BookOpen className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">
                 {isLoading
@@ -322,7 +322,7 @@ export function ContextualAIMentor({
             <button
               type="button"
               onClick={() => setIsExpanded(false)}
-              className="p-1 text-[#64748B] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] cursor-pointer shrink-0"
+              className="p-1 text-t-text-3 hover:text-t-text cursor-pointer shrink-0"
               aria-label="Đóng"
             >
               <X className="h-3.5 w-3.5" />
@@ -333,8 +333,8 @@ export function ContextualAIMentor({
             <div
               className={`p-2.5 rounded-lg border text-[11px] flex items-start gap-2 ${
                 guardrailNotice.kind === "PROMPT_INJECTION"
-                  ? "bg-rose-50 dark:bg-rose-500/12 border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-200"
-                  : "bg-amber-50 dark:bg-amber-500/12 border-amber-200 dark:border-amber-500/30 text-amber-900 dark:text-amber-200"
+                  ? "bg-t-crit-bg border-t-crit/25 dark:border-t-crit/30 text-t-crit"
+                  : "bg-t-warn-bg border-t-warn/25 dark:border-t-warn/30 text-t-warn"
               }`}
             >
               {guardrailNotice.kind === "PROMPT_INJECTION" ? (
@@ -347,20 +347,20 @@ export function ContextualAIMentor({
           )}
 
           {isLoading ? (
-            <div className="flex items-center gap-2 py-2 text-xs text-[#475569] dark:text-[#94A3B8]">
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#1D4ED8] dark:text-[#38BDF8]" />
+            <div className="flex items-center gap-2 py-2 text-xs text-t-text-3">
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-t-accent" />
               <span>Đang tổng hợp hướng dẫn theo ngữ cảnh...</span>
             </div>
           ) : (
             responsePanel && (
               <>
-                <p className="text-xs text-[#0F172A] dark:text-[#F1F5F9] leading-relaxed whitespace-pre-line">
+                <p className="text-xs text-t-text leading-relaxed whitespace-pre-line">
                   {responsePanel.text}
                 </p>
 
                 {Array.isArray(responsePanel.keyFindings) &&
                   responsePanel.keyFindings.length > 0 && (
-                    <ul className="space-y-1 pl-4 list-disc text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                    <ul className="space-y-1 pl-4 list-disc text-[11px] text-t-text-3">
                       {responsePanel.keyFindings.slice(0, 3).map((finding, idx) => (
                         <li key={idx}>{finding}</li>
                       ))}
@@ -369,11 +369,11 @@ export function ContextualAIMentor({
 
                 {Array.isArray(responsePanel.recommendations) &&
                   responsePanel.recommendations.length > 0 && (
-                    <div className="pt-1 border-t border-[#EFEDE7] dark:border-white/[0.06] space-y-1">
+                    <div className="pt-1 border-t border-t-border space-y-1">
                       {responsePanel.recommendations.slice(0, 2).map((rec, idx) => (
                         <div
                           key={idx}
-                          className="flex items-start gap-1.5 text-[11px] text-emerald-700 dark:text-emerald-300"
+                          className="flex items-start gap-1.5 text-[11px] text-t-ok"
                         >
                           <CheckCircle2 className="h-3.5 w-3.5 shrink-0 mt-0.5" />
                           <span>{rec}</span>
@@ -383,12 +383,12 @@ export function ContextualAIMentor({
                   )}
 
                 {responsePanel.code && (
-                  <div className="p-2.5 rounded-lg bg-[#0F172A] dark:bg-[#080B10] border border-[#1E293B] dark:border-white/[0.08] font-mono-tech text-[11px] overflow-x-auto text-slate-100">
+                  <div className="p-2.5 rounded-lg bg-[#0d1119] border border-t-border font-mono-tech text-[11px] overflow-x-auto text-slate-100">
                     <pre className="m-0">{responsePanel.code}</pre>
                   </div>
                 )}
 
-                <div className="pt-1 flex items-center justify-between gap-2 text-[10px] font-mono-tech text-[#64748B] dark:text-[#94A3B8]">
+                <div className="pt-1 flex items-center justify-between gap-2 text-[10px] font-mono-tech text-t-text-3">
                   <span>
                     {responsePanel.mode === "live"
                       ? `${responsePanel.provider || "AI_ROUTER"} · ${responsePanel.processingTimeMs ?? 0} ms`
@@ -396,7 +396,7 @@ export function ContextualAIMentor({
                   </span>
                   <Link
                     to="/workbench"
-                    className="inline-flex items-center gap-1 font-sans text-[11px] font-medium text-[#1D4ED8] dark:text-[#38BDF8] hover:underline"
+                    className="inline-flex items-center gap-1 font-sans text-[11px] font-medium text-t-accent hover:underline"
                   >
                     <span>Mở AI Workbench</span>
                     <ArrowRight className="h-3 w-3" />
@@ -418,12 +418,12 @@ export function ContextualAIMentor({
           onChange={(e) => setCustomQuestion(e.target.value)}
           placeholder="Tra cứu mã lỗi, kỹ thuật bypass, rule..."
           aria-label="Tra cứu nhanh tình báo bảo mật"
-          className="flex-1 rounded-xl border border-[#E5E2DC] dark:border-white/[0.12] bg-[#FAF9F6] dark:bg-[#0B0E14] px-3 py-1.5 text-xs text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B] outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+          className="flex-1 rounded-xl border border-t-border bg-t-bg px-3 py-1.5 text-xs text-t-text placeholder:text-t-text-3 outline-none focus:border-t-accent"
         />
         <button
           type="submit"
           disabled={isLoading}
-          className="px-3 py-1.5 rounded-xl bg-[#1D4ED8] dark:bg-[#2563EB] hover:bg-[#1E40AF] dark:hover:bg-[#3B82F6] disabled:opacity-60 text-white text-xs font-semibold transition-colors cursor-pointer select-none shrink-0"
+          className="px-3 py-1.5 rounded-xl bg-t-accent hover:bg-t-accent-hover disabled:opacity-60 text-white text-xs font-semibold transition-colors cursor-pointer select-none shrink-0"
         >
           Tra cứu
         </button>

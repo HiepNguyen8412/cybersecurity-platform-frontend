@@ -75,49 +75,49 @@ export class ErrorBoundary extends Component {
       const { incidentId, showDetails, copied, error, errorInfo } = this.state
 
       return (
-        <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#0B0E14] flex items-center justify-center p-4 sm:p-6 text-[#0F172A] dark:text-[#F1F5F9] font-sans selection:bg-[#1D4ED8]/15 selection:text-[#1D4ED8] dark:selection:bg-[#3B82F6]/25 dark:selection:text-[#38BDF8] relative overflow-hidden">
+        <div className="min-h-screen bg-t-bg flex items-center justify-center p-4 sm:p-6 text-t-text font-sans selection:bg-t-accent/15 selection:text-t-accent dark:selection:bg-t-accent/25 relative overflow-hidden">
           {/* Nền lưới kỹ thuật tối giản */}
           <div
             className="fixed inset-0 cyber-ambient-grid pointer-events-none opacity-65"
             aria-hidden="true"
           />
 
-          <div className="relative z-10 max-w-lg w-full bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] rounded-2xl p-6 sm:p-8 shadow-lg text-center space-y-6 animate-in fade-in zoom-in-95 duration-200">
+          <div className="relative z-10 max-w-lg w-full bg-t-surface border border-t-border rounded-2xl p-6 sm:p-8 shadow-lg text-center space-y-6 animate-in fade-in zoom-in-95 duration-200">
             {/* Biểu tượng lá chắn bình tĩnh */}
-            <div className="w-14 h-14 rounded-xl bg-[#EFF6FF] dark:bg-[#3B82F6]/12 border border-[#BFDBFE] dark:border-[#3B82F6]/30 flex items-center justify-center mx-auto text-[#1D4ED8] dark:text-[#38BDF8]">
+            <div className="w-14 h-14 rounded-xl bg-t-accent-bg dark:bg-t-accent/12 border border-t-chip dark:border-t-accent/30 flex items-center justify-center mx-auto text-t-accent">
               <RiShieldCheckLine className="w-7 h-7" />
             </div>
 
             {/* Nội dung thông báo thân thiện */}
             <div className="space-y-3">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#1D4ED8] dark:text-[#93C5FD] text-[11px] font-mono-tech font-semibold tracking-wider uppercase">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-t-surface-2 border border-t-border text-t-accent text-[11px] font-mono-tech font-semibold tracking-wider uppercase">
                 <RiLifebuoyLine className="w-3.5 h-3.5" />
                 <span>Hỗ Trợ Sự Cố Nền Tảng</span>
               </div>
 
-              <h1 className="font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#0F172A] dark:text-[#F1F5F9] tracking-tight">
+              <h1 className="page-title">
                 Rất tiếc, đã có sự cố xảy ra
               </h1>
 
-              <p className="text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed max-w-md mx-auto">
+              <p className="text-sm text-t-text-3 leading-relaxed max-w-md mx-auto">
                 Trang này tạm thời không thể hiển thị nội dung. Dữ liệu tài khoản và tiến trình học tập của bạn hoàn toàn an toàn và đã được bảo lưu trên máy chủ.
               </p>
 
               {/* Mã tham chiếu sự cố */}
               <div className="pt-1 flex items-center justify-center gap-2">
-                <span className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                <span className="text-xs text-t-text-3">
                   Mã tham chiếu sự cố:
                 </span>
-                <span className="inline-block px-2.5 py-1 rounded-lg bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.09] font-mono-tech text-xs font-semibold text-[#1D4ED8] dark:text-[#38BDF8] select-all">
+                <span className="inline-block px-2.5 py-1 rounded-lg bg-t-surface-2 border border-t-border font-mono-tech text-xs font-semibold text-t-accent select-all">
                   #{incidentId}
                 </span>
               </div>
             </div>
 
             {/* Gợi ý khắc phục nhanh */}
-            <div className="bg-[#FAF9F6] dark:bg-[#0E131D] rounded-xl p-4 border border-[#E5E2DC] dark:border-white/[0.08] text-left text-xs text-[#475569] dark:text-[#94A3B8] space-y-2">
-              <p className="font-semibold text-[#0F172A] dark:text-[#F1F5F9] flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#1D4ED8] dark:bg-[#38BDF8]" aria-hidden="true" />
+            <div className="bg-t-bg dark:bg-t-surface rounded-xl p-4 border border-t-border text-left text-xs text-t-text-3 space-y-2">
+              <p className="font-semibold text-t-text flex items-center gap-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-t-accent" aria-hidden="true" />
                 Gợi ý khắc phục nhanh:
               </p>
               <ul className="list-disc list-inside space-y-1.5 pl-1">
@@ -132,11 +132,11 @@ export class ErrorBoundary extends Component {
             </div>
 
             {/* Chi tiết kỹ thuật thu gọn */}
-            <div className="border-t border-[#EFEDE7] dark:border-white/[0.08] pt-4 text-left">
+            <div className="border-t border-t-border pt-4 text-left">
               <button
                 type="button"
                 onClick={this.toggleDetails}
-                className="w-full flex items-center justify-between text-xs text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] transition-colors py-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] rounded"
+                className="w-full flex items-center justify-between text-xs text-t-text-3 hover:text-t-text transition-colors py-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-t-accent rounded"
               >
                 <span className="font-mono-tech">Chi tiết kỹ thuật (dành cho quản trị viên)</span>
                 {showDetails ? (
@@ -147,21 +147,21 @@ export class ErrorBoundary extends Component {
               </button>
 
               {showDetails && (
-                <div className="mt-3 p-3.5 rounded-xl bg-[#F3F1EC] dark:bg-[#080B10] border border-[#E5E2DC] dark:border-white/[0.08] text-left space-y-2.5 animate-in fade-in duration-150">
+                <div className="mt-3 p-3.5 rounded-xl bg-t-surface-2 dark:bg-[#0d1119] border border-t-border text-left space-y-2.5 animate-in fade-in duration-150">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-mono-tech text-rose-700 dark:text-amber-400 font-medium break-all">
+                    <span className="text-[11px] font-mono-tech text-t-crit dark:text-t-warn font-medium break-all">
                       {error?.name || "Lỗi giao diện"}: {error?.message || "Không xác định"}
                     </span>
                     <button
                       type="button"
                       onClick={this.copyDetails}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.1] hover:bg-[#FAF9F6] dark:hover:bg-[#1B2335] text-[10px] text-[#0F172A] dark:text-[#F1F5F9] transition-colors cursor-pointer shrink-0"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-t-surface dark:bg-t-surface-2 border border-t-border hover:bg-t-hover text-[10px] text-t-text transition-colors cursor-pointer shrink-0"
                       title="Sao chép lỗi để gửi hỗ trợ"
                     >
                       {copied ? (
                         <>
-                          <RiCheckLine className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                          <span className="text-emerald-700 dark:text-emerald-400">Đã sao chép</span>
+                          <RiCheckLine className="w-3.5 h-3.5 text-t-ok" />
+                          <span className="text-t-ok">Đã sao chép</span>
                         </>
                       ) : (
                         <>
@@ -173,7 +173,7 @@ export class ErrorBoundary extends Component {
                   </div>
 
                   {errorInfo?.componentStack && (
-                    <pre className="text-[10px] font-mono-tech text-[#475569] dark:text-[#94A3B8] max-h-36 overflow-y-auto whitespace-pre-wrap leading-tight bg-white dark:bg-[#0B0E14] p-2.5 rounded-lg border border-[#E5E2DC] dark:border-white/[0.06]">
+                    <pre className="text-[10px] font-mono-tech text-t-text-3 max-h-36 overflow-y-auto whitespace-pre-wrap leading-tight bg-t-surface dark:bg-t-bg p-2.5 rounded-lg border border-t-border">
                       {errorInfo.componentStack.trim()}
                     </pre>
                   )}
@@ -186,7 +186,7 @@ export class ErrorBoundary extends Component {
               <button
                 type="button"
                 onClick={this.handleReload}
-                className="flex-1 min-w-[130px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] text-white font-semibold text-xs shadow-xs transition-colors cursor-pointer"
+                className="flex-1 min-w-[130px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-t-accent hover:bg-t-accent-hover text-white font-semibold text-xs shadow-xs transition-colors cursor-pointer"
               >
                 <RiRefreshLine className="w-3.5 h-3.5" />
                 <span>Tải Lại Trang</span>
@@ -195,7 +195,7 @@ export class ErrorBoundary extends Component {
               <button
                 type="button"
                 onClick={this.handleGoHome}
-                className="flex-1 min-w-[130px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#F3F1EC] hover:bg-[#ECE9E2] dark:bg-[#161C2A] dark:hover:bg-[#1B2335] border border-[#E5E2DC] dark:border-white/[0.09] text-[#0F172A] dark:text-[#F1F5F9] font-medium text-xs transition-colors cursor-pointer"
+                className="flex-1 min-w-[130px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-t-surface-2 hover:bg-t-hover border border-t-border text-t-text font-medium text-xs transition-colors cursor-pointer"
               >
                 <RiHome4Line className="w-3.5 h-3.5" />
                 <span>Về Trang Chủ</span>
@@ -204,7 +204,7 @@ export class ErrorBoundary extends Component {
               <button
                 type="button"
                 onClick={this.handleGoBack}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:bg-[#F3F1EC] dark:hover:bg-[#161C2A] text-xs font-medium transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-t-text-3 hover:text-t-text hover:bg-t-hover text-xs font-medium transition-colors cursor-pointer"
                 title="Quay lại trang trước"
               >
                 <RiArrowLeftLine className="w-3.5 h-3.5" />

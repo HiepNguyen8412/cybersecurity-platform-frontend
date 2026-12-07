@@ -66,7 +66,7 @@ export function QuickHelpModal({ isOpen, onClose }) {
       to: "/labs",
       icon: FlaskConical,
       color:
-        "text-[#1D4ED8] dark:text-[#38BDF8] bg-[#EFF6FF] dark:bg-[#3B82F6]/12 border-[#BFDBFE] dark:border-[#3B82F6]/25",
+        "text-t-accent bg-t-accent-bg dark:bg-t-accent/12 border-t-chip dark:border-t-accent/25",
     },
     {
       label: "AI Research Workbench",
@@ -74,7 +74,7 @@ export function QuickHelpModal({ isOpen, onClose }) {
       to: "/workbench",
       icon: Cpu,
       color:
-        "text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/12 border-indigo-200 dark:border-indigo-500/25",
+        "text-t-purple bg-t-purple-bg border-t-purple/25",
     },
     {
       label: "Lộ Trình Chuyên Môn",
@@ -82,7 +82,7 @@ export function QuickHelpModal({ isOpen, onClose }) {
       to: "/learning-paths",
       icon: Compass,
       color:
-        "text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-500/12 border-sky-200 dark:border-sky-500/25",
+        "text-t-accent bg-t-accent-bg border-t-accent/25",
     },
     {
       label: "Giáo Trình Học Thuật",
@@ -90,7 +90,7 @@ export function QuickHelpModal({ isOpen, onClose }) {
       to: "/learning",
       icon: BookOpen,
       color:
-        "text-slate-700 dark:text-slate-300 bg-[#F3F1EC] dark:bg-[#161C2A] border-[#E5E2DC] dark:border-white/[0.1]",
+        "text-t-text-3 bg-t-surface-2 border-t-border",
     },
     {
       label: "Xác Thực Chứng Chỉ",
@@ -98,7 +98,7 @@ export function QuickHelpModal({ isOpen, onClose }) {
       to: "/verify",
       icon: BadgeCheck,
       color:
-        "text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/12 border-emerald-200 dark:border-emerald-500/25",
+        "text-t-ok bg-t-ok-bg border-t-ok/25",
     },
     {
       label: "Bảng Giá & Gói Cước",
@@ -106,7 +106,7 @@ export function QuickHelpModal({ isOpen, onClose }) {
       to: "/pricing",
       icon: CreditCard,
       color:
-        "text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/12 border-amber-200 dark:border-amber-500/25",
+        "text-t-warn bg-t-warn-bg border-t-warn/25",
     },
   ]
 
@@ -119,27 +119,27 @@ export function QuickHelpModal({ isOpen, onClose }) {
     >
       {/* Nền mờ hộp thoại */}
       <div
-        className="fixed inset-0 bg-[#0F172A]/55 dark:bg-black/75 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-black/55 dark:bg-black/75 backdrop-blur-xs transition-opacity"
         onClick={onClose}
         aria-hidden="true"
       />
 
       {/* Thẻ hộp thoại chính */}
-      <div className="relative w-full max-w-xl bg-white dark:bg-[#121722] rounded-2xl shadow-2xl dark:shadow-black/80 border border-[#E5E2DC] dark:border-white/[0.09] overflow-hidden z-10 flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-xl bg-t-surface rounded-2xl shadow-2xl dark:shadow-black/80 border border-t-border overflow-hidden z-10 flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200">
         {/* Đầu hộp thoại */}
-        <div className="p-5 sm:p-6 border-b border-[#E5E2DC] dark:border-white/[0.08] flex items-center justify-between bg-[#FAF9F6] dark:bg-[#0E131D]">
+        <div className="p-5 sm:p-6 border-b border-t-border flex items-center justify-between bg-t-bg dark:bg-t-surface">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1D4ED8] dark:bg-[#2563EB] text-white shrink-0">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-t-accent text-white shrink-0">
               <BookOpen className="h-5 w-5" strokeWidth={1.8} />
             </div>
             <div>
               <h2
                 id="help-modal-title"
-                className="font-serif-editorial text-xl font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-tight"
+                className="font-serif-editorial text-xl font-semibold text-t-text leading-tight"
               >
                 Trung Tâm Hỗ Trợ &amp; Lối Tắt Nhanh
               </h2>
-              <p className="text-xs text-[#475569] dark:text-[#94A3B8] mt-0.5">
+              <p className="text-xs text-t-text-3 mt-0.5">
                 Các câu hỏi thường gặp và hướng dẫn điều hướng nền tảng
               </p>
             </div>
@@ -148,7 +148,7 @@ export function QuickHelpModal({ isOpen, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:bg-[#F3F1EC] dark:hover:bg-[#161C2A] transition-colors cursor-pointer"
+            className="p-2 rounded-xl text-t-text-3 hover:text-t-text hover:bg-t-hover transition-colors cursor-pointer"
             aria-label="Đóng hộp thoại trợ giúp"
           >
             <X className="h-5 w-5" />
@@ -156,10 +156,10 @@ export function QuickHelpModal({ isOpen, onClose }) {
         </div>
 
         {/* Nội dung cuộn */}
-        <div className="p-5 sm:p-6 overflow-y-auto space-y-6 text-sm text-[#475569] dark:text-[#94A3B8]">
+        <div className="p-5 sm:p-6 overflow-y-auto space-y-6 text-sm text-t-text-3">
           {/* Phần 1: Lối tắt điều hướng */}
           <div>
-            <h3 className="text-[11px] font-mono-tech font-semibold uppercase tracking-[0.12em] text-[#64748B] dark:text-[#94A3B8] mb-3">
+            <h3 className="text-[11px] font-mono-tech font-semibold uppercase tracking-[0.12em] text-t-text-3 mb-3">
               LỐI TẮT TRUY CẬP NHANH
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -170,16 +170,16 @@ export function QuickHelpModal({ isOpen, onClose }) {
                     key={item.label}
                     to={item.to}
                     onClick={onClose}
-                    className="p-3 rounded-xl border border-[#E5E2DC] dark:border-white/[0.08] bg-white dark:bg-[#161C2A]/60 hover:border-[#1D4ED8]/45 dark:hover:border-[#3B82F6]/45 hover:bg-[#FAF9F6] dark:hover:bg-[#161C2A] transition-colors flex items-start gap-3 group cursor-pointer"
+                    className="p-3 rounded-xl border border-t-border bg-t-surface dark:bg-t-surface-2/60 hover:border-t-accent-hover/45 hover:bg-t-hover transition-colors flex items-start gap-3 group cursor-pointer"
                   >
                     <div className={`p-2 rounded-lg border shrink-0 ${item.color}`}>
                       <Icon className="h-4 w-4" strokeWidth={1.8} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9] group-hover:text-[#1D4ED8] dark:group-hover:text-[#38BDF8] transition-colors text-xs sm:text-sm truncate">
+                      <div className="font-semibold text-t-text group-hover:text-t-accent-hover transition-colors text-xs sm:text-sm truncate">
                         {item.label}
                       </div>
-                      <div className="text-[11px] text-[#64748B] dark:text-[#94A3B8] truncate">
+                      <div className="text-[11px] text-t-text-3 truncate">
                         {item.desc}
                       </div>
                     </div>
@@ -191,22 +191,22 @@ export function QuickHelpModal({ isOpen, onClose }) {
 
           {/* Phần 2: Câu hỏi thường gặp */}
           <div>
-            <h3 className="text-[11px] font-mono-tech font-semibold uppercase tracking-[0.12em] text-[#64748B] dark:text-[#94A3B8] mb-3">
+            <h3 className="text-[11px] font-mono-tech font-semibold uppercase tracking-[0.12em] text-t-text-3 mb-3">
               CÂU HỎI THƯỜNG GẶP
             </h3>
             <div className="space-y-2.5">
               {quickFaqs.map((faq, idx) => (
                 <div
                   key={idx}
-                  className="p-3.5 rounded-xl bg-[#FAF9F6] dark:bg-[#161C2A]/70 border border-[#E5E2DC] dark:border-white/[0.08] space-y-1 text-xs"
+                  className="p-3.5 rounded-xl bg-t-bg dark:bg-t-surface-2/70 border border-t-border space-y-1 text-xs"
                 >
-                  <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9] flex items-start gap-1.5">
-                    <span className="text-[#1D4ED8] dark:text-[#38BDF8] font-mono-tech shrink-0">
+                  <div className="font-semibold text-t-text flex items-start gap-1.5">
+                    <span className="text-t-accent font-mono-tech shrink-0">
                       Hỏi:
                     </span>
                     <span>{faq.q}</span>
                   </div>
-                  <p className="text-[#475569] dark:text-[#94A3B8] leading-relaxed pl-8">
+                  <p className="text-t-text-3 leading-relaxed pl-8">
                     {faq.a}
                   </p>
                   {faq.linkTo && (
@@ -214,7 +214,7 @@ export function QuickHelpModal({ isOpen, onClose }) {
                       <Link
                         to={faq.linkTo}
                         onClick={onClose}
-                        className="text-[11px] font-semibold text-[#1D4ED8] dark:text-[#38BDF8] hover:underline inline-flex items-center gap-1"
+                        className="text-[11px] font-semibold text-t-accent hover:underline inline-flex items-center gap-1"
                       >
                         {faq.linkText}
                       </Link>
@@ -226,19 +226,19 @@ export function QuickHelpModal({ isOpen, onClose }) {
           </div>
 
           {/* Phần 3: Liên hệ & Hỗ trợ */}
-          <div className="p-4 rounded-xl bg-[#EFF6FF] dark:bg-[#3B82F6]/10 border border-[#BFDBFE] dark:border-[#3B82F6]/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-4 rounded-xl bg-t-accent-bg dark:bg-t-accent/10 border border-t-chip dark:border-t-accent/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-0.5">
-              <div className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] flex items-center gap-1.5">
-                <MessageSquare className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-[#38BDF8]" />
+              <div className="text-xs font-semibold text-t-text flex items-center gap-1.5">
+                <MessageSquare className="h-3.5 w-3.5 text-t-accent" />
                 Bạn vẫn cần hỗ trợ kỹ thuật?
               </div>
-              <div className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
+              <div className="text-[11px] text-t-text-3">
                 Đội ngũ chuyên gia an ninh mạng và kỹ sư của chúng tôi luôn sẵn sàng giải đáp.
               </div>
             </div>
             <a
               href="mailto:support@cyberpath.io"
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] text-white font-semibold text-xs transition-colors shrink-0 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-t-accent hover:bg-t-accent-hover text-white font-semibold text-xs transition-colors shrink-0 cursor-pointer"
             >
               <Mail className="h-3.5 w-3.5" />
               <span>Liên Hệ Hỗ Trợ</span>
@@ -247,17 +247,17 @@ export function QuickHelpModal({ isOpen, onClose }) {
         </div>
 
         {/* Chân hộp thoại */}
-        <div className="py-3.5 px-6 bg-[#FAF9F6] dark:bg-[#0E131D] border-t border-[#E5E2DC] dark:border-white/[0.08] flex items-center justify-between text-xs text-[#64748B] dark:text-[#94A3B8] font-mono-tech">
+        <div className="py-3.5 px-6 bg-t-bg dark:bg-t-surface border-t border-t-border flex items-center justify-between text-xs text-t-text-3 font-mono-tech">
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
-            <span className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
+            <span className="h-2 w-2 rounded-full bg-t-ok" aria-hidden="true" />
+            <span className="text-[11px] text-t-text-3">
               Hệ Thống Thao Trường: Sẵn Sàng Hoạt Động
             </span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] cursor-pointer"
+            className="text-[11px] font-semibold text-t-text-3 hover:text-t-text cursor-pointer"
           >
             Đóng (ESC)
           </button>

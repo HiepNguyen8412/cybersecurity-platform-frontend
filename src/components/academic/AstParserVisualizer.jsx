@@ -296,25 +296,25 @@ export function AstParserVisualizer({
   return (
     <section
       aria-label="Trình phân tích từ vựng và cây cú pháp AST"
-      className={`rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] overflow-hidden shadow-xs ${className}`.trim()}
+      className={`rounded-xl bg-t-surface border border-t-border overflow-hidden shadow-xs ${className}`.trim()}
     >
       {/* Header Bar & Mode Switcher */}
       <div
         className={`${
           compact ? "px-4 py-3" : "px-5 py-3.5"
-        } bg-[#F3F1EC] dark:bg-[#161C2A] border-b border-[#E5E2DC] dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-3`}
+        } bg-t-surface-2 border-b border-t-border flex flex-wrap items-center justify-between gap-3`}
       >
         <div className="flex items-center gap-2.5 min-w-0">
           <Code2
-            className="h-4 w-4 text-[#1D4ED8] dark:text-[#38BDF8] shrink-0"
+            className="h-4 w-4 text-t-accent shrink-0"
             strokeWidth={1.6}
           />
           <div className="min-w-0">
-            <h3 className="font-mono-tech text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] tracking-tight truncate">
+            <h3 className="font-mono-tech text-xs font-semibold text-t-text tracking-tight truncate">
               LEXER &amp; AST ISOLATION INSPECTOR
             </h3>
             {!compact && (
-              <p className="font-sans text-[11px] text-[#475569] dark:text-[#94A3B8]">
+              <p className="font-sans text-[11px] text-t-text-3">
                 Quan sát ranh giới phân tách dữ liệu và cấu trúc thực thi trên trình phân tích cú pháp
               </p>
             )}
@@ -325,7 +325,7 @@ export function AstParserVisualizer({
         <div
           role="tablist"
           aria-label="Chọn loại lỗ hổng phân tích"
-          className="inline-flex items-center gap-1 p-1 rounded-lg bg-white dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.08]"
+          className="inline-flex items-center gap-1 p-1 rounded-lg bg-t-surface dark:bg-t-bg border border-t-border"
         >
           {[MODE_CONFIG.sqli, MODE_CONFIG.xss].map((item) => {
             const active = mode === item.id
@@ -339,8 +339,8 @@ export function AstParserVisualizer({
                 onClick={() => setMode(item.id)}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md font-mono-tech text-[11px] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   active
-                    ? "bg-[#1D4ED8] dark:bg-[#3B82F6] text-white font-semibold"
-                    : "text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]"
+                    ? "bg-t-accent text-white font-semibold"
+                    : "text-t-text-3 hover:text-t-text"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
@@ -358,7 +358,7 @@ export function AstParserVisualizer({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label
               htmlFor={inputId}
-              className="font-mono-tech text-[11px] uppercase tracking-wider text-[#475569] dark:text-[#94A3B8] font-medium"
+              className="font-mono-tech text-[11px] uppercase tracking-wider text-t-text-3 font-medium"
             >
               {activeConfig.inputLabel}
             </label>
@@ -367,8 +367,8 @@ export function AstParserVisualizer({
               <span
                 className={`inline-flex items-center gap-1.5 font-mono-tech text-[10px] font-semibold px-2.5 py-1 rounded border whitespace-nowrap ${
                   analysis.isVulnerable
-                    ? "bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30"
-                    : "bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30"
+                    ? "bg-t-crit-bg text-t-crit border-t-crit/25 dark:border-t-crit/30"
+                    : "bg-t-ok-bg text-t-ok border-t-ok/25 dark:border-t-ok/30"
                 }`}
               >
                 {analysis.isVulnerable ? (
@@ -389,7 +389,7 @@ export function AstParserVisualizer({
               <button
                 type="button"
                 onClick={handleReset}
-                className="inline-flex items-center gap-1 px-2 py-1 rounded border border-[#E5E2DC] dark:border-white/[0.08] bg-[#FAF9F6] dark:bg-[#0B0E14] text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] font-mono-tech text-[10px] whitespace-nowrap cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded border border-t-border bg-t-bg text-t-text-3 hover:text-t-text font-mono-tech text-[10px] whitespace-nowrap cursor-pointer transition-colors"
                 title="Khôi phục mẫu mặc định"
               >
                 <RotateCcw className="h-3 w-3 shrink-0" strokeWidth={1.6} />
@@ -405,12 +405,12 @@ export function AstParserVisualizer({
             value={currentPayload}
             onChange={(e) => handlePayloadChange(e.target.value)}
             placeholder={activeConfig.placeholder}
-            className="w-full px-3.5 py-2.5 rounded-lg bg-[#FAF9F6] dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.1] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6] font-mono-tech text-xs sm:text-sm text-[#0F172A] dark:text-[#F1F5F9]"
+            className="w-full px-3.5 py-2.5 rounded-lg bg-t-bg border border-t-border focus:outline-none focus:border-t-accent font-mono-tech text-xs sm:text-sm text-t-text"
           />
 
           {/* Preset Payloads */}
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-mono-tech text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8] mr-1">
+            <span className="font-mono-tech text-[10px] uppercase tracking-wider text-t-text-3 mr-1">
               Mẫu thử:
             </span>
             {activeConfig.presets.map((preset) => {
@@ -422,8 +422,8 @@ export function AstParserVisualizer({
                   onClick={() => handlePayloadChange(preset.value)}
                   className={`font-mono-tech text-[11px] px-2.5 py-1 rounded border whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     selected
-                      ? "bg-[#1D4ED8]/10 dark:bg-[#3B82F6]/15 text-[#1D4ED8] dark:text-[#38BDF8] border-[#1D4ED8]/40 dark:border-[#3B82F6]/40 font-semibold"
-                      : "bg-[#F3F1EC] dark:bg-[#161C2A] text-[#475569] dark:text-[#94A3B8] border-[#E5E2DC] dark:border-white/[0.08] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]"
+                      ? "bg-t-accent/10 dark:bg-t-accent/15 text-t-accent border-t-accent/40 font-semibold"
+                      : "bg-t-surface-2 text-t-text-3 border-t-border hover:text-t-text"
                   }`}
                 >
                   {preset.label}
@@ -434,18 +434,18 @@ export function AstParserVisualizer({
         </div>
 
         {/* Live Lexical Tokenization Stream */}
-        <div className="p-4 rounded-lg bg-[#FAF9F6] dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.08] space-y-3">
+        <div className="p-4 rounded-lg bg-t-bg border border-t-border space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono-tech text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8] font-semibold">
+            <span className="font-mono-tech text-[10px] uppercase tracking-wider text-t-text-3 font-semibold">
               1. Luồng phân tách từ vựng (Lexical Token Stream)
             </span>
-            <div className="flex flex-wrap items-center gap-3 font-mono-tech text-[10px] text-[#64748B] dark:text-[#94A3B8]">
+            <div className="flex flex-wrap items-center gap-3 font-mono-tech text-[10px] text-t-text-3">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-xs bg-rose-500" aria-hidden="true" />
+                <span className="h-2 w-2 rounded-xs bg-t-crit" aria-hidden="true" />
                 <span>Thoát dấu phân tách</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-xs bg-amber-500" aria-hidden="true" />
+                <span className="h-2 w-2 rounded-xs bg-t-warn" aria-hidden="true" />
                 <span>Từ khóa / Sink</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
@@ -459,10 +459,10 @@ export function AstParserVisualizer({
             {analysis.tokens.map((tok, idx) => {
               const roleClass =
                 tok.role === "delimiter"
-                  ? "bg-rose-50 dark:bg-rose-950/35 border-rose-200 dark:border-rose-500/35 text-rose-800 dark:text-rose-200"
+                  ? "bg-t-crit-bg border-t-crit/25 dark:border-t-crit/35 text-t-crit"
                   : tok.role === "keyword"
-                  ? "bg-amber-50 dark:bg-amber-950/35 border-amber-200 dark:border-amber-500/35 text-amber-800 dark:text-amber-200"
-                  : "bg-white dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.1] text-[#0F172A] dark:text-[#F1F5F9]"
+                  ? "bg-t-warn-bg border-t-warn/25 dark:border-t-warn/35 text-t-warn"
+                  : "bg-t-surface border-t-border text-t-text"
 
               return (
                 <div
@@ -476,7 +476,7 @@ export function AstParserVisualizer({
             })}
           </div>
 
-          <p className="font-sans text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed pt-1 border-t border-[#E5E2DC] dark:border-white/[0.06]">
+          <p className="font-sans text-xs text-t-text-3 leading-relaxed pt-1 border-t border-t-border">
             {analysis.summary}
           </p>
         </div>
@@ -484,50 +484,50 @@ export function AstParserVisualizer({
         {/* Side-by-Side Vulnerable AST vs Safe Isolation Comparison */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           {/* Vulnerable Card */}
-          <div className="p-4 rounded-lg border border-rose-200/90 dark:border-rose-500/30 bg-rose-50/45 dark:bg-rose-950/15 space-y-2.5 flex flex-col justify-between">
+          <div className="p-4 rounded-lg border border-t-crit/25 dark:border-t-crit/30 bg-t-crit-bg space-y-2.5 flex flex-col justify-between">
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-300">
+                <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-t-crit">
                   {mode === "sqli"
                     ? "Ghép chuỗi thô (Đột biến AST)"
                     : "Gán innerHTML (Đột biến cây DOM)"}
                 </span>
                 <AlertTriangle
-                  className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400 shrink-0"
+                  className="h-3.5 w-3.5 text-t-crit shrink-0"
                   strokeWidth={1.7}
                 />
               </div>
-              <pre className="p-2.5 rounded bg-white/80 dark:bg-[#0B0E14]/90 border border-rose-200/70 dark:border-rose-500/20 font-mono-tech text-[11px] text-[#0F172A] dark:text-[#F1F5F9] whitespace-pre-wrap break-all leading-relaxed">
+              <pre className="p-2.5 rounded bg-white/80 dark:bg-t-bg/90 border border-t-crit/25 dark:border-t-crit/20 font-mono-tech text-[11px] text-t-text whitespace-pre-wrap break-all leading-relaxed">
                 {analysis.vulnerableCode}
               </pre>
             </div>
-            <div className="font-mono-tech text-[10px] text-rose-700 dark:text-rose-300 pt-2 border-t border-rose-200/60 dark:border-rose-500/20 break-words leading-relaxed">
+            <div className="font-mono-tech text-[10px] text-t-crit pt-2 border-t border-t-crit/25 dark:border-t-crit/20 break-words leading-relaxed">
               <span className="font-semibold">AST: </span>
               {analysis.vulnerableAst}
             </div>
           </div>
 
           {/* Safe Isolation Card */}
-          <div className="p-4 rounded-lg border border-emerald-200/90 dark:border-emerald-500/30 bg-emerald-50/45 dark:bg-emerald-950/15 space-y-2.5 flex flex-col justify-between">
+          <div className="p-4 rounded-lg border border-t-ok/25 dark:border-t-ok/30 bg-t-ok-bg space-y-2.5 flex flex-col justify-between">
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-t-ok">
                   {mode === "sqli"
                     ? "PreparedStatement (Cô lập AST)"
                     : "textContent (Cô lập TextNode)"}
                 </span>
                 <ShieldCheck
-                  className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0"
+                  className="h-3.5 w-3.5 text-t-ok shrink-0"
                   strokeWidth={1.7}
                 />
               </div>
-              <pre className="p-2.5 rounded bg-white/80 dark:bg-[#0B0E14]/90 border border-emerald-200/70 dark:border-emerald-500/20 font-mono-tech text-[11px] text-[#0F172A] dark:text-[#F1F5F9] whitespace-pre-wrap break-all leading-relaxed">
+              <pre className="p-2.5 rounded bg-white/80 dark:bg-t-bg/90 border border-t-ok/25 dark:border-t-ok/20 font-mono-tech text-[11px] text-t-text whitespace-pre-wrap break-all leading-relaxed">
                 {mode === "sqli"
                   ? 'stmt = conn.prepareStatement("SELECT id, role FROM users WHERE username = ?");\nstmt.setString(1, input);'
                   : "const el = document.getElementById('greeting');\nel.textContent = input; // Không phân giải HTML"}
               </pre>
             </div>
-            <div className="font-mono-tech text-[10px] text-emerald-700 dark:text-emerald-300 pt-2 border-t border-emerald-200/60 dark:border-emerald-500/20 break-words leading-relaxed">
+            <div className="font-mono-tech text-[10px] text-t-ok pt-2 border-t border-t-ok/25 dark:border-t-ok/20 break-words leading-relaxed">
               <span className="font-semibold">AST: </span>
               {analysis.safeAst}
             </div>

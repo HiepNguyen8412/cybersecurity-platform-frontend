@@ -22,12 +22,12 @@ export function ToastContainer() {
         const isWarning = n.type === "warning"
 
         const borderClass = isSuccess
-          ? "border-emerald-500/40 bg-slate-900/95 text-emerald-300 shadow-emerald-950/40"
+          ? "border-t-ok/40 bg-slate-900/95 text-emerald-300 shadow-emerald-950/40"
           : isError
-          ? "border-rose-500/40 bg-slate-900/95 text-rose-300 shadow-rose-950/40"
+          ? "border-t-crit/40 bg-slate-900/95 text-rose-300 shadow-rose-950/40"
           : isWarning
-          ? "border-amber-500/40 bg-slate-900/95 text-amber-300 shadow-amber-950/40"
-          : "border-cyan-500/40 bg-slate-900/95 text-cyan-300 shadow-cyan-950/40"
+          ? "border-t-warn/40 bg-slate-900/95 text-amber-300 shadow-amber-950/40"
+          : "border-t-accent/40 bg-slate-900/95 text-cyan-300 shadow-cyan-950/40"
 
         const icon = isSuccess ? (
           <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />

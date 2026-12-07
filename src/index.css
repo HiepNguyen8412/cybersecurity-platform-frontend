@@ -1,399 +1,129 @@
 @import "tailwindcss";
 @import "./styles/tokens.css";
 
-/* --------------------------------------------------------------------------
-   Industry-Standard Design System Color Library: Radix Colors (@radix-ui/colors)
-   12-Step Mathematically Calibrated Contrast Scales with P3 Wide Gamut
-   -------------------------------------------------------------------------- */
-@import "@radix-ui/colors/slate.css";
-@import "@radix-ui/colors/slate-dark.css";
-@import "@radix-ui/colors/slate-alpha.css";
-@import "@radix-ui/colors/slate-dark-alpha.css";
-@import "@radix-ui/colors/indigo.css";
-@import "@radix-ui/colors/indigo-dark.css";
-@import "@radix-ui/colors/iris.css";
-@import "@radix-ui/colors/iris-dark.css";
-@import "@radix-ui/colors/jade.css";
-@import "@radix-ui/colors/jade-dark.css";
-@import "@radix-ui/colors/mint.css";
-@import "@radix-ui/colors/mint-dark.css";
-@import "@radix-ui/colors/cyan.css";
-@import "@radix-ui/colors/cyan-dark.css";
-@import "@radix-ui/colors/teal.css";
-@import "@radix-ui/colors/teal-dark.css";
-@import "@radix-ui/colors/green.css";
-@import "@radix-ui/colors/green-dark.css";
-@import "@radix-ui/colors/amber.css";
-@import "@radix-ui/colors/amber-dark.css";
-@import "@radix-ui/colors/red.css";
-@import "@radix-ui/colors/red-dark.css";
-@import "@radix-ui/colors/black-alpha.css";
-@import "@radix-ui/colors/white-alpha.css";
-
-/* Tailwind v4 class-based dark mode selector */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ==========================================================================
-   Base Layer
-   ========================================================================== */
 @layer base {
   html {
     font-family: var(--font-sans);
-    color: var(--text-primary);
-    background-color: var(--bg-canvas);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    scrollbar-gutter: stable;
   }
 
   body {
     min-height: 100vh;
-    margin: 0;
-    overflow-x: hidden;
-    background-color: var(--bg-canvas);
-    color: var(--text-primary);
-    transition: background-color 0.2s ease, color 0.2s ease;
+    background: var(--t-bg);
+    color: var(--t-text);
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-sans);
-    letter-spacing: -0.025em;
-    color: var(--text-primary);
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--t-border) transparent;
   }
 
   :focus-visible {
     outline: 2px solid var(--t-accent);
     outline-offset: 2px;
   }
+
+  ::selection {
+    background: var(--t-selected);
+    color: var(--t-text);
+  }
 }
 
-/* ==========================================================================
-   Typography Helpers (Pentest_security: Inter + JetBrains Mono)
-   ========================================================================== */
+@layer components {
+  .page-title {
+    font-size: 1.5rem;
+    line-height: 2rem;
+    font-weight: 700;
+    letter-spacing: -.025em;
+    color: var(--t-text);
+  }
+
+  .cyber-card, .cyber-card-focal {
+    position: relative;
+    background: var(--t-surface);
+    border: 1px solid var(--t-border);
+    border-radius: .75rem;
+  }
+
+  .cyber-terminal {
+    font-family: var(--font-mono);
+    background: #0d1119;
+    color: #c9d2e3;
+    border: 1px solid #2c3343;
+  }
+
+  .cyber-btn-primary {
+    background: var(--t-accent);
+    color: var(--t-on-accent);
+  }
+
+  .cyber-btn-primary:hover {
+    background: var(--t-accent-hover);
+  }
+
+  .nav-item {
+    display: flex;
+    position: relative;
+    align-items: center;
+    gap: .75rem;
+    padding: .625rem .75rem;
+    border-radius: .5rem;
+    font-size: .875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    color: var(--t-text-3);
+  }
+
+  .nav-item:hover, .switcher button:hover {
+    color: var(--t-text);
+    background: var(--t-hover);
+  }
+
+  .nav-item[aria-current="page"] {
+    color: var(--t-accent);
+    background: var(--t-selected);
+    font-weight: 600;
+  }
+
+  .nav-item[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    inset: 6px auto 6px 0;
+    width: 3px;
+    background: var(--t-accent);
+    border-radius: 0 4px 4px 0;
+  }
+
+  .switcher button {
+    display: flex;
+    align-items: center;
+    gap: .375rem;
+    padding: .25rem .625rem;
+    border-radius: .375rem;
+    color: var(--t-text-3);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .switcher button[aria-pressed="true"] {
+    color: var(--t-accent);
+    background: var(--t-surface);
+    font-weight: 600;
+    box-shadow: 0 1px 2px #0001;
+  }
+}
+
 .font-serif-editorial {
   font-family: var(--font-sans);
-  letter-spacing: -0.025em;
+  letter-spacing: -.025em;
 }
 
 .font-mono-tech {
   font-family: var(--font-mono);
 }
 
-/* Keep compact labels legible below the sm breakpoint. */
-@media (width < 40rem) {
-  .text-\[9px\], .text-\[9\.5px\], .text-\[10px\], .text-\[11px\],
-  .recharts-text:is([font-size="9"], [font-size="10"], [font-size="11"]) {
-    font-size: 0.75rem;
-  }
-}
-
-/* Custom scrollbar styling */
-::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.28);
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.5);
-}
-
-.dark ::-webkit-scrollbar-thumb,
-[data-theme="dark"] ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.24);
-}
-
-.dark ::-webkit-scrollbar-thumb:hover,
-[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.42);
-}
-
-/* ==========================================================================
-   1. Architectural Canvas & Hairline Grid (Calm, Zero Glow Blobs)
-   ========================================================================== */
-.cyber-grid-canvas {
-  background-color: var(--bg-canvas);
-  background-image:
-    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
-  background-size: 64px 64px;
-  position: relative;
-}
-
-.dark .cyber-grid-canvas,
-[data-theme="dark"] .cyber-grid-canvas {
-  background-color: var(--bg-canvas);
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: 64px 64px;
-}
-
-.cyber-ambient-grid {
-  background-image:
-    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
-  background-size: 64px 64px;
-  background-position: 0 0;
-}
-
-.dark .cyber-ambient-grid,
-[data-theme="dark"] .cyber-ambient-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-  background-size: 64px 64px;
-}
-
-/* ==========================================================================
-   2. Surface & Card Elevation (.cyber-card, .cyber-card-focal, .cyber-terminal)
-   ========================================================================== */
-.cyber-card {
-  position: relative;
-  background: var(--t-surface);
-  border: 1px solid var(--t-border);
-  border-radius: 0.75rem;
-  box-shadow: var(--shadow-xs);
-  transition:
-    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.2s ease,
-    border-color 0.2s ease,
-    background-color 0.2s ease;
-}
-
-.cyber-card:hover {
-  border-color: var(--t-border-strong);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-1px);
-}
-
-.dark .cyber-card,
-[data-theme="dark"] .cyber-card {
-  background: var(--t-surface);
-  border-color: var(--t-border);
-  box-shadow: var(--shadow-sm);
-}
-
-.dark .cyber-card:hover,
-[data-theme="dark"] .cyber-card:hover {
-  border-color: var(--t-border-strong);
-  box-shadow: var(--shadow-md);
-}
-
-.cyber-card-focal {
-  position: relative;
-  background: var(--t-surface);
-  border: 1px solid var(--t-border);
-  border-radius: 0.75rem;
-  box-shadow: var(--shadow-md);
-}
-
-.dark .cyber-card-focal,
-[data-theme="dark"] .cyber-card-focal {
-  background: var(--t-surface);
-  border-color: rgba(77, 148, 255, 0.28);
-  box-shadow: var(--shadow-md);
-}
-
-.cyber-terminal {
-  background-color: #0d1119;
-  color: #c9d2e3;
-  border: 1px solid #2c3343;
-  font-family: var(--font-mono);
-  box-shadow: var(--shadow-md);
-}
-
-.dark .cyber-terminal,
-[data-theme="dark"] .cyber-terminal {
-  background-color: #0d1119;
-  color: #c9d2e3;
-  border-color: #2c3343;
-  box-shadow: var(--shadow-lg);
-}
-
-/* ==========================================================================
-   3. Interactive Primary Button (.cyber-btn-primary)
-   ========================================================================== */
-.cyber-btn-primary {
-  background-color: var(--t-accent);
-  color: var(--t-on-accent);
-  border: 1px solid var(--t-accent);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease,
-    box-shadow 0.15s ease,
-    transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.cyber-btn-primary:hover {
-  background-color: var(--t-accent-hover);
-  border-color: var(--t-accent-hover);
-  box-shadow: 0 4px 12px rgba(0, 102, 255, 0.24);
-  transform: translateY(-1px);
-}
-
-.cyber-btn-primary:active {
-  transform: translateY(0) scale(0.99);
-}
-
-.dark .cyber-btn-primary,
-[data-theme="dark"] .cyber-btn-primary {
-  background-color: var(--t-accent);
-  border-color: var(--t-accent);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-}
-
-.dark .cyber-btn-primary:hover,
-[data-theme="dark"] .cyber-btn-primary:hover {
-  background-color: var(--t-accent-hover);
-  border-color: var(--t-accent-hover);
-  box-shadow: 0 4px 14px rgba(77, 148, 255, 0.32);
-}
-
-/* Apply the same contrast to solid blue controls built with inline utilities. */
-.dark .text-white[class~="dark:bg-[#3B82F6]"] {
-  background-color: var(--primary-600);
-}
-
-@media (hover: hover) {
-  .dark .text-white:is([class~="dark:hover:bg-[#2563EB]"], [class~="dark:hover:bg-[#3B82F6]"]):hover {
-    background-color: var(--primary-700);
-  }
-}
-
-.btn-cyber-interactive {
-  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.15s ease;
-}
-
-.btn-cyber-interactive:active {
-  transform: scale(0.985);
-}
-
-/* ==========================================================================
-   4. Non-Destructive Dark Adapters for Unthemed Legacy Components
-   Only apply when the element has NO explicit dark:* utility class, so
-   intentional dark:bg-*, dark:text-*, and dark:border-* styles are preserved.
-   ========================================================================== */
-@layer utilities {
-  .dark .bg-white:not([class*="dark:bg-"]),
-  [data-theme="dark"] .bg-white:not([class*="dark:bg-"]),
-  .dark .bg-white\/95:not([class*="dark:bg-"]),
-  .dark .bg-white\/90:not([class*="dark:bg-"]),
-  .dark .bg-white\/80:not([class*="dark:bg-"]),
-  .dark .bg-white\/70:not([class*="dark:bg-"]) {
-    background-color: var(--bg-surface);
-  }
-
-  .dark .bg-slate-50:not([class*="dark:bg-"]),
-  .dark .bg-slate-50\/70:not([class*="dark:bg-"]),
-  .dark .bg-slate-50\/80:not([class*="dark:bg-"]),
-  .dark .bg-slate-50\/90:not([class*="dark:bg-"]),
-  [data-theme="dark"] .bg-slate-50:not([class*="dark:bg-"]) {
-    background-color: var(--bg-subtle);
-  }
-
-  .dark .bg-slate-100:not([class*="dark:bg-"]),
-  .dark .bg-slate-100\/80:not([class*="dark:bg-"]),
-  .dark .bg-slate-100\/90:not([class*="dark:bg-"]),
-  [data-theme="dark"] .bg-slate-100:not([class*="dark:bg-"]) {
-    background-color: var(--bg-muted);
-  }
-
-  .dark .bg-blue-50:not([class*="dark:bg-"]),
-  .dark .bg-blue-50\/70:not([class*="dark:bg-"]),
-  .dark .bg-blue-50\/80:not([class*="dark:bg-"]),
-  .dark .bg-blue-50\/90:not([class*="dark:bg-"]) {
-    background-color: rgba(59, 130, 246, 0.14);
-  }
-
-  .dark .bg-emerald-50:not([class*="dark:bg-"]),
-  .dark .bg-emerald-50\/70:not([class*="dark:bg-"]) {
-    background-color: rgba(16, 185, 129, 0.14);
-  }
-
-  .dark .bg-amber-50:not([class*="dark:bg-"]),
-  .dark .bg-amber-50\/90:not([class*="dark:bg-"]) {
-    background-color: rgba(245, 158, 11, 0.14);
-  }
-
-  .dark .bg-rose-50:not([class*="dark:bg-"]),
-  .dark .bg-rose-50\/70:not([class*="dark:bg-"]) {
-    background-color: rgba(244, 63, 94, 0.14);
-  }
-
-  .dark .border-slate-100:not([class*="dark:border-"]),
-  .dark .border-slate-200:not([class*="dark:border-"]),
-  .dark .border-slate-200\/60:not([class*="dark:border-"]),
-  .dark .border-slate-200\/70:not([class*="dark:border-"]),
-  .dark .border-slate-200\/80:not([class*="dark:border-"]),
-  .dark .border-slate-200\/90:not([class*="dark:border-"]) {
-    border-color: var(--border-default);
-  }
-
-  .dark .border-blue-200:not([class*="dark:border-"]) {
-    border-color: rgba(59, 130, 246, 0.28);
-  }
-
-  .dark .border-emerald-200:not([class*="dark:border-"]) {
-    border-color: rgba(16, 185, 129, 0.28);
-  }
-
-  .dark .border-amber-200:not([class*="dark:border-"]) {
-    border-color: rgba(245, 158, 11, 0.28);
-  }
-
-  .dark .text-slate-900:not([class*="dark:text-"]),
-  .dark .text-slate-800:not([class*="dark:text-"]),
-  [data-theme="dark"] .text-slate-900:not([class*="dark:text-"]),
-  [data-theme="dark"] .text-slate-800:not([class*="dark:text-"]) {
-    color: var(--text-primary);
-  }
-
-  .dark .text-slate-700:not([class*="dark:text-"]),
-  [data-theme="dark"] .text-slate-700:not([class*="dark:text-"]) {
-    color: #CBD5E1;
-  }
-
-  .dark .text-slate-600:not([class*="dark:text-"]),
-  [data-theme="dark"] .text-slate-600:not([class*="dark:text-"]) {
-    color: var(--text-secondary);
-  }
-
-  .dark .text-slate-500:not([class*="dark:text-"]),
-  [data-theme="dark"] .text-slate-500:not([class*="dark:text-"]) {
-    color: var(--text-muted);
-  }
-
-  .dark .text-blue-700:not([class*="dark:text-"]),
-  .dark .text-blue-800:not([class*="dark:text-"]) {
-    color: #93C5FD;
-  }
-
-  .dark .text-emerald-700:not([class*="dark:text-"]),
-  .dark .text-emerald-800:not([class*="dark:text-"]) {
-    color: #6EE7B7;
-  }
-
-  .dark input:not([type="checkbox"]):not([type="radio"]):not([class*="bg-"]):not([class*="dark:bg-"]),
-  .dark textarea:not([class*="bg-"]):not([class*="dark:bg-"]),
-  .dark select:not([class*="bg-"]):not([class*="dark:bg-"]) {
-    background-color: var(--bg-subtle);
-    color: var(--text-primary);
-    border-color: var(--border-default);
-  }
-}
-
-/* ==========================================================================
-   5. Motion & Transitions
-   ========================================================================== */
 @keyframes marquee-infinite {
   0% {
     transform: translateX(0%);

@@ -16,12 +16,12 @@ export function ProgressBar({
   const percentage = Math.min(Math.max(Math.round((value / safeMax) * 100), 0), 100)
 
   const variantStyles = {
-    primary: "bg-[#1D4ED8] dark:bg-[#3B82F6]",
-    success: "bg-emerald-600 dark:bg-emerald-500",
-    warning: "bg-amber-500",
-    error: "bg-rose-600 dark:bg-rose-500",
-    indigo: "bg-indigo-600 dark:bg-indigo-500",
-    neutral: "bg-[#64748B] dark:bg-[#94A3B8]",
+    primary: "bg-t-accent",
+    success: "bg-t-ok",
+    warning: "bg-t-warn",
+    error: "bg-t-crit",
+    indigo: "bg-t-purple",
+    neutral: "bg-t-text-3",
   }
 
   const sizeStyles = {
@@ -33,10 +33,10 @@ export function ProgressBar({
   return (
     <div className={`w-full flex flex-col space-y-1.5 ${className}`.trim()} {...props}>
       {(label || showValue) && (
-        <div className="flex justify-between items-center text-xs font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+        <div className="flex justify-between items-center text-xs font-medium text-t-text">
           {label && <span>{label}</span>}
           {showValue && (
-            <span className="font-mono-tech text-[#475569] dark:text-[#94A3B8] tabular-nums">
+            <span className="font-mono-tech text-t-text-3 tabular-nums">
               {percentage}%
             </span>
           )}
@@ -49,7 +49,7 @@ export function ProgressBar({
         aria-valuemin={0}
         aria-valuemax={safeMax}
         aria-label={label || "Tiến độ hoàn thành"}
-        className={`w-full bg-[#ECE9E2] dark:bg-[#161C2A] rounded-full overflow-hidden ${sizeStyles[size] || sizeStyles.md}`}
+        className={`w-full bg-t-surface-2 rounded-full overflow-hidden ${sizeStyles[size] || sizeStyles.md}`}
       >
         <div
           className={`h-full rounded-full ease-out ${

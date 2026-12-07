@@ -47,18 +47,18 @@ export function Avatar({
   }
 
   const statusStyles = {
-    online: "bg-emerald-500",
+    online: "bg-t-ok",
     offline: "bg-slate-400",
-    busy: "bg-rose-500",
-    away: "bg-amber-500",
+    busy: "bg-t-crit",
+    away: "bg-t-warn",
   }
 
   const statusPositions = {
-    xs: "h-1.5 w-1.5 ring-1 ring-white dark:ring-[#121722]",
-    sm: "h-2 w-2 ring-1.5 ring-white dark:ring-[#121722]",
-    md: "h-2.5 w-2.5 ring-2 ring-white dark:ring-[#121722]",
-    lg: "h-3 w-3 ring-2 ring-white dark:ring-[#121722]",
-    xl: "h-3.5 w-3.5 ring-2 ring-white dark:ring-[#121722]",
+    xs: "h-1.5 w-1.5 ring-1 ring-white dark:ring-t-surface",
+    sm: "h-2 w-2 ring-1.5 ring-white dark:ring-t-surface",
+    md: "h-2.5 w-2.5 ring-2 ring-white dark:ring-t-surface",
+    lg: "h-3 w-3 ring-2 ring-white dark:ring-t-surface",
+    xl: "h-3.5 w-3.5 ring-2 ring-white dark:ring-t-surface",
   }
 
   const initials = getInitials(name)
@@ -68,7 +68,7 @@ export function Avatar({
   return (
     <div className={`relative inline-flex shrink-0 ${className}`.trim()} {...props}>
       <div
-        className={`flex items-center justify-center rounded-full font-semibold overflow-hidden select-none bg-[#EFF6FF] dark:bg-[#3B82F6]/15 text-[#1D4ED8] dark:text-[#93C5FD] border border-[#E5E2DC] dark:border-white/[0.1] ${sizeStyles[size] || sizeStyles.md}`}
+        className={`flex items-center justify-center rounded-full font-semibold overflow-hidden select-none bg-t-accent-bg dark:bg-t-accent/15 text-t-accent border border-t-border ${sizeStyles[size] || sizeStyles.md}`}
       >
         {hasImage ? (
           <img
@@ -82,7 +82,7 @@ export function Avatar({
         ) : initials ? (
           <span>{initials}</span>
         ) : (
-          <User className={`${iconSizes[size] || iconSizes.md} text-[#64748B] dark:text-[#94A3B8]`} />
+          <User className={`${iconSizes[size] || iconSizes.md} text-t-text-3`} />
         )}
       </div>
 

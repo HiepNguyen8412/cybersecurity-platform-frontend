@@ -54,7 +54,7 @@ export function Modal({
     >
       {/* Nền mờ hộp thoại */}
       <div
-        className="fixed inset-0 bg-[#0F172A]/45 dark:bg-black/75 backdrop-blur-xs transition-opacity animate-in fade-in"
+        className="fixed inset-0 bg-black/45 dark:bg-black/75 backdrop-blur-xs transition-opacity animate-in fade-in"
         onClick={() => {
           if (closeOnBackdropClick) onClose?.()
         }}
@@ -64,7 +64,7 @@ export function Modal({
       {/* Khung hộp thoại */}
       <div
         className={`
-          relative w-full rounded-2xl bg-white dark:bg-[#121722] p-6 shadow-xl dark:shadow-black/70 border border-[#E5E2DC] dark:border-white/[0.09] z-10
+          relative w-full rounded-2xl bg-t-surface p-6 shadow-xl dark:shadow-black/70 border border-t-border z-10
           transition-all animate-in zoom-in-95 fade-in duration-200
           ${sizeStyles[size] || sizeStyles.md}
           ${className}
@@ -76,13 +76,13 @@ export function Modal({
             {title && (
               <h2
                 id="modal-title"
-                className="font-serif-editorial text-xl font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-tight"
+                className="font-serif-editorial text-xl font-semibold text-t-text leading-tight"
               >
                 {title}
               </h2>
             )}
             {description && (
-              <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+              <p className="text-xs sm:text-sm text-t-text-3 leading-relaxed">
                 {description}
               </p>
             )}
@@ -91,7 +91,7 @@ export function Modal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:bg-[#F3F1EC] dark:hover:bg-[#161C2A] transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-t-text-3 hover:text-t-text hover:bg-t-hover transition-colors cursor-pointer"
             aria-label="Đóng hộp thoại"
           >
             <X className="h-5 w-5" />
@@ -99,13 +99,13 @@ export function Modal({
         </div>
 
         {/* Nội dung */}
-        <div className={`text-sm text-[#475569] dark:text-[#94A3B8] ${footer ? "mb-6" : ""}`}>
+        <div className={`text-sm text-t-text-3 ${footer ? "mb-6" : ""}`}>
           {children}
         </div>
 
         {/* Chân hộp thoại */}
         {footer && (
-          <div className="pt-4 border-t border-[#EFEDE7] dark:border-white/[0.06] flex items-center justify-end gap-2.5">
+          <div className="pt-4 border-t border-t-border flex items-center justify-end gap-2.5">
             {footer}
           </div>
         )}

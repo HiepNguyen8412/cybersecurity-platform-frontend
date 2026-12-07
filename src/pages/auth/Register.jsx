@@ -110,25 +110,20 @@ export function Register() {
   const isBusy = isSubmitting || isLoading
   const isPasswordMatch = confirmPassword.length > 0 && password === confirmPassword
 
-  const getInputSurfaceClass = (hasError) =>
-    hasError
-      ? "dark:bg-[#0B0E14]/80 dark:text-[#F1F5F9] dark:placeholder:text-[#64748B]"
-      : "border-[#D0CCC3] dark:bg-[#0B0E14]/80 dark:border-white/[0.12] dark:text-[#F1F5F9] dark:placeholder:text-[#64748B] focus:border-[#1D4ED8] dark:focus:border-[#3B82F6] dark:focus:ring-blue-500/20"
-
   return (
     <AuthLayout>
       <div className="space-y-5">
         {/* Scholarly Header */}
         <div className="space-y-2 text-center">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[11px] font-mono-tech font-medium text-[#1D4ED8] dark:text-[#38BDF8] tracking-wide uppercase">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-t-surface-2 border border-t-border text-[11px] font-mono-tech font-medium text-t-accent tracking-wide uppercase">
             <ShieldCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
             <span>Hồ Sơ Học Viên Mới</span>
           </div>
 
-          <h1 className="font-serif-editorial text-2xl sm:text-[28px] font-semibold tracking-tight text-[#0F172A] dark:text-[#F1F5F9] leading-tight">
+          <h1 className="text-xl font-bold tracking-tight text-t-text">
             Tạo Tài Khoản Học Viên
           </h1>
-          <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+          <p className="text-xs sm:text-sm text-t-text-3 leading-relaxed">
             Khởi tạo định danh để truy cập hệ thống giáo trình chuẩn hóa, phòng thí nghiệm cô lập và lộ trình chuyên sâu.
           </p>
         </div>
@@ -138,9 +133,9 @@ export function Register() {
           <div
             role="alert"
             aria-live="assertive"
-            className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-500/30 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2.5 animate-in fade-in"
+            className="p-3.5 rounded-xl bg-t-crit-bg border border-t-crit/25 dark:border-t-crit/30 text-xs text-t-crit flex items-start gap-2.5 animate-in fade-in"
           >
-            <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" aria-hidden="true" />
+            <AlertCircle className="h-4 w-4 shrink-0 text-t-crit mt-0.5" aria-hidden="true" />
             <div className="flex-1">
               <span className="font-semibold block">Lỗi đăng ký tài khoản</span>
               <span>{activeError}</span>
@@ -163,10 +158,9 @@ export function Register() {
               if (formError) setFormError("")
             }}
             placeholder="vd: nguyen_van_a"
-            leftIcon={<AtSign className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />}
+            leftIcon={<AtSign className="h-4 w-4 text-t-text-3" />}
             errorMessage={fieldErrors.username}
             disabled={isBusy}
-            className={getInputSurfaceClass(Boolean(fieldErrors.username))}
           />
 
           <Input
@@ -182,10 +176,9 @@ export function Register() {
               if (formError) setFormError("")
             }}
             placeholder="Ví dụ: Nguyễn Minh Hiệp"
-            leftIcon={<User className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />}
+            leftIcon={<User className="h-4 w-4 text-t-text-3" />}
             errorMessage={fieldErrors.name}
             disabled={isBusy}
-            className={getInputSurfaceClass(Boolean(fieldErrors.name))}
           />
 
           <Input
@@ -201,10 +194,9 @@ export function Register() {
               if (formError) setFormError("")
             }}
             placeholder="hocvien@cyberpath.edu.vn"
-            leftIcon={<Mail className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />}
+            leftIcon={<Mail className="h-4 w-4 text-t-text-3" />}
             errorMessage={fieldErrors.email}
             disabled={isBusy}
-            className={getInputSurfaceClass(Boolean(fieldErrors.email))}
           />
 
           <div className="space-y-1.5">
@@ -221,14 +213,13 @@ export function Register() {
                 if (formError) setFormError("")
               }}
               placeholder="••••••••"
-              leftIcon={<Lock className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />}
+              leftIcon={<Lock className="h-4 w-4 text-t-text-3" />}
               showPasswordToggle
               errorMessage={fieldErrors.password}
               disabled={isBusy}
-              className={getInputSurfaceClass(Boolean(fieldErrors.password))}
             />
 
-            <div className="dark:[&_.bg-slate-200]:bg-white/10 dark:[&_.text-slate-500]:text-[#94A3B8] dark:[&_.text-emerald-700]:text-emerald-400">
+            <div className="dark:[&_.bg-t-surface-2]:bg-white/10 dark:[&_.text-t-text-3]:text-t-text-3 dark:[&_.text-t-ok]:text-emerald-400">
               <PasswordStrength password={password} />
             </div>
           </div>
@@ -237,13 +228,13 @@ export function Register() {
             <div className="flex items-center justify-between mb-1.5">
               <label
                 htmlFor="register-confirm-password"
-                className="text-xs font-semibold text-[#0F172A] dark:text-[#E2E8F0] tracking-wide"
+                className="text-xs font-semibold text-t-text tracking-wide"
               >
-                Xác nhận mật khẩu <span className="text-rose-500 ml-0.5" aria-hidden="true">*</span>
+                Xác nhận mật khẩu <span className="text-t-crit ml-0.5" aria-hidden="true">*</span>
               </label>
 
               {isPasswordMatch && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400 animate-in fade-in">
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-t-ok animate-in fade-in">
                   <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                   <span>Mật khẩu khớp</span>
                 </span>
@@ -262,11 +253,10 @@ export function Register() {
                 if (formError) setFormError("")
               }}
               placeholder="••••••••"
-              leftIcon={<Lock className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />}
+              leftIcon={<Lock className="h-4 w-4 text-t-text-3" />}
               showPasswordToggle
               errorMessage={fieldErrors.confirmPassword}
               disabled={isBusy}
-              className={getInputSurfaceClass(Boolean(fieldErrors.confirmPassword))}
             />
           </div>
 
@@ -281,13 +271,13 @@ export function Register() {
               disabled={isBusy}
               errorMessage={fieldErrors.agreeTerms}
               label={
-                <span className="text-xs text-[#475569] dark:text-[#94A3B8] leading-normal">
+                <span className="text-xs text-t-text-3 leading-normal">
                   Tôi đồng ý với{" "}
-                  <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                  <span className="font-semibold text-t-text">
                     Chính sách Bảo mật
                   </span>{" "}
                   và{" "}
-                  <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                  <span className="font-semibold text-t-text">
                     Quy chế Học thuật &amp; Sử dụng Lab
                   </span>
                   .
@@ -312,11 +302,11 @@ export function Register() {
         </form>
 
         {/* Sign In Link */}
-        <p className="text-center text-xs text-[#475569] dark:text-[#94A3B8] pt-1">
+        <p className="text-center text-xs text-t-text-3 pt-1">
           Đã có tài khoản?{" "}
           <Link
             to="/login"
-            className="font-semibold text-[#1D4ED8] dark:text-[#38BDF8] hover:text-[#1E40AF] dark:hover:text-[#60A5FA] hover:underline transition-colors"
+            className="font-semibold text-t-accent hover:text-t-accent-hover hover:underline transition-colors"
           >
             Đăng nhập
           </Link>

@@ -401,7 +401,7 @@ export function LabTerminalModal() {
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-6 bg-[#0F172A]/60 dark:bg-black/75 backdrop-blur-xs"
+      className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-6 bg-black/60 dark:bg-black/75 backdrop-blur-xs"
       onClick={(e) => {
         if (e.target === e.currentTarget) handleClose()
       }}
@@ -410,33 +410,33 @@ export function LabTerminalModal() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="lab-terminal-modal-title"
-        className="relative w-full max-w-4xl h-[82vh] flex flex-col bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.1] rounded-xl shadow-2xl overflow-hidden"
+        className="relative w-full max-w-4xl h-[82vh] flex flex-col bg-t-surface border border-t-border rounded-xl shadow-2xl overflow-hidden"
       >
         {/* Surrounding Modal Header (Editorial Light / Deep Obsidian Dark) */}
-        <div className="flex items-center justify-between gap-3 px-4 py-3 bg-[#F3F1EC] dark:bg-[#161C2A] border-b border-[#E5E2DC] dark:border-white/[0.08]">
+        <div className="flex items-center justify-between gap-3 px-4 py-3 bg-t-surface-2 border-b border-t-border">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-500/12 border border-blue-200 dark:border-blue-500/25 flex items-center justify-center text-[#1D4ED8] dark:text-[#38BDF8] shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-t-accent-bg border border-t-accent/25 flex items-center justify-center text-t-accent shrink-0">
               <Terminal className="w-4 h-4" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <h2
                   id="lab-terminal-modal-title"
-                  className="text-xs sm:text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9] truncate max-w-[180px] sm:max-w-md"
+                  className="text-xs sm:text-sm font-semibold text-t-text truncate max-w-[180px] sm:max-w-md"
                 >
                   {activeLab.title}
                 </h2>
-                <span className="hidden md:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-mono-tech font-semibold bg-white dark:bg-[#0B0E14] text-[#475569] dark:text-[#94A3B8] border border-[#E5E2DC] dark:border-white/[0.08] whitespace-nowrap shrink-0">
+                <span className="hidden md:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-mono-tech font-semibold bg-t-surface dark:bg-t-bg text-t-text-3 border border-t-border whitespace-nowrap shrink-0">
                   <span
                     className={`w-1.5 h-1.5 rounded-full ${
-                      isRunning ? "bg-emerald-500" : "bg-slate-400"
+                      isRunning ? "bg-t-ok" : "bg-slate-400"
                     }`}
                     aria-hidden="true"
                   />
                   <span>{isRunning ? "SANDBOX: HOẠT ĐỘNG" : "SANDBOX: TẠM DỪNG"}</span>
                 </span>
               </div>
-              <div className="text-[11px] font-mono-tech text-[#64748B] dark:text-[#94A3B8] truncate">
+              <div className="text-[11px] font-mono-tech text-t-text-3 truncate">
                 MITRE {activeLab.mitre || "T1190"} · Mục tiêu {activeLab.targetIp || "10.10.14.89"}:
                 {activeLab.targetPort || "8080"}
               </div>
@@ -445,8 +445,8 @@ export function LabTerminalModal() {
 
           <div className="flex items-center gap-2 shrink-0">
             {/* Countdown Timer */}
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-[#0B0E14] text-[#0F172A] dark:text-[#F1F5F9] border border-[#E5E2DC] dark:border-white/[0.09] font-mono-tech text-xs font-semibold tabular-nums">
-              <Clock className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#38BDF8]" />
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-t-surface dark:bg-t-bg text-t-text border border-t-border font-mono-tech text-xs font-semibold tabular-nums">
+              <Clock className="w-3.5 h-3.5 text-t-accent" />
               <span>{formatTimer(timeRemaining)}</span>
             </div>
 
@@ -454,13 +454,13 @@ export function LabTerminalModal() {
             <button
               type="button"
               onClick={handleCopyIp}
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white hover:bg-[#FAF9F6] dark:bg-[#0B0E14] dark:hover:bg-[#1B2335] text-[#475569] dark:text-[#94A3B8] border border-[#E5E2DC] dark:border-white/[0.09] font-mono-tech text-xs transition-colors cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-t-surface hover:bg-t-hover dark:bg-t-bg text-t-text-3 border border-t-border font-mono-tech text-xs transition-colors cursor-pointer"
               title="Sao chép địa chỉ IP mục tiêu"
               aria-label="Sao chép địa chỉ IP mục tiêu"
             >
               <span>{activeLab.targetIp || "10.10.14.89"}</span>
               {copied ? (
-                <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                <Check className="w-3.5 h-3.5 text-t-ok" />
               ) : (
                 <Copy className="w-3.5 h-3.5" />
               )}
@@ -470,7 +470,7 @@ export function LabTerminalModal() {
             <button
               type="button"
               onClick={clearTerminal}
-              className="p-1.5 rounded-lg bg-white hover:bg-[#FAF9F6] dark:bg-[#0B0E14] dark:hover:bg-[#1B2335] text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] border border-[#E5E2DC] dark:border-white/[0.09] transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg bg-t-surface hover:bg-t-hover dark:bg-t-bg text-t-text-3 hover:text-t-text border border-t-border transition-colors cursor-pointer"
               title="Xóa màn hình Terminal"
               aria-label="Xóa màn hình Terminal"
             >
@@ -481,7 +481,7 @@ export function LabTerminalModal() {
             <button
               type="button"
               onClick={handleClose}
-              className="p-1.5 rounded-lg bg-white hover:bg-rose-50 dark:bg-[#0B0E14] dark:hover:bg-rose-500/15 text-[#475569] dark:text-[#94A3B8] hover:text-rose-600 dark:hover:text-rose-400 border border-[#E5E2DC] dark:border-white/[0.09] transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg bg-t-surface hover:bg-t-crit-bg dark:bg-t-bg text-t-text-3 hover:text-t-crit border border-t-border transition-colors cursor-pointer"
               title="Đóng Terminal"
               aria-label="Đóng Terminal"
             >
@@ -491,8 +491,8 @@ export function LabTerminalModal() {
         </div>
 
         {/* Quick Command Helper Bar */}
-        <div className="px-4 py-2 bg-[#FAF9F6] dark:bg-[#121722] border-b border-[#EFEDE7] dark:border-white/[0.06] flex items-center gap-1.5 overflow-x-auto scrollbar-none">
-          <span className="text-[11px] font-mono-tech text-[#64748B] dark:text-[#94A3B8] shrink-0 mr-1">
+        <div className="px-4 py-2 bg-t-bg dark:bg-t-surface border-b border-t-border flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+          <span className="text-[11px] font-mono-tech text-t-text-3 shrink-0 mr-1">
             Lệnh nhanh:
           </span>
           {QUICK_COMMANDS.map((cmdName) => (
@@ -500,7 +500,7 @@ export function LabTerminalModal() {
               key={cmdName}
               type="button"
               onClick={() => executeCommand(cmdName)}
-              className="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-md text-[11px] font-mono-tech font-medium bg-white hover:bg-[#F3F1EC] dark:bg-[#161C2A] dark:hover:bg-[#1B2335] text-[#0F172A] dark:text-[#F1F5F9] border border-[#E5E2DC] dark:border-white/[0.08] transition-colors cursor-pointer"
+              className="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-md text-[11px] font-mono-tech font-medium bg-t-surface hover:bg-t-hover dark:bg-t-surface-2 text-t-text border border-t-border transition-colors cursor-pointer"
             >
               {cmdName}
             </button>
@@ -510,7 +510,7 @@ export function LabTerminalModal() {
         {/* Intentional Dark Console Viewport (#0B0E14) */}
         <div
           onClick={handleViewportClick}
-          className="flex-1 p-4 sm:p-5 overflow-y-auto space-y-1.5 bg-[#0B0E14] font-mono-tech text-xs sm:text-[13px] leading-relaxed select-text cursor-text"
+          className="flex-1 p-4 sm:p-5 overflow-y-auto space-y-1.5 bg-t-bg font-mono-tech text-xs sm:text-[13px] leading-relaxed select-text cursor-text"
         >
           {terminalLogs.map((log, idx) => {
             const isSystem = log.type === "system"
@@ -524,7 +524,7 @@ export function LabTerminalModal() {
                 key={idx}
                 className={
                   isSystem
-                    ? "text-[#38BDF8]"
+                    ? "text-t-accent"
                     : isSuccess
                     ? "text-emerald-400 font-semibold"
                     : isWarning
@@ -544,10 +544,10 @@ export function LabTerminalModal() {
         </div>
 
         {/* Adaptive Command Input Bar */}
-        <div className="flex items-center gap-2 px-4 py-3 bg-[#F3F1EC] dark:bg-[#161C2A] border-t border-[#E5E2DC] dark:border-white/[0.08]">
+        <div className="flex items-center gap-2 px-4 py-3 bg-t-surface-2 border-t border-t-border">
           <label
             htmlFor="lab-terminal-command-input"
-            className="text-[#1D4ED8] dark:text-[#38BDF8] font-mono-tech font-semibold text-xs sm:text-sm select-none shrink-0"
+            className="text-t-accent font-mono-tech font-semibold text-xs sm:text-sm select-none shrink-0"
           >
             researcher@sandbox:~#
           </label>
@@ -561,14 +561,14 @@ export function LabTerminalModal() {
             onKeyDown={handleKeyDown}
             placeholder="Nhập lệnh 'help', 'mitre', 'academic-note', 'exploit' hoặc 'submit-flag FLAG{...}'..."
             aria-label="Nhập lệnh dòng lệnh Sandbox"
-            className="flex-1 min-w-0 bg-transparent text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B] focus:outline-none font-mono-tech text-xs sm:text-sm"
+            className="flex-1 min-w-0 bg-transparent text-t-text placeholder:text-t-text-3 focus:outline-none font-mono-tech text-xs sm:text-sm"
             autoFocus
           />
           <button
             type="button"
             onClick={() => executeCommand(inputVal)}
             disabled={!inputVal.trim()}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] text-white transition-colors disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-t-accent hover:bg-t-accent-hover text-white transition-colors disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed whitespace-nowrap shrink-0"
           >
             <CornerDownLeft className="w-3.5 h-3.5" />
             <span>Thực thi</span>

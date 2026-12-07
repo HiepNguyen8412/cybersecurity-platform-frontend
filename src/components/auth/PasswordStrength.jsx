@@ -22,7 +22,7 @@ export function PasswordStrength({ password = "" }) {
       {/* 4-Segment Progress Bar */}
       <div className="space-y-1">
         <div className="flex items-center justify-between text-[11px]">
-          <span className="text-slate-500">Độ mạnh mật khẩu:</span>
+          <span className="text-t-text-3">Độ mạnh mật khẩu:</span>
           <span className={`font-semibold ${strength.textColor}`}>
             {strength.label}
           </span>
@@ -33,7 +33,7 @@ export function PasswordStrength({ password = "" }) {
             <div
               key={step}
               className={`rounded-full transition-colors duration-200 ${
-                strength.score >= step ? strength.color : "bg-slate-200"
+                strength.score >= step ? strength.color : "bg-t-surface-2"
               }`}
             />
           ))}
@@ -46,11 +46,11 @@ export function PasswordStrength({ password = "" }) {
           <div
             key={req.label}
             className={`flex items-center gap-1.5 ${
-              req.met ? "text-emerald-700" : "text-slate-400"
+              req.met ? "text-t-ok" : "text-slate-400"
             }`}
           >
             {req.met ? (
-              <Check className="h-3 w-3 stroke-[3] shrink-0 text-emerald-600" aria-hidden="true" />
+              <Check className="h-3 w-3 stroke-[3] shrink-0 text-t-ok" aria-hidden="true" />
             ) : (
               <X className="h-3 w-3 shrink-0 text-slate-300" aria-hidden="true" />
             )}

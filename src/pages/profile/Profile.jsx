@@ -183,55 +183,55 @@ FgIDAQIeAQIXgAAKCRCOKXpNIgkRvK9XD/9A1X7z8K2pM5nQ9vR3wT6yB4cJ8fL1
       {/* ====================================================================
           §01. HỒ SƠ ĐỊNH DANH NGHIÊN CỨU VIÊN (DOSSIER IDENTITY BANNER)
          ==================================================================== */}
-      <section className="rounded-2xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] p-6 sm:p-8 shadow-xs">
+      <section className="rounded-2xl bg-t-surface border border-t-border p-6 sm:p-8 shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
             {/* Ảnh đại diện chữ cái viết tắt */}
             <div className="relative shrink-0">
-              <div className="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl bg-[#1D4ED8] dark:bg-[#2563EB] flex items-center justify-center text-white font-serif-editorial text-2xl sm:text-3xl font-semibold border border-[#1E40AF]/20 dark:border-white/10">
+              <div className="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl bg-t-accent flex items-center justify-center text-white font-serif-editorial text-2xl sm:text-3xl font-semibold border border-t-accent-hover/20 dark:border-t-border">
                 {learnerName.slice(0, 2).toUpperCase()}
               </div>
               <span
-                className="absolute -bottom-1 -right-1 h-5 w-5 rounded-full bg-emerald-500 border-2 border-white dark:border-[#121722] flex items-center justify-center"
+                className="absolute -bottom-1 -right-1 h-5 w-5 rounded-full bg-t-ok border-2 border-white dark:border-t-surface flex items-center justify-center"
                 title="Trạng thái hồ sơ: Đang hoạt động"
               >
-                <span className="h-2 w-2 rounded-full bg-white" />
+                <span className="h-2 w-2 rounded-full bg-t-surface" />
               </span>
             </div>
 
             {/* Thông tin định danh */}
             <div className="space-y-2">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-mono-tech text-[10px] font-semibold px-2 py-0.5 rounded bg-[#F3F1EC] dark:bg-[#161C2A] text-[#475569] dark:text-[#94A3B8] border border-[#E5E2DC] dark:border-white/[0.08] uppercase tracking-wider">
+                <span className="font-mono-tech text-[10px] font-semibold px-2 py-0.5 rounded bg-t-surface-2 text-t-text-3 border border-t-border uppercase tracking-wider">
                   §01 // HỒ SƠ NGHIÊN CỨU VIÊN
                 </span>
-                <span className="font-mono-tech text-[10px] font-semibold px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-500/12 text-[#1D4ED8] dark:text-[#93C5FD] border border-blue-200 dark:border-blue-500/25">
+                <span className="font-mono-tech text-[10px] font-semibold px-2 py-0.5 rounded bg-t-accent-bg text-t-accent border border-t-accent/25">
                   {isAdmin ? "QUẢN TRỊ HỆ THỐNG // SOC" : "NGHIÊN CỨU VIÊN // BẬC 2"}
                 </span>
               </div>
 
-              <h1 className="font-serif-editorial text-2xl sm:text-3xl font-medium text-[#0F172A] dark:text-[#F1F5F9] tracking-[-0.02em]">
+              <h1 className="page-title">
                 {learnerName}
               </h1>
 
-              <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] font-mono-tech flex items-center gap-2.5 flex-wrap">
+              <p className="text-xs sm:text-sm text-t-text-3 font-mono-tech flex items-center gap-2.5 flex-wrap">
                 <span className="inline-flex items-center gap-1.5">
-                  <Mail className="h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" />
+                  <Mail className="h-3.5 w-3.5 text-t-text-3" />
                   <span>{learnerEmail}</span>
                 </span>
-                <span className="text-[#D0CCC3] dark:text-white/20">&bull;</span>
+                <span className="text-t-border-strong dark:text-white/20">&bull;</span>
                 <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" />
+                  <MapPin className="h-3.5 w-3.5 text-t-text-3" />
                   <span>Cơ sở Nghiên cứu Hà Nội</span>
                 </span>
-                <span className="text-[#D0CCC3] dark:text-white/20">&bull;</span>
-                <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400 font-semibold">
+                <span className="text-t-border-strong dark:text-white/20">&bull;</span>
+                <span className="inline-flex items-center gap-1 text-t-warn font-semibold">
                   <Flame className="h-3.5 w-3.5" />
                   <span>Chuỗi 7 ngày</span>
                 </span>
               </p>
 
-              <p className="text-xs text-[#475569] dark:text-[#94A3B8] max-w-xl leading-relaxed">
+              <p className="text-xs text-t-text-3 max-w-xl leading-relaxed">
                 Nghiên cứu viên an ninh mạng chuyên sâu về kiểm thử bảo mật ứng dụng Web (OWASP ASVS), xây dựng quy tắc tương quan SIEM và điều tra ứng cứu sự cố theo khung MITRE ATT&amp;CK.
               </p>
             </div>
@@ -245,7 +245,7 @@ FgIDAQIeAQIXgAAKCRCOKXpNIgkRvK9XD/9A1X7z8K2pM5nQ9vR3wT6yB4cJ8fL1
               onClick={() => handleCopy("link", profileShareUrl)}
               leftIcon={
                 copiedKey === "link" ? (
-                  <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <Check className="h-3.5 w-3.5 text-t-ok" />
                 ) : (
                   <Copy className="h-3.5 w-3.5" />
                 )
@@ -271,11 +271,11 @@ FgIDAQIeAQIXgAAKCRCOKXpNIgkRvK9XD/9A1X7z8K2pM5nQ9vR3wT6yB4cJ8fL1
         <div className="lg:col-span-7 space-y-6">
           <Card variant="flat" padding="lg" className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-bold text-[#0F172A] dark:text-[#F1F5F9] flex items-center gap-2">
-                <Shield className="h-4 w-4 text-[#1D4ED8] dark:text-[#38BDF8]" />
+              <h2 className="text-base font-bold text-t-text flex items-center gap-2">
+                <Shield className="h-4 w-4 text-t-accent" />
                 <span>Năng lực Chuyên môn đã Kiểm chứng</span>
               </h2>
-              <span className="text-[11px] font-mono-tech text-emerald-700 dark:text-emerald-300 font-semibold bg-emerald-50 dark:bg-emerald-500/12 px-2.5 py-0.5 rounded border border-emerald-200 dark:border-emerald-500/25">
+              <span className="text-[11px] font-mono-tech text-t-ok font-semibold bg-t-ok-bg px-2.5 py-0.5 rounded border border-t-ok/25">
                 ĐÃ KIỂM ĐỊNH NIST NICE
               </span>
             </div>
@@ -284,19 +284,19 @@ FgIDAQIeAQIXgAAKCRCOKXpNIgkRvK9XD/9A1X7z8K2pM5nQ9vR3wT6yB4cJ8fL1
               {competencies.map((skill, idx) => (
                 <div key={idx} className="space-y-1.5">
                   <div className="flex justify-between items-center gap-2 text-xs font-semibold">
-                    <span className="text-[#0F172A] dark:text-[#F1F5F9]">{skill.name}</span>
+                    <span className="text-t-text">{skill.name}</span>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="font-mono-tech text-[10px] text-[#64748B] dark:text-[#94A3B8]">
+                      <span className="font-mono-tech text-[10px] text-t-text-3">
                         {skill.level}
                       </span>
-                      <span className="font-mono-tech text-[#1D4ED8] dark:text-[#38BDF8] font-bold">
+                      <span className="font-mono-tech text-t-accent font-bold">
                         {skill.pct}%
                       </span>
                     </div>
                   </div>
-                  <div className="h-2 w-full bg-[#ECE9E2] dark:bg-[#161C2A] rounded-full overflow-hidden">
+                  <div className="h-2 w-full bg-t-surface-2 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-[#1D4ED8] dark:bg-[#3B82F6] rounded-full transition-all duration-500"
+                      className="h-full bg-t-accent rounded-full transition-all duration-500"
                       style={{ width: `${skill.pct}%` }}
                     />
                   </div>
@@ -308,8 +308,8 @@ FgIDAQIeAQIXgAAKCRCOKXpNIgkRvK9XD/9A1X7z8K2pM5nQ9vR3wT6yB4cJ8fL1
           {/* ĐỊNH DANH NỀN TẢNG LIÊN KẾT */}
           <Card variant="flat" padding="lg" className="space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-base font-bold text-[#0F172A] dark:text-[#F1F5F9] flex items-center gap-2">
-                <Terminal className="h-4 w-4 text-[#1D4ED8] dark:text-[#38BDF8]" />
+              <h3 className="text-base font-bold text-t-text flex items-center gap-2">
+                <Terminal className="h-4 w-4 text-t-accent" />
                 <span>Định danh Nền tảng Liên kết</span>
               </h3>
 
@@ -320,7 +320,7 @@ FgIDAQIeAQIXgAAKCRCOKXpNIgkRvK9XD/9A1X7z8K2pM5nQ9vR3wT6yB4cJ8fL1
                   setDraftCtfOrg(handles.ctfOrg)
                   setIsEditingHandles((prev) => !prev)
                 }}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-xs font-medium text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-t-bg dark:bg-t-surface-2 border border-t-border text-xs font-medium text-t-text-3 hover:text-t-text cursor-pointer transition-colors"
               >
                 <Pencil className="h-3 w-3" />
                 <span>{isEditingHandles ? "Hủy" : "Cập nhật"}</span>
@@ -333,7 +333,7 @@ FgIDAQIeAQIXgAAKCRCOKXpNIgkRvK9XD/9A1X7z8K2pM5nQ9vR3wT6yB4cJ8fL1
                   <div>
                     <label
                       htmlFor="profile-github-handle"
-                      className="block font-mono-tech text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8] mb-1"
+                      className="block font-mono-tech text-[11px] font-semibold text-t-text-3 mb-1"
                     >
                       Tài khoản GitHub
                     </label>
@@ -344,13 +344,13 @@ FgIDAQIeAQIXgAAKCRCOKXpNIgkRvK9XD/9A1X7z8K2pM5nQ9vR3wT6yB4cJ8fL1
                       value={draftGithub}
                       onChange={(e) => setDraftGithub(e.target.value)}
                       placeholder="@username"
-                      className="w-full px-3 py-2 rounded-lg text-xs font-mono-tech bg-[#FAF9F6] dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.12] text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+                      className="w-full px-3 py-2 rounded-lg text-xs font-mono-tech bg-t-bg border border-t-border text-t-text focus:outline-none focus:border-t-accent"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="profile-ctf-handle"
-                      className="block font-mono-tech text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8] mb-1"
+                      className="block font-mono-tech text-[11px] font-semibold text-t-text-3 mb-1"
                     >
                       Đơn vị / Nhóm CTF
                     </label>
@@ -361,7 +361,7 @@ FgIDAQIeAQIXgAAKCRCOKXpNIgkRvK9XD/9A1X7z8K2pM5nQ9vR3wT6yB4cJ8fL1
                       value={draftCtfOrg}
                       onChange={(e) => setDraftCtfOrg(e.target.value)}
                       placeholder="Tên nhóm nghiên cứu"
-                      className="w-full px-3 py-2 rounded-lg text-xs font-mono-tech bg-[#FAF9F6] dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.12] text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6]"
+                      className="w-full px-3 py-2 rounded-lg text-xs font-mono-tech bg-t-bg border border-t-border text-t-text focus:outline-none focus:border-t-accent"
                     />
                   </div>
                 </div>
@@ -373,14 +373,14 @@ FgIDAQIeAQIXgAAKCRCOKXpNIgkRvK9XD/9A1X7z8K2pM5nQ9vR3wT6yB4cJ8fL1
               </form>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="p-3.5 rounded-xl bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] flex items-center justify-between gap-2.5">
+                <div className="p-3.5 rounded-xl bg-t-bg dark:bg-t-surface-2 border border-t-border flex items-center justify-between gap-2.5">
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                    <GitBranch className="h-5 w-5 text-[#475569] dark:text-[#94A3B8] shrink-0" />
+                    <GitBranch className="h-5 w-5 text-t-text-3 shrink-0" />
                     <div className="min-w-0 flex-1">
-                      <span className="text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9] block truncate">
+                      <span className="text-xs font-bold text-t-text block truncate">
                         GitHub
                       </span>
-                      <span className="text-[11px] text-[#475569] dark:text-[#94A3B8] font-mono-tech truncate block">
+                      <span className="text-[11px] text-t-text-3 font-mono-tech truncate block">
                         {handles.github}
                       </span>
                     </div>
@@ -390,14 +390,14 @@ FgIDAQIeAQIXgAAKCRCOKXpNIgkRvK9XD/9A1X7z8K2pM5nQ9vR3wT6yB4cJ8fL1
                   </Badge>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] flex items-center justify-between gap-2.5">
+                <div className="p-3.5 rounded-xl bg-t-bg dark:bg-t-surface-2 border border-t-border flex items-center justify-between gap-2.5">
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                    <Globe className="h-5 w-5 text-[#1D4ED8] dark:text-[#38BDF8] shrink-0" />
+                    <Globe className="h-5 w-5 text-t-accent shrink-0" />
                     <div className="min-w-0 flex-1">
-                      <span className="text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9] block truncate">
+                      <span className="text-xs font-bold text-t-text block truncate">
                         Hồ sơ Cyber Range
                       </span>
-                      <span className="text-[11px] text-[#475569] dark:text-[#94A3B8] font-mono-tech truncate block">
+                      <span className="text-[11px] text-t-text-3 font-mono-tech truncate block">
                         {handles.ctfOrg}
                       </span>
                     </div>
@@ -416,21 +416,21 @@ FgIDAQIeAQIXgAAKCRCOKXpNIgkRvK9XD/9A1X7z8K2pM5nQ9vR3wT6yB4cJ8fL1
           <Card variant="flat" padding="lg" className="space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Key className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-                <h3 className="text-base font-bold text-[#0F172A] dark:text-[#F1F5F9]">
+                <Key className="h-4 w-4 text-t-warn" />
+                <h3 className="text-base font-bold text-t-text">
                   Dấu vân tay Khóa Công khai PGP
                 </h3>
               </div>
-              <span className="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-[#F3F1EC] dark:bg-[#161C2A] text-[#475569] dark:text-[#94A3B8] border border-[#E5E2DC] dark:border-white/[0.08] whitespace-nowrap shrink-0">
+              <span className="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-t-surface-2 text-t-text-3 border border-t-border whitespace-nowrap shrink-0">
                 PGP RSA-4096
               </span>
             </div>
 
-            <p className="text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+            <p className="text-xs text-t-text-3 leading-relaxed">
               Dùng để ký xác thực đồ án Capstone, đối chiếu mã băm SHA-256 và mã hóa báo cáo thẩm định kỹ thuật:
             </p>
 
-            <div className="rounded-xl bg-[#0F172A] dark:bg-[#080B10] p-3.5 font-mono-tech text-[11px] text-emerald-400 break-all border border-[#1E293B] dark:border-white/[0.08]">
+            <div className="rounded-xl bg-[#0d1119] p-3.5 font-mono-tech text-[11px] text-emerald-400 break-all border border-t-border">
               {PGP_FINGERPRINT}
             </div>
 
@@ -441,7 +441,7 @@ FgIDAQIeAQIXgAAKCRCOKXpNIgkRvK9XD/9A1X7z8K2pM5nQ9vR3wT6yB4cJ8fL1
                 onClick={() => handleCopy("fingerprint", PGP_FINGERPRINT)}
                 leftIcon={
                   copiedKey === "fingerprint" ? (
-                    <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                    <Check className="h-3.5 w-3.5 text-t-ok" />
                   ) : (
                     <Copy className="h-3.5 w-3.5" />
                   )
@@ -455,9 +455,9 @@ FgIDAQIeAQIXgAAKCRCOKXpNIgkRvK9XD/9A1X7z8K2pM5nQ9vR3wT6yB4cJ8fL1
                 type="button"
                 onClick={() => setShowPublicKeyBlock((prev) => !prev)}
                 aria-expanded={showPublicKeyBlock}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-xs font-medium text-[#0F172A] dark:text-[#F1F5F9] hover:border-[#1D4ED8] dark:hover:border-[#3B82F6] transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-t-bg dark:bg-t-surface-2 border border-t-border text-xs font-medium text-t-text hover:border-t-accent-hover transition-colors cursor-pointer whitespace-nowrap"
               >
-                <FileKey2 className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-[#38BDF8]" />
+                <FileKey2 className="h-3.5 w-3.5 text-t-accent" />
                 <span>{showPublicKeyBlock ? "Ẩn khóa PGP" : "Xem khóa PGP"}</span>
                 {showPublicKeyBlock ? (
                   <ChevronUp className="h-3.5 w-3.5" />
@@ -470,17 +470,17 @@ FgIDAQIeAQIXgAAKCRCOKXpNIgkRvK9XD/9A1X7z8K2pM5nQ9vR3wT6yB4cJ8fL1
             {showPublicKeyBlock && (
               <div className="space-y-2 pt-1">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono-tech text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
+                  <span className="font-mono-tech text-[10px] uppercase tracking-wider text-t-text-3">
                     Khối khóa công khai ASCII-Armored
                   </span>
                   <button
                     type="button"
                     onClick={() => handleCopy("pgpBlock", pgpPublicKeyBlock)}
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1D4ED8] dark:text-[#38BDF8] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-t-accent hover:underline cursor-pointer"
                   >
                     {copiedKey === "pgpBlock" ? (
                       <>
-                        <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                        <Check className="h-3 w-3 text-t-ok" />
                         <span>Đã sao chép khối khóa</span>
                       </>
                     ) : (
@@ -491,7 +491,7 @@ FgIDAQIeAQIXgAAKCRCOKXpNIgkRvK9XD/9A1X7z8K2pM5nQ9vR3wT6yB4cJ8fL1
                     )}
                   </button>
                 </div>
-                <div className="rounded-xl bg-[#0F172A] dark:bg-[#080B10] border border-[#1E293B] dark:border-white/[0.08] p-3">
+                <div className="rounded-xl bg-[#0d1119] border border-t-border p-3">
                   <pre className="m-0 font-mono-tech text-[10px] leading-relaxed text-slate-200 overflow-x-auto whitespace-pre">
                     {pgpPublicKeyBlock}
                   </pre>
@@ -501,24 +501,24 @@ FgIDAQIeAQIXgAAKCRCOKXpNIgkRvK9XD/9A1X7z8K2pM5nQ9vR3wT6yB4cJ8fL1
           </Card>
 
           {/* TRẠNG THÁI XÁC THỰC HAI YẾU TỐ (ĐỒNG BỘ VỚI SETTINGS) */}
-          <section className="p-6 rounded-2xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] space-y-3.5">
+          <section className="p-6 rounded-2xl bg-t-surface-2 border border-t-border space-y-3.5">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 font-mono-tech text-[11px] font-semibold text-[#1D4ED8] dark:text-[#38BDF8] uppercase">
-                <Lock className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              <div className="flex items-center gap-2 font-mono-tech text-[11px] font-semibold text-t-accent uppercase">
+                <Lock className="h-4 w-4 text-t-ok" />
                 <span>Kiểm toán Bảo mật Tài khoản</span>
               </div>
               <span
                 className={`font-mono-tech text-[10px] font-semibold px-2 py-0.5 rounded border whitespace-nowrap shrink-0 ${
                   settingsPrefs.mfaEnabled
-                    ? "bg-emerald-50 dark:bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/25"
-                    : "bg-amber-50 dark:bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-500/25"
+                    ? "bg-t-ok-bg text-t-ok border-t-ok/25"
+                    : "bg-t-warn-bg text-t-warn border-t-warn/25"
                 }`}
               >
                 {settingsPrefs.mfaEnabled ? "ĐÃ BẢO VỆ 2FA" : "CHƯA BẬT 2FA"}
               </span>
             </div>
 
-            <h4 className="font-serif-editorial text-lg font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+            <h4 className="font-serif-editorial text-lg font-medium text-t-text">
               {settingsPrefs.mfaEnabled
                 ? settingsPrefs.mfaMethod === "totp"
                   ? "Xác thực Hai Yếu Tố: Ứng dụng TOTP"
@@ -526,20 +526,20 @@ FgIDAQIeAQIXgAAKCRCOKXpNIgkRvK9XD/9A1X7z8K2pM5nQ9vR3wT6yB4cJ8fL1
                 : "Xác thực Hai Yếu Tố đang Tạm tắt"}
             </h4>
 
-            <p className="text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+            <p className="text-xs text-t-text-3 leading-relaxed">
               {settingsPrefs.mfaEnabled
                 ? "Tài khoản đang được bảo vệ bằng cơ chế xác thực đa yếu tố 2FA / WebAuthn. Phiên truy cập tự động luân chuyển mã làm mới theo chu kỳ bảo mật."
                 : "Khuyến nghị kích hoạt xác thực hai yếu tố 2FA / WebAuthn trong phần Cài đặt để bảo vệ khóa PGP và phiên thực hành Sandbox."}
             </p>
 
             <div className="pt-1 flex items-center justify-between gap-2 flex-wrap">
-              <span className="text-[11px] font-mono-tech text-[#475569] dark:text-[#94A3B8] bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] px-2.5 py-1 rounded-md">
+              <span className="text-[11px] font-mono-tech text-t-text-3 bg-t-surface border border-t-border px-2.5 py-1 rounded-md">
                 KIỂM ĐỊNH GẦN NHẤT: 08:30 UTC
               </span>
 
               <Link
                 to="/settings"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] dark:text-[#38BDF8] hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-t-accent hover:underline"
               >
                 <SettingsIcon className="h-3.5 w-3.5" />
                 <span>Cấu hình bảo mật</span>

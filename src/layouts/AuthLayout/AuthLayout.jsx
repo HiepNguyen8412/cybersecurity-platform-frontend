@@ -2,7 +2,6 @@ import { useState, useEffect } from "react"
 import { Link } from "react-router-dom"
 import { Lock, ShieldCheck, X, FileCheck2 } from "lucide-react"
 import PublicHeader from "../PublicLayout/PublicHeader"
-import CyberBackground from "../../components/common/CyberBackground"
 import { Button } from "../../components/common"
 
 const POLICY_CONTENT = {
@@ -49,7 +48,6 @@ const POLICY_CONTENT = {
 /**
  * Centered Editorial Authentication Layout ("Academic Research Atelier").
  * - Retains persistent sticky PublicHeader across authentication flows.
- * - Supports strictly 2 themes: Editorial Light (#FAF9F6) & Deep Obsidian Dark (#0B0E14).
  * - Calm archival framing with JetBrains Mono security assurance metadata and interactive Vietnamese policy dialog.
  */
 export function AuthLayout({ children }) {
@@ -78,85 +76,82 @@ export function AuthLayout({ children }) {
   const currentDoc = activePolicy ? POLICY_CONTENT[activePolicy] : null
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#0B0E14] text-[#0F172A] dark:text-[#F1F5F9] flex flex-col justify-between relative overflow-x-hidden font-sans selection:bg-[#1D4ED8]/15 selection:text-[#1D4ED8] dark:selection:bg-[#3B82F6]/25 dark:selection:text-[#38BDF8] transition-colors duration-200">
-      {/* Subtle Archival / Obsidian Backdrop */}
-      <CyberBackground />
-
+    <div className="min-h-screen bg-t-bg text-t-text flex flex-col justify-between relative overflow-x-hidden font-sans transition-colors duration-200">
       {/* Persistent Public Header */}
       <PublicHeader />
 
       {/* Refined Security Assurance Pill */}
       <div className="relative z-10 pt-5 sm:pt-7 flex justify-center px-4">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] shadow-2xs text-[11px] font-mono-tech text-[#475569] dark:text-[#94A3B8]">
-          <ShieldCheck className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-[#38BDF8] shrink-0" aria-hidden="true" />
-          <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">MÃ HÓA TLS 1.3</span>
-          <span className="text-[#D0CCC3] dark:text-white/20" aria-hidden="true">/</span>
-          <span className="text-[#475569] dark:text-[#94A3B8]">SANDBOX CÔ LẬP</span>
+        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-t-surface border border-t-border shadow-2xs text-[11px] font-mono-tech text-t-text-3">
+          <ShieldCheck className="h-3.5 w-3.5 text-t-accent shrink-0" aria-hidden="true" />
+          <span className="font-semibold text-t-text">MÃ HÓA TLS 1.3</span>
+          <span className="text-t-border-strong dark:text-white/20" aria-hidden="true">/</span>
+          <span className="text-t-text-3">SANDBOX CÔ LẬP</span>
         </div>
       </div>
 
       {/* Main Centered Auth Card */}
       <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-6 sm:py-8">
-        <div className="w-full max-w-[464px] mx-auto">
-          <div className="bg-white dark:bg-[#121722] rounded-2xl border border-[#E5E2DC] dark:border-white/[0.08] shadow-[0_12px_36px_-12px_rgba(15,23,42,0.08)] dark:shadow-[0_24px_48px_-12px_rgba(0,0,0,0.65)] p-6 sm:p-8 relative">
+        <div className="w-full max-w-md mx-auto">
+          <div className="bg-t-surface rounded-xl border border-t-border p-6 sm:p-8 relative">
             {children}
           </div>
 
           {/* Under-Card Security Assurance */}
-          <div className="mt-4 flex items-center justify-center gap-2 text-center text-[11px] text-[#64748B] dark:text-[#94A3B8]/80 select-none">
-            <Lock className="h-3 w-3 text-[#64748B] dark:text-[#64748B] shrink-0" aria-hidden="true" />
+          <div className="mt-4 flex items-center justify-center gap-2 text-center text-[11px] text-t-text-3 dark:text-t-text-3/80 select-none">
+            <Lock className="h-3 w-3 text-t-text-3 shrink-0" aria-hidden="true" />
             <span>Xác thực phiên chuẩn mực &middot; Chống dò quét mật khẩu &middot; Môi trường cô lập</span>
           </div>
         </div>
       </main>
 
       {/* Unified Vietnamese Archival Footer */}
-      <footer className="relative z-10 py-5 px-4 flex flex-col items-center justify-center gap-3 text-xs text-[#475569] dark:text-[#94A3B8] text-center border-t border-[#E5E2DC] dark:border-white/[0.08] bg-[#F3F1EC]/85 dark:bg-[#0B0E14]/90 backdrop-blur-xs">
+      <footer className="relative z-10 py-5 px-4 flex flex-col items-center justify-center gap-3 text-xs text-t-text-3 text-center border-t border-t-border bg-t-surface-2/85 dark:bg-t-bg/90 backdrop-blur-xs">
         {/* Academic & Security Framework Citations */}
         <div className="flex flex-wrap items-center justify-center gap-2 text-[10px] font-mono-tech">
-          <span className="px-2.5 py-0.5 rounded-md bg-white dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#475569] dark:text-[#94A3B8]">
+          <span className="px-2.5 py-0.5 rounded-md bg-t-surface dark:bg-t-surface-2 border border-t-border text-t-text-3">
             MITRE ATT&amp;CK
           </span>
-          <span className="px-2.5 py-0.5 rounded-md bg-white dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#475569] dark:text-[#94A3B8]">
+          <span className="px-2.5 py-0.5 rounded-md bg-t-surface dark:bg-t-surface-2 border border-t-border text-t-text-3">
             NIST CSF
           </span>
-          <span className="px-2.5 py-0.5 rounded-md bg-white dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#475569] dark:text-[#94A3B8]">
+          <span className="px-2.5 py-0.5 rounded-md bg-t-surface dark:bg-t-surface-2 border border-t-border text-t-text-3">
             OWASP ASVS
           </span>
-          <span className="px-2.5 py-0.5 rounded-md bg-white dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#475569] dark:text-[#94A3B8]">
+          <span className="px-2.5 py-0.5 rounded-md bg-t-surface dark:bg-t-surface-2 border border-t-border text-t-text-3">
             ISO/IEC 27001
           </span>
         </div>
 
         {/* Standardized Vietnamese Links & Status */}
-        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[#475569] dark:text-[#94A3B8]">
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-t-text-3">
           <span>&copy; {new Date().getFullYear()} CyberPath Academy.</span>
-          <span className="text-[#D0CCC3] dark:text-white/20" aria-hidden="true">&middot;</span>
+          <span className="text-t-border-strong dark:text-white/20" aria-hidden="true">&middot;</span>
           <Link
             to="/"
-            className="font-medium text-[#0F172A] dark:text-[#F1F5F9] hover:text-[#1D4ED8] dark:hover:text-[#38BDF8] transition-colors"
+            className="font-medium text-t-text hover:text-t-accent-hover transition-colors"
           >
             Trang chủ Nền tảng
           </Link>
-          <span className="text-[#D0CCC3] dark:text-white/20" aria-hidden="true">&middot;</span>
+          <span className="text-t-border-strong dark:text-white/20" aria-hidden="true">&middot;</span>
           <button
             type="button"
             onClick={() => setActivePolicy("privacy")}
-            className="font-medium text-[#0F172A] dark:text-[#F1F5F9] hover:text-[#1D4ED8] dark:hover:text-[#38BDF8] hover:underline underline-offset-4 transition-colors cursor-pointer"
+            className="font-medium text-t-text hover:text-t-accent-hover hover:underline underline-offset-4 transition-colors cursor-pointer"
           >
             Chính sách Bảo mật
           </button>
-          <span className="text-[#D0CCC3] dark:text-white/20" aria-hidden="true">&middot;</span>
+          <span className="text-t-border-strong dark:text-white/20" aria-hidden="true">&middot;</span>
           <button
             type="button"
             onClick={() => setActivePolicy("terms")}
-            className="font-medium text-[#0F172A] dark:text-[#F1F5F9] hover:text-[#1D4ED8] dark:hover:text-[#38BDF8] hover:underline underline-offset-4 transition-colors cursor-pointer"
+            className="font-medium text-t-text hover:text-t-accent-hover hover:underline underline-offset-4 transition-colors cursor-pointer"
           >
             Quy chế Học thuật &amp; Sử dụng Lab
           </button>
-          <span className="text-[#D0CCC3] dark:text-white/20" aria-hidden="true">&middot;</span>
-          <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-medium">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 inline-block" aria-hidden="true" />
+          <span className="text-t-border-strong dark:text-white/20" aria-hidden="true">&middot;</span>
+          <span className="inline-flex items-center gap-1.5 text-t-ok font-medium">
+            <span className="h-1.5 w-1.5 rounded-full bg-t-ok inline-block" aria-hidden="true" />
             <span>Hệ thống vận hành ổn định</span>
           </span>
         </div>
@@ -172,27 +167,27 @@ export function AuthLayout({ children }) {
         >
           {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-[#0F172A]/45 dark:bg-black/70 backdrop-blur-xs transition-opacity animate-in fade-in"
+            className="fixed inset-0 bg-black/45 dark:bg-black/70 backdrop-blur-xs transition-opacity animate-in fade-in"
             onClick={() => setActivePolicy(null)}
             aria-hidden="true"
           />
 
           {/* Dialog Surface */}
-          <div className="relative z-10 w-full max-w-lg rounded-2xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] shadow-[0_24px_60px_-16px_rgba(15,23,42,0.25)] dark:shadow-[0_24px_64px_-12px_rgba(0,0,0,0.8)] p-6 sm:p-7 text-left animate-in zoom-in-95 fade-in duration-150">
+          <div className="relative z-10 w-full max-w-lg rounded-2xl bg-t-surface border border-t-border p-6 sm:p-7 text-left animate-in zoom-in-95 fade-in duration-150">
             {/* Header */}
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-1.5">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[10px] font-mono-tech font-medium text-[#1D4ED8] dark:text-[#38BDF8] tracking-wide uppercase">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-t-surface-2 border border-t-border text-[10px] font-mono-tech font-medium text-t-accent tracking-wide uppercase">
                   <FileCheck2 className="h-3 w-3 shrink-0" aria-hidden="true" />
                   <span>{currentDoc.code}</span>
                 </div>
                 <h2
                   id="auth-policy-modal-title"
-                  className="font-serif-editorial text-xl sm:text-2xl font-semibold tracking-tight text-[#0F172A] dark:text-[#F1F5F9] leading-snug"
+                  className="font-serif-editorial text-xl sm:text-2xl font-semibold tracking-tight text-t-text leading-snug"
                 >
                   {currentDoc.title}
                 </h2>
-                <p className="text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+                <p className="text-xs text-t-text-3 leading-relaxed">
                   {currentDoc.summary}
                 </p>
               </div>
@@ -200,7 +195,7 @@ export function AuthLayout({ children }) {
               <button
                 type="button"
                 onClick={() => setActivePolicy(null)}
-                className="shrink-0 p-1.5 rounded-lg text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:bg-[#F3F1EC] dark:hover:bg-[#161C2A] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+                className="shrink-0 p-1.5 rounded-lg text-t-text-3 hover:text-t-text hover:bg-t-hover transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-t-accent"
                 aria-label="Đóng hộp thoại"
                 title="Đóng hộp thoại"
               >
@@ -209,14 +204,14 @@ export function AuthLayout({ children }) {
             </div>
 
             {/* Policy Switcher Tabs */}
-            <div className="mt-4 inline-flex p-1 rounded-xl bg-[#F3F1EC] dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.08] gap-1">
+            <div className="mt-4 inline-flex p-1 rounded-xl bg-t-surface-2 dark:bg-t-bg border border-t-border gap-1">
               <button
                 type="button"
                 onClick={() => setActivePolicy("privacy")}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                   activePolicy === "privacy"
-                    ? "bg-white dark:bg-[#161C2A] text-[#0F172A] dark:text-[#F1F5F9] shadow-2xs border border-[#E5E2DC] dark:border-white/[0.08]"
-                    : "text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]"
+                    ? "bg-t-surface dark:bg-t-surface-2 text-t-text shadow-2xs border border-t-border"
+                    : "text-t-text-3 hover:text-t-text"
                 }`}
               >
                 Chính sách Bảo mật
@@ -226,8 +221,8 @@ export function AuthLayout({ children }) {
                 onClick={() => setActivePolicy("terms")}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                   activePolicy === "terms"
-                    ? "bg-white dark:bg-[#161C2A] text-[#0F172A] dark:text-[#F1F5F9] shadow-2xs border border-[#E5E2DC] dark:border-white/[0.08]"
-                    : "text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]"
+                    ? "bg-t-surface dark:bg-t-surface-2 text-t-text shadow-2xs border border-t-border"
+                    : "text-t-text-3 hover:text-t-text"
                 }`}
               >
                 Quy chế Học thuật &amp; Lab
@@ -239,12 +234,12 @@ export function AuthLayout({ children }) {
               {currentDoc.items.map((item) => (
                 <div
                   key={item.heading}
-                  className="p-3.5 rounded-xl bg-[#FAF9F6] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] space-y-1"
+                  className="p-3.5 rounded-xl bg-t-bg dark:bg-t-surface-2 border border-t-border space-y-1"
                 >
-                  <h3 className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                  <h3 className="text-xs font-semibold text-t-text">
                     {item.heading}
                   </h3>
-                  <p className="text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+                  <p className="text-xs text-t-text-3 leading-relaxed">
                     {item.body}
                   </p>
                 </div>
@@ -252,7 +247,7 @@ export function AuthLayout({ children }) {
             </div>
 
             {/* Footer Action */}
-            <div className="mt-5 pt-4 border-t border-[#E5E2DC] dark:border-white/[0.08] flex items-center justify-end">
+            <div className="mt-5 pt-4 border-t border-t-border flex items-center justify-end">
               <Button
                 type="button"
                 variant="primary"

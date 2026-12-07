@@ -1,67 +1,53 @@
 import { create } from "zustand"
 
-const THEME_STORAGE_KEY = "cyber_theme"
+const storageKey = "cyber_theme"
+const systemDark = window.matchMedia("(prefers-color-scheme: dark)")
 
-function normalizeTheme(value) {
-  if (value === "light") return "light"
+function storedMode() {
+  try {
+    const value = localStorage.getItem(storageKey)
+    if (value === "system" || value === "light") return value
+  } catch { /* Storage can be unavailable in private browsing. */ }
   return "dark"
 }
 
-function readStoredTheme() {
-  if (typeof window === "undefined") return "dark"
-  try {
-    return normalizeTheme(localStorage.getItem(THEME_STORAGE_KEY))
-  } catch {
-    return "dark"
-  }
+function resolve(mode) {
+  return mode === "system" ? (systemDark.matches ? "dark" : "light") : mode
 }
 
-/**
- * useThemeStore
- * Manages CyberPath v2's 2-theme system ("light" Editorial Light & "dark" Deep Obsidian Lab Dark).
- * Coerces legacy "cyberpunk" entries to "dark" and defaults first-time visitors to "light".
- */
+function apply(mode) {
+  const theme = resolve(mode)
+  const root = document.documentElement
+  root.classList.toggle("dark", theme === "dark")
+  root.classList.toggle("light", theme === "light")
+  root.dataset.theme = theme
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#1a1c23" : "#ffffff")
+  return { mode, theme }
+}
+
+const initialMode = storedMode()
+
 export const useThemeStore = create((set, get) => ({
-  theme: readStoredTheme(),
+  mode: initialMode,
+  theme: resolve(initialMode),
 
-  initTheme: () => {
-    const saved = readStoredTheme()
-    get().setTheme(saved)
+  initTheme() {
+    set(apply(storedMode()))
+    const onSystemChange = () => {
+      if (get().mode === "system") set(apply("system"))
+    }
+    systemDark.addEventListener("change", onSystemChange)
+    return () => systemDark.removeEventListener("change", onSystemChange)
   },
 
-  setTheme: (newTheme) => {
-    const resolvedTheme = normalizeTheme(newTheme)
-
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.setItem(THEME_STORAGE_KEY, resolvedTheme)
-      } catch {
-        // Ignore storage errors in restricted environments
-      }
-    }
-
-    if (typeof document !== "undefined") {
-      const root = document.documentElement
-      root.classList.remove("light", "dark", "cyberpunk")
-      root.classList.add(resolvedTheme)
-      root.setAttribute("data-theme", resolvedTheme)
-      root.style.colorScheme = resolvedTheme
-
-      const themeColorMeta = document.querySelector('meta[name="theme-color"]')
-      if (themeColorMeta) {
-        themeColorMeta.setAttribute(
-          "content",
-          resolvedTheme === "dark" ? "#1a1c23" : "#ffffff"
-        )
-      }
-    }
-
-    set({ theme: resolvedTheme })
+  setTheme(mode) {
+    const choice = mode === "light" || mode === "system" ? mode : "dark"
+    try { localStorage.setItem(storageKey, choice) } catch { /* Keep the in-memory choice. */ }
+    set(apply(choice))
   },
 
-  toggleTheme: () => {
-    const nextTheme = get().theme === "dark" ? "light" : "dark"
-    get().setTheme(nextTheme)
+  toggleTheme() {
+    get().setTheme(get().theme === "dark" ? "light" : "dark")
   },
 }))
 

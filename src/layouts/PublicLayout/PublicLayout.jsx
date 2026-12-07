@@ -5,7 +5,6 @@ import PublicHeader from "./PublicHeader"
 import PublicFooter from "./PublicFooter"
 import QuickHelpModal from "../../components/common/QuickHelpModal"
 import PageLoadingFallback from "../../components/common/PageLoadingFallback"
-import CyberBackground from "../../components/common/CyberBackground"
 
 // Lazy-loaded modal to avoid loading sandbox terminal dependencies on landing pages
 const LabTerminalModal = lazy(() =>
@@ -22,10 +21,7 @@ export function PublicLayout({ children }) {
   const [isHelpOpen, setIsHelpOpen] = useState(false)
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#0B0E14] text-[#0F172A] dark:text-[#F1F5F9] flex flex-col antialiased selection:bg-[#1D4ED8]/15 selection:text-[#1D4ED8] dark:selection:bg-[#3B82F6]/25 dark:selection:text-[#38BDF8] relative overflow-x-hidden transition-colors duration-200">
-      {/* Nền học thuật tối giản (Editorial Light / Deep Obsidian Dark) */}
-      <CyberBackground />
-
+    <div className="min-h-screen bg-t-bg text-t-text flex flex-col antialiased relative overflow-x-hidden transition-colors duration-200">
       {/* 1. Thanh điều hướng cố định */}
       <PublicHeader />
 
@@ -45,7 +41,7 @@ export function PublicLayout({ children }) {
         onClick={() => setIsHelpOpen(true)}
         title="Trợ giúp nhanh & Câu hỏi thường gặp"
         aria-label="Trợ giúp nhanh & Câu hỏi thường gặp"
-        className="fixed bottom-5 right-5 z-40 h-11 w-11 rounded-full bg-[#0F172A] dark:bg-[#121722] text-[#FAF9F6] dark:text-[#F1F5F9] flex items-center justify-center shadow-md hover:bg-[#1D4ED8] dark:hover:bg-[#1D4ED8] transition-colors duration-150 active:scale-[0.98] cursor-pointer border border-[#0F172A]/10 dark:border-white/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#3B82F6]"
+        className="fixed bottom-5 right-5 z-40 h-11 w-11 rounded-full bg-[#0d1119] dark:bg-t-surface text-t-on-accent dark:text-t-text flex items-center justify-center shadow-md hover:bg-t-accent-hover transition-colors duration-150 active:scale-[0.98] cursor-pointer border border-t-border/10 dark:border-t-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-t-accent"
       >
         <HelpCircle className="h-5 w-5" strokeWidth={1.75} />
       </button>

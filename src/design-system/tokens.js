@@ -1,36 +1,31 @@
-/**
- * Centralized Design System Tokens (JavaScript definitions)
- * CyberPath v2 ("Academic Research Atelier") — Editorial Light & Deep Obsidian Dark.
- */
-
 export const themes = {
   light: {
-    canvas: "#FAF9F6",
-    surface: "#FFFFFF",
-    subtle: "#F3F1EC",
-    muted: "#ECE9E2",
-    borderSubtle: "#EFEDE7",
-    borderDefault: "#E5E2DC",
-    borderStrong: "#D0CCC3",
-    textPrimary: "#0F172A",
-    textSecondary: "#475569",
-    textMuted: "#64748B",
-    primary500: "#2563EB",
-    primary600: "#1D4ED8",
+    canvas: "#ffffff",
+    surface: "#ffffff",
+    subtle: "#f6f7f8",
+    muted: "#f6f7f8",
+    borderSubtle: "hsla(229, 15%, 6%, 12%)",
+    borderDefault: "hsla(229, 15%, 6%, 12%)",
+    borderStrong: "#c4c7d4",
+    textPrimary: "#21232c",
+    textSecondary: "#21232c",
+    textMuted: "#68708f",
+    primary500: "#0066ff",
+    primary600: "#0066ff",
   },
   dark: {
-    canvas: "#0B0E14",
-    surface: "#121722",
-    subtle: "#161C2A",
-    muted: "#1B2335",
-    borderSubtle: "rgba(255, 255, 255, 0.06)",
-    borderDefault: "rgba(255, 255, 255, 0.09)",
-    borderStrong: "rgba(255, 255, 255, 0.16)",
-    textPrimary: "#F1F5F9",
-    textSecondary: "#94A3B8",
-    textMuted: "#64748B",
-    primary500: "#3B82F6",
-    primary600: "#2563EB",
+    canvas: "#1a1c23",
+    surface: "#1e2029",
+    subtle: "#23252f",
+    muted: "#23252f",
+    borderSubtle: "#2a2d39",
+    borderDefault: "#2a2d39",
+    borderStrong: "#303341",
+    textPrimary: "#dcdfe8",
+    textSecondary: "#c4c7d4",
+    textMuted: "#8a8fa8",
+    primary500: "#4d94ff",
+    primary600: "#4d94ff",
   },
 }
 
@@ -54,53 +49,53 @@ export const colors = {
   textInverse: "var(--text-inverse)",
 
   primary: {
-    50: "#EFF6FF",
-    100: "#DBEAFE",
-    200: "#BFDBFE",
-    500: "#2563EB",
-    600: "#1D4ED8",
-    700: "#1E40AF",
-    800: "#1E3A8A",
+    50: "var(--t-accent-bg)",
+    100: "var(--t-accent-bg)",
+    200: "var(--t-accent-bg)",
+    500: "var(--t-accent)",
+    600: "var(--t-accent)",
+    700: "var(--t-accent-hover)",
+    800: "var(--t-accent-hover)",
   },
 
   indigo: {
-    50: "#EEF2FF",
-    100: "#E0E7FF",
-    500: "#6366F1",
-    600: "#4F46E5",
-    700: "#4338CA",
+    50: "var(--t-purple-bg)",
+    100: "var(--t-purple-bg)",
+    500: "var(--t-purple)",
+    600: "var(--t-purple)",
+    700: "var(--t-purple)",
   },
 
   success: {
-    50: "#ECFDF5",
-    100: "#D1FAE5",
-    500: "#10B981",
-    600: "#059669",
-    700: "#047857",
+    50: "var(--t-ok-bg)",
+    100: "var(--t-ok-bg)",
+    500: "var(--t-ok)",
+    600: "var(--t-ok)",
+    700: "var(--t-ok)",
   },
 
   warning: {
-    50: "#FFFBEB",
-    100: "#FEF3C7",
-    500: "#F59E0B",
-    600: "#D97706",
-    700: "#B45309",
+    50: "var(--t-warn-bg)",
+    100: "var(--t-warn-bg)",
+    500: "var(--t-warn)",
+    600: "var(--t-warn)",
+    700: "var(--t-warn)",
   },
 
   danger: {
-    50: "#FFF1F2",
-    100: "#FFE4E6",
-    500: "#F43F5E",
-    600: "#E11D48",
-    700: "#BE123C",
+    50: "var(--t-crit-bg)",
+    100: "var(--t-crit-bg)",
+    500: "var(--t-crit)",
+    600: "var(--t-crit)",
+    700: "var(--t-crit)",
   },
 
   info: {
-    50: "#F0F9FF",
-    100: "#E0F2FE",
-    500: "#0EA5E9",
-    600: "#0284C7",
-    700: "#0369A1",
+    50: "var(--t-info-bg)",
+    100: "var(--t-info-bg)",
+    500: "var(--t-info)",
+    600: "var(--t-info)",
+    700: "var(--t-info)",
   },
 }
 
@@ -111,23 +106,23 @@ export const typography = {
   fontMono: "var(--font-mono)",
   hierarchy: {
     display:
-      "font-serif-editorial text-3xl sm:text-5xl font-semibold tracking-tight text-[#0F172A] dark:text-[#F1F5F9]",
+      "font-serif-editorial text-3xl sm:text-5xl font-semibold tracking-tight text-t-text",
     editorialTitle:
-      "font-serif-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-[#0F172A] dark:text-[#F1F5F9]",
+      "font-serif-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-t-text",
     pageTitle:
-      "text-2xl font-bold tracking-tight text-[#0F172A] dark:text-[#F1F5F9]",
+      "text-2xl font-bold tracking-tight text-t-text",
     sectionTitle:
-      "text-lg font-semibold tracking-tight text-[#0F172A] dark:text-[#F1F5F9]",
+      "text-lg font-semibold tracking-tight text-t-text",
     cardTitle:
-      "text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9]",
+      "text-base font-semibold text-t-text",
     body:
-      "text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed",
+      "text-sm text-t-text-3 leading-relaxed",
     small:
-      "text-xs text-[#64748B] dark:text-[#94A3B8]",
+      "text-xs text-t-text-3",
     caption:
-      "font-mono-tech text-[11px] font-medium uppercase tracking-wider text-[#64748B]",
+      "font-mono-tech text-[11px] font-medium uppercase tracking-wider text-t-text-3",
     label:
-      "text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]",
+      "text-sm font-medium text-t-text",
   },
 }
 
@@ -151,7 +146,7 @@ export const radii = {
   lg: "var(--radius-lg)",
   xl: "var(--radius-xl)",
   "2xl": "var(--radius-2xl)",
-  full: "var(--radius-full)",
+  full: "9999px",
 }
 
 export const shadows = {
@@ -160,8 +155,8 @@ export const shadows = {
   md: "var(--shadow-md)",
   lg: "var(--shadow-lg)",
   xl: "var(--shadow-xl)",
-  dropdown: "var(--shadow-dropdown)",
-  modal: "var(--shadow-modal)",
+  dropdown: "var(--shadow-lg)",
+  modal: "var(--shadow-xl)",
 }
 
 export const breakpoints = {
@@ -173,10 +168,10 @@ export const breakpoints = {
 }
 
 export const layout = {
-  topbarHeight: "64px",
+  topbarHeight: "56px",
   sidebarWidth: "240px",
   containerMaxWidth: "1240px",
   spacingPage: "24px",
   spacingSection: "24px",
-  spacingCardGap: "18px",
+  spacingCardGap: "16px",
 }

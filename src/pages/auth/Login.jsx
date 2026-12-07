@@ -92,25 +92,20 @@ export function Login() {
   const activeError = formError || authError
   const isBusy = isSubmitting || isLoading
 
-  const getInputSurfaceClass = (hasError) =>
-    hasError
-      ? "dark:bg-[#0B0E14]/80 dark:text-[#F1F5F9] dark:placeholder:text-[#64748B]"
-      : "border-[#D0CCC3] dark:bg-[#0B0E14]/80 dark:border-white/[0.12] dark:text-[#F1F5F9] dark:placeholder:text-[#64748B] focus:border-[#1D4ED8] dark:focus:border-[#3B82F6] dark:focus:ring-blue-500/20"
-
   return (
     <AuthLayout>
       <div className="space-y-5">
         {/* Scholarly Header */}
         <div className="space-y-2 text-center">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[11px] font-mono-tech font-medium text-[#1D4ED8] dark:text-[#38BDF8] tracking-wide uppercase">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-t-surface-2 border border-t-border text-[11px] font-mono-tech font-medium text-t-accent tracking-wide uppercase">
             <ShieldCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
             <span>Cổng Xác Thực Học Viên</span>
           </div>
 
-          <h1 className="font-serif-editorial text-2xl sm:text-[28px] font-semibold tracking-tight text-[#0F172A] dark:text-[#F1F5F9] leading-tight">
+          <h1 className="text-xl font-bold tracking-tight text-t-text">
             Đăng Nhập Nền Tảng
           </h1>
-          <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+          <p className="text-xs sm:text-sm text-t-text-3 leading-relaxed">
             Nhập thông tin định danh để tiếp tục lộ trình nghiên cứu và thực nghiệm an ninh mạng.
           </p>
         </div>
@@ -120,9 +115,9 @@ export function Login() {
           <div
             role="alert"
             aria-live="assertive"
-            className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-500/30 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2.5 animate-in fade-in"
+            className="p-3.5 rounded-xl bg-t-crit-bg border border-t-crit/25 dark:border-t-crit/30 text-xs text-t-crit flex items-start gap-2.5 animate-in fade-in"
           >
-            <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" aria-hidden="true" />
+            <AlertCircle className="h-4 w-4 shrink-0 text-t-crit mt-0.5" aria-hidden="true" />
             <div className="flex-1">
               <span className="font-semibold block">Xác thực không thành công</span>
               <span>{activeError}</span>
@@ -131,7 +126,7 @@ export function Login() {
         )}
 
         {/* Login Form */}
-        <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4 border-t border-t-border pt-4">
           <Input
             ref={emailInputRef}
             id="login-email"
@@ -146,24 +141,23 @@ export function Login() {
               if (formError) setFormError("")
             }}
             placeholder="hocvien@cyberpath.edu.vn"
-            leftIcon={<Mail className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />}
+            leftIcon={<Mail className="h-4 w-4 text-t-text-3" />}
             errorMessage={fieldErrors.email}
             disabled={isBusy}
-            className={getInputSurfaceClass(Boolean(fieldErrors.email))}
           />
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label
                 htmlFor="login-password"
-                className="text-xs font-semibold text-[#0F172A] dark:text-[#E2E8F0] tracking-wide"
+                className="text-xs font-semibold text-t-text tracking-wide"
               >
-                Mật khẩu <span className="text-rose-500 ml-0.5" aria-hidden="true">*</span>
+                Mật khẩu <span className="text-t-crit ml-0.5" aria-hidden="true">*</span>
               </label>
 
               <Link
                 to="/forgot-password"
-                className="text-xs font-medium text-[#1D4ED8] dark:text-[#38BDF8] hover:text-[#1E40AF] dark:hover:text-[#60A5FA] hover:underline transition-colors"
+                className="text-xs font-medium text-t-accent hover:text-t-accent-hover hover:underline transition-colors"
                 tabIndex={isBusy ? -1 : 0}
               >
                 Quên mật khẩu?
@@ -182,11 +176,10 @@ export function Login() {
                 if (formError) setFormError("")
               }}
               placeholder="••••••••"
-              leftIcon={<Lock className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />}
+              leftIcon={<Lock className="h-4 w-4 text-t-text-3" />}
               showPasswordToggle
               errorMessage={fieldErrors.password}
               disabled={isBusy}
-              className={getInputSurfaceClass(Boolean(fieldErrors.password))}
             />
           </div>
 
@@ -194,7 +187,7 @@ export function Login() {
             <Checkbox
               id="remember-me"
               label={
-                <span className="text-xs text-[#475569] dark:text-[#94A3B8]">
+                <span className="text-xs text-t-text-3">
                   Ghi nhớ phiên đăng nhập trên thiết bị này
                 </span>
               }
@@ -221,16 +214,16 @@ export function Login() {
 
         {/* Non-Intrusive Demo Credential Helper (Development Only) */}
         {import.meta.env.DEV && (
-          <div className="p-3 rounded-xl bg-[#F3F1EC]/75 dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] flex items-center justify-between gap-2 text-xs">
+          <div className="p-3 rounded-xl bg-t-surface-2/75 dark:bg-t-surface-2 border border-t-border flex items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] text-[#1D4ED8] dark:text-[#38BDF8]">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-t-surface border border-t-border text-t-accent">
                 <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
               </div>
               <div className="flex flex-col text-left min-w-0">
-                <span className="text-[11px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] truncate">
+                <span className="text-[11px] font-semibold text-t-text truncate">
                   Tài khoản trải nghiệm &middot; Hiệp Nguyễn
                 </span>
-                <span className="text-[10px] font-mono-tech text-[#475569] dark:text-[#94A3B8] truncate">
+                <span className="text-[10px] font-mono-tech text-t-text-3 truncate">
                   hiep.nguyen@cyberpath.edu
                 </span>
               </div>
@@ -240,13 +233,13 @@ export function Login() {
               type="button"
               onClick={handleFillDemo}
               disabled={isBusy}
-              className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#121722] border border-[#D0CCC3] dark:border-white/[0.12] text-[11px] font-semibold text-[#1D4ED8] dark:text-[#38BDF8] hover:border-[#1D4ED8] dark:hover:border-[#3B82F6] hover:bg-[#FAF9F6] dark:hover:bg-[#1B2335] transition-colors cursor-pointer disabled:opacity-50"
+              className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-t-surface border border-t-border-strong dark:border-t-border text-[11px] font-semibold text-t-accent hover:border-t-accent-hover hover:bg-t-hover transition-colors cursor-pointer disabled:opacity-50"
               title="Điền nhanh thông tin tài khoản mẫu"
             >
               {isDemoCopied ? (
                 <>
-                  <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-                  <span className="text-emerald-700 dark:text-emerald-300">Đã điền</span>
+                  <Check className="h-3 w-3 text-t-ok" aria-hidden="true" />
+                  <span className="text-t-ok">Đã điền</span>
                 </>
               ) : (
                 <span>Điền nhanh</span>
@@ -256,11 +249,11 @@ export function Login() {
         )}
 
         {/* Registration Link */}
-        <p className="text-center text-xs text-[#475569] dark:text-[#94A3B8] pt-1">
+        <p className="text-center text-xs text-t-text-3 pt-1">
           Chưa có tài khoản học viên?{" "}
           <Link
             to="/register"
-            className="font-semibold text-[#1D4ED8] dark:text-[#38BDF8] hover:text-[#1E40AF] dark:hover:text-[#60A5FA] hover:underline transition-colors"
+            className="font-semibold text-t-accent hover:text-t-accent-hover hover:underline transition-colors"
           >
             Tạo tài khoản mới
           </Link>

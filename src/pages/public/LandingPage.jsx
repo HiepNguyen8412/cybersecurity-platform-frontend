@@ -487,7 +487,7 @@ export function LandingPage() {
   }
 
   return (
-    <div className="w-full bg-[#FAF9F6] dark:bg-[#0B0E14] text-[#0F172A] dark:text-[#F1F5F9] transition-colors duration-200">
+    <div className="w-full bg-t-bg text-t-text transition-colors duration-200">
       {/* ====================================================================
           SECTION 1: ASYMMETRIC MONOGRAPH HERO
          ==================================================================== */}
@@ -496,11 +496,11 @@ export function LandingPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* LEFT COLUMN: Monograph Typography & Abstract */}
             <div className="@container min-w-0 lg:col-span-5 space-y-6">
-              <h1 id="landing-title" className="font-serif-editorial text-[clamp(2rem,11.5cqi,3.625rem)] font-medium tracking-[-0.035em] leading-[1.12] text-[#0F172A] dark:text-[#F1F5F9]">
-                Học an ninh&nbsp;mạng <em className="block font-normal text-[#1D4ED8] dark:text-[#38BDF8]">qua thực hành</em>
+              <h1 id="landing-title" className="page-title">
+                Học an ninh&nbsp;mạng <span className="text-t-accent">qua thực hành</span>
               </h1>
 
-              <p className="font-sans text-base sm:text-[17px] leading-[1.7] text-[#475569] dark:text-[#94A3B8]">
+              <p className="font-sans text-base sm:text-[17px] leading-[1.7] text-t-text-3">
                 Tìm hiểu cách giao thức bảo vệ dữ liệu, phân tích điểm yếu của ứng dụng và thực hành phòng thủ ngay trên trình duyệt.
               </p>
 
@@ -508,7 +508,7 @@ export function LandingPage() {
               <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
                 <Link
                   to="/learning"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] text-white font-sans font-semibold text-sm whitespace-nowrap shrink-0 shadow-xs transition-colors active:scale-[0.99]"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-t-accent hover:bg-t-accent-hover text-white font-sans font-semibold text-sm whitespace-nowrap shrink-0 shadow-xs transition-colors active:scale-[0.99]"
                 >
                   <span>Khám phá khóa học</span>
                   <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={1.8} />
@@ -516,9 +516,9 @@ export function LandingPage() {
 
                 <Link
                   to="/workbench"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-white dark:bg-[#121722] hover:bg-[#F3F1EC] dark:hover:bg-[#161C2A] text-[#0F172A] dark:text-[#F1F5F9] border border-[#E5E2DC] dark:border-white/[0.08] hover:border-[#D0CCC3] dark:hover:border-white/[0.16] font-sans font-semibold text-sm whitespace-nowrap shrink-0 transition-colors active:scale-[0.99]"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-t-surface hover:bg-t-hover text-t-text border border-t-border hover:border-t-border-strong font-sans font-semibold text-sm whitespace-nowrap shrink-0 transition-colors active:scale-[0.99]"
                 >
-                  <Terminal className="h-4 w-4 shrink-0 text-[#1D4ED8] dark:text-[#38BDF8]" strokeWidth={1.7} />
+                  <Terminal className="h-4 w-4 shrink-0 text-t-accent" strokeWidth={1.7} />
                   <span>Mở AI Workbench</span>
                 </Link>
               </div>
@@ -527,7 +527,7 @@ export function LandingPage() {
                 <div className="pt-0.5">
                   <Link
                     to="/dashboard"
-                    className="inline-flex items-center gap-1.5 text-xs font-mono-tech text-[#1D4ED8] dark:text-[#38BDF8] hover:underline"
+                    className="inline-flex items-center gap-1.5 text-xs font-mono-tech text-t-accent hover:underline"
                   >
                     <span>→ Tiếp tục phiên học tập tại Bảng Điều Khiển</span>
                   </Link>
@@ -535,20 +535,20 @@ export function LandingPage() {
               )}
 
               {/* Subtle Monospace KPI Strip */}
-              <div className="pt-6 border-t border-[#E5E2DC] dark:border-white/[0.08] grid grid-cols-3 gap-4">
+              <div className="pt-6 border-t border-t-border grid grid-cols-3 gap-4">
                 <div>
-                  <div className="font-mono-tech text-[10px] uppercase tracking-wider text-[#64748B] dark:text-slate-400">
+                  <div className="font-mono-tech text-[10px] uppercase tracking-wider text-t-text-3">
                     ĐỐI CHIẾU CHUẨN
                   </div>
-                  <div className="font-mono-tech text-xs sm:text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9] mt-1">
+                  <div className="font-mono-tech text-xs sm:text-sm font-semibold text-t-text mt-1">
                     OWASP · MITRE
                   </div>
                 </div>
                 <div>
-                  <div className="font-mono-tech text-[10px] uppercase tracking-wider text-[#64748B] dark:text-slate-400">
+                  <div className="font-mono-tech text-[10px] uppercase tracking-wider text-t-text-3">
                     SANDBOX CÔ LẬP
                   </div>
-                  <div className="font-mono-tech text-xs sm:text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9] mt-1">
+                  <div className="font-mono-tech text-xs sm:text-sm font-semibold text-t-text mt-1">
                     <CountUp
                       key={displayLabCount}
                       start={displayLabCount}
@@ -559,10 +559,10 @@ export function LandingPage() {
                   </div>
                 </div>
                 <div>
-                  <div className="font-mono-tech text-[10px] uppercase tracking-wider text-[#64748B] dark:text-slate-400">
+                  <div className="font-mono-tech text-[10px] uppercase tracking-wider text-t-text-3">
                     THẨM ĐỊNH
                   </div>
-                  <div className="font-mono-tech text-xs sm:text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9] mt-1">
+                  <div className="font-mono-tech text-xs sm:text-sm font-semibold text-t-text mt-1">
                     NIST Rubric
                   </div>
                 </div>
@@ -571,12 +571,12 @@ export function LandingPage() {
 
             {/* RIGHT COLUMN: INTERACTIVE ACADEMIC PREVIEW WORKBENCH */}
             <div className="min-w-0 lg:col-span-7">
-              <div className="rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.09] shadow-[0_12px_36px_-12px_rgba(15,23,42,0.08)] dark:shadow-[0_18px_40px_-12px_rgba(0,0,0,0.55)] overflow-hidden">
+              <div className="rounded-xl bg-t-surface border border-t-border overflow-hidden">
                 {/* Workbench Chrome Header */}
-                <div className="px-5 py-4 bg-[#152640] dark:bg-[#182942] flex items-center">
+                <div className="px-5 py-4 bg-t-surface-2 border-b border-t-border flex items-center">
                   <div className="flex items-center gap-2.5">
-                    <Cpu className="h-5 w-5 text-sky-300" strokeWidth={1.6} />
-                    <h2 className="font-sans text-base font-semibold text-white">Mô phỏng tương tác</h2>
+                    <Cpu className="h-5 w-5 text-t-accent" strokeWidth={1.6} />
+                    <h2 className="font-sans text-base font-semibold text-t-text">Mô phỏng tương tác</h2>
                   </div>
                 </div>
 
@@ -584,7 +584,7 @@ export function LandingPage() {
                 <div
                   role="tablist"
                   aria-label="Mô phỏng kỹ thuật tương tác"
-                  className="px-4 sm:px-5 pt-3 bg-[#FAF9F6] dark:bg-[#0B0E14]/60 border-b border-[#E5E2DC] dark:border-white/[0.08] flex items-center gap-1 overflow-x-auto"
+                  className="px-4 sm:px-5 pt-3 bg-t-bg dark:bg-t-bg/60 border-b border-t-border flex items-center gap-1 overflow-x-auto"
                 >
                   {workbenchTabs.map((tab, index) => {
                     const Icon = tab.icon
@@ -604,8 +604,8 @@ export function LandingPage() {
                         onClick={() => setWorkbenchTab(tab.id)}
                         onKeyDown={(e) => handleWorkbenchTabKeyDown(e, index)}
                         className={`inline-flex items-center gap-2 px-3.5 py-2.5 text-xs font-sans font-medium whitespace-nowrap border-b-2 transition-colors cursor-pointer ${isActive
-                            ? "border-[#1D4ED8] dark:border-[#3B82F6] text-[#1D4ED8] dark:text-[#38BDF8] bg-white dark:bg-[#121722] rounded-t-md"
-                            : "border-transparent text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]"
+                            ? "border-t-accent text-t-accent bg-t-surface rounded-t-md"
+                            : "border-transparent text-t-text-3 hover:text-t-text"
                           }`}
                       >
                         <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
@@ -631,14 +631,14 @@ export function LandingPage() {
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <label
                             htmlFor="ast-payload-input"
-                            className="font-mono-tech text-[11px] uppercase tracking-wider text-[#475569] dark:text-[#94A3B8] font-medium"
+                            className="font-mono-tech text-[11px] uppercase tracking-wider text-t-text-3 font-medium"
                           >
-                            Đầu vào tham số <code className="text-[#1D4ED8] dark:text-[#38BDF8]">username</code>
+                            Đầu vào tham số <code className="text-t-accent">username</code>
                           </label>
                           <span
                             className={`inline-flex items-center gap-1.5 font-mono-tech text-[10px] font-semibold px-2.5 py-0.5 rounded border ${astAnalysis.isInjection
-                                ? "bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30"
-                                : "bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30"
+                                ? "bg-t-crit-bg text-t-crit border-t-crit/25 dark:border-t-crit/30"
+                                : "bg-t-ok-bg text-t-ok border-t-ok/25 dark:border-t-ok/30"
                               }`}
                           >
                             {astAnalysis.isInjection ? (
@@ -662,12 +662,12 @@ export function LandingPage() {
                           value={sqlInput}
                           onChange={(e) => setSqlInput(e.target.value)}
                           placeholder="Nhập chuỗi kiểm thử SQLi..."
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-[#FAF9F6] dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.12] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6] font-mono-tech text-xs sm:text-sm text-[#0F172A] dark:text-[#F1F5F9]"
+                          className="w-full px-3.5 py-2.5 rounded-lg bg-t-bg border border-t-border focus:outline-none focus:border-t-accent font-mono-tech text-xs sm:text-sm text-t-text"
                         />
 
                         {/* Preset Payloads */}
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="font-mono-tech text-[10px] text-[#64748B] dark:text-slate-300 mr-1">
+                          <span className="font-mono-tech text-[10px] text-t-text-3 mr-1">
                             Mẫu thử:
                           </span>
                           {SQLI_PRESETS.map((preset) => {
@@ -678,8 +678,8 @@ export function LandingPage() {
                                 type="button"
                                 onClick={() => setSqlInput(preset.value)}
                                 className={`font-mono-tech text-[11px] px-2.5 py-1 rounded border transition-colors cursor-pointer ${selected
-                                    ? "bg-[#1D4ED8]/10 dark:bg-[#3B82F6]/15 text-[#1D4ED8] dark:text-[#38BDF8] border-[#1D4ED8]/40 dark:border-[#3B82F6]/40 font-semibold"
-                                    : "bg-[#F3F1EC] dark:bg-[#161C2A] text-[#475569] dark:text-[#94A3B8] border-[#E5E2DC] dark:border-white/[0.08] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]"
+                                    ? "bg-t-accent/10 dark:bg-t-accent/15 text-t-accent border-t-accent/40 font-semibold"
+                                    : "bg-t-surface-2 text-t-text-3 border-t-border hover:text-t-text"
                                   }`}
                               >
                                 {preset.label}
@@ -690,8 +690,8 @@ export function LandingPage() {
                       </div>
 
                       {/* Lexical Tokens */}
-                      <div className="p-4 rounded-lg bg-[#FAF9F6] dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.08] space-y-2.5">
-                        <div className="font-mono-tech text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
+                      <div className="p-4 rounded-lg bg-t-bg border border-t-border space-y-2.5">
+                        <div className="font-mono-tech text-[10px] uppercase tracking-wider text-t-text-3">
                           1. Phân tách Từ vựng (Lexical Token Stream)
                         </div>
                         <div className="flex flex-wrap gap-2">
@@ -699,8 +699,8 @@ export function LandingPage() {
                             <div
                               key={`${tok.type}-${idx}`}
                               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded border font-mono-tech text-[11px] ${tok.danger
-                                  ? "bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-200"
-                                  : "bg-white dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.1] text-[#0F172A] dark:text-[#F1F5F9]"
+                                  ? "bg-t-crit-bg border-t-crit/25 dark:border-t-crit/30 text-t-crit"
+                                  : "bg-t-surface border-t-border text-t-text"
                                 }`}
                             >
                               <span className="font-semibold">{tok.text}</span>
@@ -712,28 +712,28 @@ export function LandingPage() {
 
                       {/* AST Isolation Comparison Diagram */}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                        <div className="p-3.5 rounded-lg border border-rose-200/80 dark:border-rose-500/25 bg-rose-50/40 dark:bg-rose-950/15 space-y-2">
-                          <div className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-300">
+                        <div className="p-3.5 rounded-lg border border-t-crit/25 bg-t-crit-bg space-y-2">
+                          <div className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-t-crit">
                             Ghép chuỗi thô (Rủi ro AST)
                           </div>
-                          <div className="font-mono-tech text-[11px] text-[#0F172A] dark:text-[#F1F5F9] leading-relaxed break-all">
+                          <div className="font-mono-tech text-[11px] text-t-text leading-relaxed break-all">
                             SELECT * FROM users WHERE user = &apos;{sqlInput}&apos;
                           </div>
-                          <div className="font-mono-tech text-[10px] text-rose-700 dark:text-rose-300 pt-1.5 border-t border-rose-200/60 dark:border-rose-500/20">
+                          <div className="font-mono-tech text-[10px] text-t-crit pt-1.5 border-t border-t-crit/25 dark:border-t-crit/20">
                             AST: {astAnalysis.rawQueryAst}
                           </div>
                         </div>
 
-                        <div className="p-3.5 rounded-lg border border-emerald-200/80 dark:border-emerald-500/25 bg-emerald-50/40 dark:bg-emerald-950/15 space-y-2">
-                          <div className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                        <div className="p-3.5 rounded-lg border border-t-ok/25 bg-t-ok-bg space-y-2">
+                          <div className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-t-ok">
                             Tham số hóa (Cô lập AST An Toàn)
                           </div>
-                          <div className="font-mono-tech text-[11px] text-[#0F172A] dark:text-[#F1F5F9] leading-relaxed">
+                          <div className="font-mono-tech text-[11px] text-t-text leading-relaxed">
                             stmt = conn.prepareStatement(&quot;... WHERE user = ?&quot;)
                             <br />
                             stmt.setString(1, input)
                           </div>
-                          <div className="font-mono-tech text-[10px] text-emerald-700 dark:text-emerald-300 pt-1.5 border-t border-emerald-200/60 dark:border-emerald-500/20">
+                          <div className="font-mono-tech text-[10px] text-t-ok pt-1.5 border-t border-t-ok/25 dark:border-t-ok/20">
                             AST: PlaceholderBind(?1) → LiteralLeaf(&quot;{sqlInput || ""}&quot;)
                           </div>
                         </div>
@@ -761,11 +761,11 @@ export function LandingPage() {
                               type="button"
                               onClick={() => setTlsStepIndex(idx)}
                               className={`p-2.5 rounded-lg border text-left transition-colors cursor-pointer ${active
-                                  ? "bg-[#1D4ED8]/8 dark:bg-[#3B82F6]/15 border-[#1D4ED8] dark:border-[#3B82F6] text-[#0F172A] dark:text-[#F1F5F9]"
-                                  : "bg-[#FAF9F6] dark:bg-[#0B0E14] border-[#E5E2DC] dark:border-white/[0.08] text-[#475569] dark:text-[#94A3B8] hover:border-[#D0CCC3] dark:hover:border-white/[0.16]"
+                                  ? "bg-t-accent/8 dark:bg-t-accent/15 border-t-accent text-t-text"
+                                  : "bg-t-bg border-t-border text-t-text-3 hover:border-t-border-strong"
                                 }`}
                             >
-                              <div className="font-mono-tech text-[10px] font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">
+                              <div className="font-mono-tech text-[10px] font-semibold text-t-accent">
                                 BƯỚC {item.step}
                               </div>
                               <div className="font-sans text-xs font-semibold mt-0.5 leading-snug">
@@ -777,39 +777,39 @@ export function LandingPage() {
                       </div>
 
                       {/* Active Step Protocol Inspection */}
-                      <div className="p-4 sm:p-5 rounded-lg bg-[#FAF9F6] dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.08] space-y-4">
-                        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E5E2DC] dark:border-white/[0.08]">
+                      <div className="p-4 sm:p-5 rounded-lg bg-t-bg border border-t-border space-y-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-t-border">
                           <div className="flex items-center gap-2.5">
-                            <span className="font-mono-tech text-xs font-semibold px-2 py-0.5 rounded bg-[#1D4ED8] dark:bg-[#3B82F6] text-white">
+                            <span className="font-mono-tech text-xs font-semibold px-2 py-0.5 rounded bg-t-accent text-white">
                               {activeTlsStep.direction}
                             </span>
-                            <span className="font-sans text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                            <span className="font-sans text-sm font-semibold text-t-text">
                               {activeTlsStep.title}
                             </span>
                           </div>
-                          <span className="font-mono-tech text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                          <span className="font-mono-tech text-[11px] text-t-text-3">
                             {activeTlsStep.rtt}
                           </span>
                         </div>
 
-                        <div className="p-3 rounded bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] font-mono-tech text-[11px] text-[#1D4ED8] dark:text-[#38BDF8] leading-relaxed break-words">
+                        <div className="p-3 rounded bg-t-surface border border-t-border font-mono-tech text-[11px] text-t-accent leading-relaxed break-words">
                           {activeTlsStep.wire}
                         </div>
 
-                        <p className="font-sans text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+                        <p className="font-sans text-xs sm:text-sm text-t-text-3 leading-relaxed">
                           {activeTlsStep.summary}
                         </p>
 
-                        <div className="p-3.5 rounded-lg bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] flex items-start gap-2.5">
+                        <div className="p-3.5 rounded-lg bg-t-surface-2 border border-t-border flex items-start gap-2.5">
                           <ShieldCheck
-                            className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5"
+                            className="h-4 w-4 text-t-ok shrink-0 mt-0.5"
                             strokeWidth={1.7}
                           />
                           <div className="text-xs leading-relaxed">
-                            <span className="font-mono-tech font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                            <span className="font-mono-tech font-semibold text-t-text">
                               Thuộc tính Forward Secrecy (PFS):{" "}
                             </span>
-                            <span className="text-[#475569] dark:text-[#94A3B8]">
+                            <span className="text-t-text-3">
                               {activeTlsStep.pfsNote}
                             </span>
                           </div>
@@ -822,13 +822,13 @@ export function LandingPage() {
                           type="button"
                           onClick={() => setTlsStepIndex((prev) => Math.max(0, prev - 1))}
                           disabled={tlsStepIndex === 0}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#E5E2DC] dark:border-white/[0.08] text-xs font-sans font-medium text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-t-border text-xs font-sans font-medium text-t-text-3 hover:text-t-text disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-colors"
                         >
                           <ChevronLeft className="h-3.5 w-3.5" />
                           <span>Bước trước</span>
                         </button>
 
-                        <span aria-live="polite" className="font-mono-tech text-xs text-[#64748B] dark:text-[#94A3B8]">
+                        <span aria-live="polite" className="font-mono-tech text-xs text-t-text-3">
                           {tlsStepIndex + 1} / {TLS_HANDSHAKE_STEPS.length}
                         </span>
 
@@ -840,7 +840,7 @@ export function LandingPage() {
                             )
                           }
                           disabled={tlsStepIndex === TLS_HANDSHAKE_STEPS.length - 1}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#1D4ED8] dark:bg-[#3B82F6] text-white text-xs font-sans font-medium hover:bg-[#1E40AF] dark:hover:bg-[#2563EB] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-t-accent text-white text-xs font-sans font-medium hover:bg-t-accent-hover disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-colors"
                         >
                           <span>Bước kế tiếp</span>
                           <ChevronRight className="h-3.5 w-3.5" />
@@ -860,18 +860,18 @@ export function LandingPage() {
                       className="space-y-4"
                     >
                       {/* Controls */}
-                      <div className="flex flex-col gap-2.5 pb-3 border-b border-[#E5E2DC] dark:border-white/[0.08]">
+                      <div className="flex flex-col gap-2.5 pb-3 border-b border-t-border">
                         <div className="flex flex-wrap items-center justify-between gap-2.5">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono-tech text-[11px] text-[#64748B] dark:text-slate-300 shrink-0 whitespace-nowrap">
+                            <span className="font-mono-tech text-[11px] text-t-text-3 shrink-0 whitespace-nowrap">
                               Kích thước đầu vào:
                             </span>
                             <button
                               type="button"
                               onClick={() => setStackOverflowPayload(false)}
                               className={`px-2.5 py-1 rounded font-mono-tech text-[11px] border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${!stackOverflowPayload
-                                  ? "bg-[#1D4ED8] dark:bg-[#3B82F6] text-white border-transparent"
-                                  : "bg-[#FAF9F6] dark:bg-[#0B0E14] text-[#475569] dark:text-slate-300 border-[#E5E2DC] dark:border-white/[0.08]"
+                                  ? "bg-t-accent text-white border-transparent"
+                                  : "bg-t-bg text-t-text-3 border-t-border"
                                 }`}
                             >
                               12 bytes
@@ -880,8 +880,8 @@ export function LandingPage() {
                               type="button"
                               onClick={() => setStackOverflowPayload(true)}
                               className={`px-2.5 py-1 rounded font-mono-tech text-[11px] border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${stackOverflowPayload
-                                  ? "bg-[#1D4ED8] dark:bg-[#3B82F6] text-white border-transparent"
-                                  : "bg-[#FAF9F6] dark:bg-[#0B0E14] text-[#475569] dark:text-slate-300 border-[#E5E2DC] dark:border-white/[0.08]"
+                                  ? "bg-t-accent text-white border-transparent"
+                                  : "bg-t-bg text-t-text-3 border-t-border"
                                 }`}
                             >
                               32 bytes (Tràn biên)
@@ -889,13 +889,13 @@ export function LandingPage() {
                           </div>
 
                           {/* Toggle Checked vs Unchecked Mitigation */}
-                          <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] shrink-0">
+                          <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-t-surface-2 border border-t-border shrink-0">
                             <button
                               type="button"
                               onClick={() => setStackMitigated(false)}
                               className={`px-2.5 py-1 rounded-md font-mono-tech text-[11px] whitespace-nowrap shrink-0 cursor-pointer transition-colors ${!stackMitigated
-                                  ? "bg-white dark:bg-[#121722] text-rose-700 dark:text-rose-300 font-semibold shadow-2xs"
-                                  : "text-[#475569] dark:text-slate-300"
+                                  ? "bg-t-surface text-t-crit font-semibold shadow-2xs"
+                                  : "text-t-text-3"
                                 }`}
                             >
                               strcpy (Không kiểm tra)
@@ -904,8 +904,8 @@ export function LandingPage() {
                               type="button"
                               onClick={() => setStackMitigated(true)}
                               className={`px-2.5 py-1 rounded-md font-mono-tech text-[11px] whitespace-nowrap shrink-0 cursor-pointer transition-colors ${stackMitigated
-                                  ? "bg-white dark:bg-[#121722] text-emerald-700 dark:text-emerald-300 font-semibold shadow-2xs"
-                                  : "text-[#475569] dark:text-slate-300"
+                                  ? "bg-t-surface text-t-ok font-semibold shadow-2xs"
+                                  : "text-t-text-3"
                                 }`}
                             >
                               strncpy + Bounds Check
@@ -923,21 +923,21 @@ export function LandingPage() {
                             <div
                               key={slot.addr}
                               className={`px-3.5 py-2.5 rounded-lg border flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-colors ${isCritical
-                                  ? "bg-rose-50/70 dark:bg-rose-950/25 border-rose-300 dark:border-rose-500/40"
+                                  ? "bg-t-crit-bg border-t-crit/25 dark:border-t-crit/40"
                                   : slotAffected
-                                    ? "bg-amber-50/70 dark:bg-amber-950/20 border-amber-300 dark:border-amber-500/35"
-                                    : "bg-[#FAF9F6] dark:bg-[#0B0E14] border-[#E5E2DC] dark:border-white/[0.08]"
+                                    ? "bg-t-warn-bg border-t-warn/25 dark:border-t-warn/35"
+                                    : "bg-t-bg border-t-border"
                                 }`}
                             >
                               <div className="flex items-center gap-3 min-w-0">
-                                <span className="font-mono-tech text-[11px] text-[#64748B] dark:text-slate-300 shrink-0">
+                                <span className="font-mono-tech text-[11px] text-t-text-3 shrink-0">
                                   [{slot.addr}]
                                 </span>
                                 <div className="min-w-0">
-                                  <div className="font-sans text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] truncate">
+                                  <div className="font-sans text-xs font-semibold text-t-text truncate">
                                     {slot.name}
                                   </div>
-                                  <div className="font-sans text-[11px] text-[#64748B] dark:text-slate-400 truncate">
+                                  <div className="font-sans text-[11px] text-t-text-3 truncate">
                                     {slot.role}
                                   </div>
                                 </div>
@@ -945,8 +945,8 @@ export function LandingPage() {
 
                               <span
                                 className={`font-mono-tech text-[11px] font-semibold shrink-0 px-2 py-0.5 rounded ${slotAffected
-                                    ? "bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200"
-                                    : "bg-white dark:bg-[#121722] text-[#1D4ED8] dark:text-[#38BDF8] border border-[#E5E2DC] dark:border-white/[0.08]"
+                                    ? "bg-t-crit-bg text-t-crit"
+                                    : "bg-t-surface text-t-accent border border-t-border"
                                   }`}
                               >
                                 {slotAffected ? slot.overflowVal : slot.safeVal}
@@ -959,8 +959,8 @@ export function LandingPage() {
                       {/* Diagnostic Outcome */}
                       <div
                         className={`p-3.5 rounded-lg border text-xs leading-relaxed flex items-start gap-2.5 ${isCorrupted
-                            ? "bg-rose-50 dark:bg-rose-950/25 border-rose-200 dark:border-rose-500/30 text-rose-900 dark:text-rose-200"
-                            : "bg-emerald-50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-500/30 text-emerald-900 dark:text-emerald-200"
+                            ? "bg-t-crit-bg border-t-crit/25 dark:border-t-crit/30 text-t-crit"
+                            : "bg-t-ok-bg border-t-ok/25 dark:border-t-ok/30 text-t-ok"
                           }`}
                       >
                         {isCorrupted ? (
@@ -1000,13 +1000,13 @@ export function LandingPage() {
                 </div>
 
                 {/* Workbench Footer */}
-                <div className="px-5 py-3 bg-[#F3F1EC] dark:bg-[#161C2A] border-t border-[#E5E2DC] dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-3 text-xs">
-                  <span className="font-mono-tech text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                <div className="px-5 py-3 bg-t-surface-2 border-t border-t-border flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <span className="font-mono-tech text-[11px] text-t-text-3">
                     Môi trường mô phỏng tại trình duyệt · Thực chiến toàn phần trên MicroVM
                   </span>
                   <Link
                     to="/labs"
-                    className="inline-flex items-center gap-1 font-sans font-semibold text-xs text-[#1D4ED8] dark:text-[#38BDF8] hover:underline"
+                    className="inline-flex items-center gap-1 font-sans font-semibold text-xs text-t-accent hover:underline"
                   >
                     <span>Mở toàn bộ Phòng Thí Nghiệm</span>
                     <ChevronRight className="h-3.5 w-3.5" />
@@ -1021,7 +1021,7 @@ export function LandingPage() {
       {/* ====================================================================
           SECTION 2: ACADEMIC STANDARDS & PRIMARY CITATIONS BAND
          ==================================================================== */}
-      <nav aria-label="Các mục trên trang chủ" className="border-t border-[#E5E2DC] dark:border-white/[0.08]">
+      <nav aria-label="Các mục trên trang chủ" className="border-t border-t-border">
         <div className="mx-auto grid max-w-7xl grid-cols-2 px-4 sm:px-6 md:grid-cols-4 lg:px-8">
           {[
             ["tai-lieu", "Tài liệu tham khảo"],
@@ -1029,21 +1029,21 @@ export function LandingPage() {
             ["bai-thuc-hanh", "Bài thực hành"],
             ["chung-chi", "Tra cứu chứng chỉ"],
           ].map(([id, label]) => (
-            <a key={id} href={`#${id}`} className="group flex min-h-14 items-center justify-between gap-2 px-2 sm:px-4 text-sm font-semibold hover:bg-[#F3F1EC] dark:hover:bg-[#161C2A]">
+            <a key={id} href={`#${id}`} className="group flex min-h-14 items-center justify-between gap-2 px-2 sm:px-4 text-sm font-semibold hover:bg-t-hover">
               {label}
-              <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 rotate-90 text-[#1D4ED8] dark:text-[#38BDF8] motion-safe:transition-transform group-hover:translate-y-0.5" />
+              <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 rotate-90 text-t-accent motion-safe:transition-transform group-hover:translate-y-0.5" />
             </a>
           ))}
         </div>
       </nav>
 
-      <section id="tai-lieu" className="scroll-mt-16 py-12 sm:py-14 border-y border-[#E5E2DC] dark:border-white/[0.08] bg-[#F3F1EC]/75 dark:bg-[#161C2A]/45">
+      <section id="tai-lieu" className="scroll-mt-16 py-12 sm:py-14 border-y border-t-border bg-t-surface-2/75 dark:bg-t-surface-2/45">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <span className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#475569] dark:text-[#94A3B8]">
+            <span className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-t-text-3">
               §00 // TÀI LIỆU THAM CHIẾU &amp; CHUẨN MỰC ĐỐI CHIẾU GỐC
             </span>
-            <span className="font-sans text-xs text-[#64748B] dark:text-[#94A3B8]">
+            <span className="font-sans text-xs text-t-text-3">
               Mọi giáo trình và bài lab đều trích dẫn trực tiếp chuẩn quốc tế hiện hành
             </span>
           </div>
@@ -1052,18 +1052,18 @@ export function LandingPage() {
             {ACADEMIC_STANDARDS.map((std) => (
               <div
                 key={std.code}
-                className="p-4 rounded-lg bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] flex flex-col justify-between gap-2"
+                className="p-4 rounded-lg bg-t-surface border border-t-border flex flex-col justify-between gap-2"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono-tech text-xs font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">
+                  <span className="font-mono-tech text-xs font-semibold text-t-accent">
                     {std.code}
                   </span>
                 </div>
                 <div>
-                  <div className="font-sans text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                  <div className="font-sans text-xs font-semibold text-t-text">
                     {std.title}
                   </div>
-                  <p className="font-sans text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-1 leading-snug">
+                  <p className="font-sans text-[11px] text-t-text-3 mt-1 leading-snug">
                     {std.desc}
                   </p>
                 </div>
@@ -1080,15 +1080,15 @@ export function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
             <div className="lg:col-span-7 space-y-3">
-              <div className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#1D4ED8] dark:text-[#38BDF8]">
+              <div className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-t-accent">
                 §01 — §03 // PHƯƠNG PHÁP LUẬN ĐÀO TẠO
               </div>
-              <h2 className="font-serif-editorial text-3xl sm:text-4xl lg:text-[2.6rem] font-medium tracking-[-0.015em] leading-[1.15] text-[#0F172A] dark:text-[#F1F5F9]">
+              <h2 className="text-lg font-semibold tracking-tight leading-[1.15] text-t-text">
                 Mô hình đào tạo 3 tầng học thuật theo thang nhận thức Bloom
               </h2>
             </div>
             <div className="lg:col-span-5">
-              <blockquote className="font-serif-editorial italic text-base sm:text-lg text-[#475569] dark:text-[#94A3B8] border-l-2 border-[#1D4ED8] dark:border-[#3B82F6] pl-4 leading-relaxed">
+              <blockquote className="font-serif-editorial italic text-base sm:text-lg text-t-text-3 border-l-2 border-t-accent pl-4 leading-relaxed">
                 &ldquo;Hiểu thấu cơ chế truyền dẫn và bộ nhớ trước khi chạm vào dòng lệnh khai thác — phòng thủ bền vững bắt nguồn từ tư duy hệ thống.&rdquo;
               </blockquote>
             </div>
@@ -1100,39 +1100,39 @@ export function LandingPage() {
               return (
                 <article
                   key={pillar.section}
-                  className="p-7 rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] flex flex-col justify-between gap-6"
+                  className="p-7 rounded-xl bg-t-surface border border-t-border flex flex-col justify-between gap-6"
                 >
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between border-b border-[#EFEDE7] dark:border-white/[0.06] pb-4">
-                      <span className="font-mono-tech text-sm font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">
+                    <div className="flex items-center justify-between border-b border-t-border pb-4">
+                      <span className="font-mono-tech text-sm font-semibold text-t-accent">
                         {pillar.section}
                       </span>
-                      <div className="h-9 w-9 rounded-lg bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] flex items-center justify-center text-[#0F172A] dark:text-[#F1F5F9]">
+                      <div className="h-9 w-9 rounded-lg bg-t-surface-2 border border-t-border flex items-center justify-center text-t-text">
                         <Icon className="h-4 w-4" strokeWidth={1.6} />
                       </div>
                     </div>
 
-                    <div className="font-mono-tech text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
+                    <div className="font-mono-tech text-[10px] uppercase tracking-wider text-t-text-3">
                       {pillar.bloom}
                     </div>
 
-                    <h3 className="font-serif-editorial text-2xl font-medium text-[#0F172A] dark:text-[#F1F5F9] leading-snug">
+                    <h3 className="font-serif-editorial text-2xl font-medium text-t-text leading-snug">
                       {pillar.title}
                     </h3>
 
-                    <p className="font-sans text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+                    <p className="font-sans text-sm text-t-text-3 leading-relaxed">
                       {pillar.summary}
                     </p>
                   </div>
 
-                  <ul className="pt-4 border-t border-[#EFEDE7] dark:border-white/[0.06] space-y-2.5">
+                  <ul className="pt-4 border-t border-t-border space-y-2.5">
                     {pillar.artifacts.map((item) => (
                       <li
                         key={item}
-                        className="flex items-start gap-2.5 font-sans text-xs sm:text-[13px] text-[#0F172A] dark:text-[#F1F5F9]"
+                        className="flex items-start gap-2.5 font-sans text-xs sm:text-[13px] text-t-text"
                       >
                         <Check
-                          className="h-4 w-4 text-[#1D4ED8] dark:text-[#38BDF8] shrink-0 mt-0.5"
+                          className="h-4 w-4 text-t-accent shrink-0 mt-0.5"
                           strokeWidth={2}
                         />
                         <span>{item}</span>
@@ -1149,17 +1149,17 @@ export function LandingPage() {
       {/* ====================================================================
           SECTION 4: TUYỂN TẬP PHÒNG THÍ NGHIỆM THỰC NGHIỆM
          ==================================================================== */}
-      <section id="bai-thuc-hanh" className="scroll-mt-16 py-20 sm:py-28 border-t border-[#E5E2DC] dark:border-white/[0.08]">
+      <section id="bai-thuc-hanh" className="scroll-mt-16 py-20 sm:py-28 border-t border-t-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="space-y-3 max-w-xl">
-              <div className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#1D4ED8] dark:text-[#38BDF8]">
+              <div className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-t-accent">
                 §04 // TUYỂN TẬP MẪU THÍ NGHIỆM
               </div>
-              <h2 className="font-serif-editorial text-3xl sm:text-4xl font-medium tracking-[-0.015em] text-[#0F172A] dark:text-[#F1F5F9]">
+              <h2 className="text-lg font-semibold tracking-tight text-t-text">
                 Tuyển tập phòng thí nghiệm thực nghiệm
               </h2>
-              <p className="font-sans text-sm sm:text-base text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+              <p className="font-sans text-sm sm:text-base text-t-text-3 leading-relaxed">
                 Mỗi bài thực nghiệm tập trung vào một cơ chế kỹ thuật rõ ràng, đối chiếu trực tiếp mã MITRE ATT&amp;CK và hướng dẫn khắc phục đạt chuẩn kiểm định.
               </p>
             </div>
@@ -1167,7 +1167,7 @@ export function LandingPage() {
             {/* Domain Filter & Search */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
               <div className="relative">
-                <Search className="h-4 w-4 text-[#64748B] dark:text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="h-4 w-4 text-t-text-3 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   id="lab-search-input"
                   name="labSearch"
@@ -1176,11 +1176,11 @@ export function LandingPage() {
                   onChange={(e) => setLabSearch(e.target.value)}
                   placeholder="Tìm mã MITRE, CWE, chủ đề..."
                   aria-label="Tìm kiếm phòng thí nghiệm"
-                  className="w-full sm:w-56 md:w-64 lg:w-72 pl-9 pr-3 py-2 rounded-lg bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6] text-xs font-sans text-[#0F172A] dark:text-[#F1F5F9]"
+                  className="w-full sm:w-56 md:w-64 lg:w-72 pl-9 pr-3 py-2 rounded-lg bg-t-surface border border-t-border focus:outline-none focus:border-t-accent text-xs font-sans text-t-text"
                 />
               </div>
 
-              <div className="inline-flex flex-nowrap items-center gap-1 p-1 rounded-lg bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] shrink-0 overflow-x-auto max-w-full">
+              <div className="inline-flex flex-nowrap items-center gap-1 p-1 rounded-lg bg-t-surface-2 border border-t-border shrink-0 overflow-x-auto max-w-full">
                 {LAB_DOMAINS.map((domain) => {
                   const active = labCategory === domain.key
                   return (
@@ -1189,8 +1189,8 @@ export function LandingPage() {
                       type="button"
                       onClick={() => setLabCategory(domain.key)}
                       className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-sans font-medium transition-colors cursor-pointer ${active
-                          ? "bg-white dark:bg-[#121722] text-[#1D4ED8] dark:text-[#38BDF8] font-semibold shadow-2xs"
-                          : "text-[#475569] dark:text-slate-300 hover:text-[#0F172A] dark:hover:text-[#F1F5F9]"
+                          ? "bg-t-surface text-t-accent font-semibold shadow-2xs"
+                          : "text-t-text-3 hover:text-t-text"
                         }`}
                     >
                       {domain.label}
@@ -1203,9 +1203,9 @@ export function LandingPage() {
 
           {/* Specimen Cards Grid */}
           {filteredLabs.length === 0 ? (
-            <div className="p-12 rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] text-center space-y-3">
-              <FlaskConical className="h-6 w-6 text-[#64748B] dark:text-slate-400 mx-auto" strokeWidth={1.5} />
-              <p className="font-sans text-sm text-[#475569] dark:text-[#94A3B8]">
+            <div className="p-12 rounded-xl bg-t-surface border border-t-border text-center space-y-3">
+              <FlaskConical className="h-6 w-6 text-t-text-3 mx-auto" strokeWidth={1.5} />
+              <p className="font-sans text-sm text-t-text-3">
                 Không tìm thấy bài thí nghiệm phù hợp với từ khóa hiện tại.
               </p>
               <button
@@ -1214,7 +1214,7 @@ export function LandingPage() {
                   setLabCategory("all")
                   setLabSearch("")
                 }}
-                className="inline-flex items-center gap-1.5 text-xs font-sans font-semibold text-[#1D4ED8] dark:text-[#38BDF8] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-sans font-semibold text-t-accent hover:underline cursor-pointer"
               >
                 Đặt lại bộ lọc
               </button>
@@ -1224,36 +1224,36 @@ export function LandingPage() {
               {filteredLabs.map((lab) => (
                 <article
                   key={lab.id}
-                  className="p-6 rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] hover:border-[#1D4ED8]/50 dark:hover:border-[#3B82F6]/50 transition-colors flex flex-col justify-between gap-5"
+                  className="p-6 rounded-xl bg-t-surface border border-t-border hover:border-t-accent-hover/50 transition-colors flex flex-col justify-between gap-5"
                 >
                   <div className="space-y-3.5">
-                    <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#EFEDE7] dark:border-white/[0.06]">
+                    <div className="flex items-center justify-between gap-2 pb-3 border-b border-t-border">
                       <div className="flex items-center gap-2 font-mono-tech text-[11px]">
-                        <span className="px-2 py-0.5 rounded bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#1D4ED8] dark:text-[#38BDF8] font-semibold">
+                        <span className="px-2 py-0.5 rounded bg-t-surface-2 border border-t-border text-t-accent font-semibold">
                           MITRE {lab.mitre}
                         </span>
-                        <span className="text-[#475569] dark:text-slate-300">{lab.cwe}</span>
+                        <span className="text-t-text-3">{lab.cwe}</span>
                       </div>
-                      <span className="font-mono-tech text-[11px] font-medium text-[#475569] dark:text-slate-300">
+                      <span className="font-mono-tech text-[11px] font-medium text-t-text-3">
                         {lab.id}
                       </span>
                     </div>
 
-                    <div className="font-mono-tech text-[10px] uppercase tracking-wider text-[#64748B] dark:text-slate-300">
+                    <div className="font-mono-tech text-[10px] uppercase tracking-wider text-t-text-3">
                       {lab.domainLabel}
                     </div>
 
-                    <h3 className="font-sans text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-snug">
+                    <h3 className="font-sans text-base font-semibold text-t-text leading-snug">
                       {lab.title}
                     </h3>
 
-                    <p className="font-sans text-xs sm:text-sm text-[#475569] dark:text-slate-300 leading-relaxed">
+                    <p className="font-sans text-xs sm:text-sm text-t-text-3 leading-relaxed">
                       {lab.desc}
                     </p>
                   </div>
 
-                  <div className="pt-4 border-t border-[#EFEDE7] dark:border-white/[0.06] flex items-center justify-between text-xs">
-                    <div className="font-mono-tech text-[11px] text-[#475569] dark:text-slate-300">
+                  <div className="pt-4 border-t border-t-border flex items-center justify-between text-xs">
+                    <div className="font-mono-tech text-[11px] text-t-text-3">
                       <span>{lab.durationMins} phút</span>
                       <span className="mx-1.5">&middot;</span>
                       <span>{lab.difficulty}</span>
@@ -1261,7 +1261,7 @@ export function LandingPage() {
 
                     <Link
                       to="/labs"
-                      className="inline-flex items-center gap-1 font-sans font-semibold text-xs text-[#1D4ED8] dark:text-[#38BDF8] hover:underline"
+                      className="inline-flex items-center gap-1 font-sans font-semibold text-xs text-t-accent hover:underline"
                     >
                       <span>Thực hành</span>
                       <ChevronRight className="h-3.5 w-3.5" />
@@ -1277,35 +1277,35 @@ export function LandingPage() {
       {/* ====================================================================
           SECTION 5: THANH TRA CỨU & XÁC THỰC CHỨNG CHỈ NHANH
          ==================================================================== */}
-      <section id="chung-chi" className="scroll-mt-16 py-16 sm:py-24 bg-[#F3F1EC]/70 dark:bg-[#161C2A]/45 border-y border-[#E5E2DC] dark:border-white/[0.08]">
+      <section id="chung-chi" className="scroll-mt-16 py-16 sm:py-24 bg-t-surface-2/70 dark:bg-t-surface-2/45 border-y border-t-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] p-7 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div className="rounded-xl bg-t-surface border border-t-border p-7 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-6 space-y-4">
-              <div className="inline-flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#1D4ED8] dark:text-[#38BDF8]">
+              <div className="inline-flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-[0.14em] text-t-accent">
                 <Shield className="h-3.5 w-3.5" strokeWidth={1.7} />
                 <span>§05 // CỔNG XÁC THỰC CHỨNG CHỈ HỌC THUẬT</span>
               </div>
-              <h2 className="font-serif-editorial text-2xl sm:text-3xl lg:text-4xl font-medium tracking-[-0.015em] text-[#0F172A] dark:text-[#F1F5F9] leading-tight">
+              <h2 className="text-lg font-semibold tracking-tight text-t-text leading-tight">
                 Tra cứu &amp; xác thực chứng chỉ kỹ năng số
               </h2>
-              <p className="font-sans text-sm sm:text-base text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+              <p className="font-sans text-sm sm:text-base text-t-text-3 leading-relaxed">
                 Nhà tuyển dụng và đơn vị đào tạo có thể kiểm tra trực tiếp tính hợp lệ của chứng chỉ hoàn thành đồ án Capstone thông qua mã định danh và dấu vân tay băm Ed25519 / SHA-256.
               </p>
 
               {/* Sample Preview Card */}
-              <div className="p-4 rounded-lg bg-[#FAF9F6] dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.08] flex items-center justify-between gap-4">
+              <div className="p-4 rounded-lg bg-t-bg border border-t-border flex items-center justify-between gap-4">
                 <div className="min-w-0">
-                  <div className="font-mono-tech text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
+                  <div className="font-mono-tech text-[10px] uppercase tracking-wider text-t-text-3">
                     MẪU HỒ SƠ ĐÃ KÝ XÁC THỰC
                   </div>
-                  <div className="font-sans text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] truncate mt-0.5">
+                  <div className="font-sans text-xs font-semibold text-t-text truncate mt-0.5">
                     Chuyên đề Bảo mật Ứng dụng Web &amp; Phòng thủ AST
                   </div>
-                  <div className="font-mono-tech text-[10px] text-[#1D4ED8] dark:text-[#38BDF8] mt-1 truncate">
+                  <div className="font-mono-tech text-[10px] text-t-accent mt-1 truncate">
                     SHA-256: 8f4c92a1...3e19 &middot; NIST NICE SP 800-181
                   </div>
                 </div>
-                <CheckCircle2 className="h-5 w-5 text-emerald-700 dark:text-emerald-400 shrink-0" />
+                <CheckCircle2 className="h-5 w-5 text-t-ok shrink-0" />
               </div>
             </div>
 
@@ -1313,7 +1313,7 @@ export function LandingPage() {
               <form onSubmit={handleVerifySubmit} className="space-y-3">
                 <label
                   htmlFor="quick-cert-verify-input"
-                  className="block font-mono-tech text-[11px] uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]"
+                  className="block font-mono-tech text-[11px] uppercase tracking-wider text-t-text-3"
                 >
                   Mã định danh chứng chỉ (Certificate Code)
                 </label>
@@ -1325,11 +1325,11 @@ export function LandingPage() {
                     value={certCode}
                     onChange={(e) => setCertCode(e.target.value)}
                     placeholder="VD: CP-2026-WEB-8F4C3E19"
-                    className="flex-1 px-4 py-3 rounded-lg bg-[#FAF9F6] dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.12] focus:outline-none focus:border-[#1D4ED8] dark:focus:border-[#3B82F6] font-mono-tech text-xs sm:text-sm text-[#0F172A] dark:text-[#F1F5F9]"
+                    className="flex-1 px-4 py-3 rounded-lg bg-t-bg border border-t-border focus:outline-none focus:border-t-accent font-mono-tech text-xs sm:text-sm text-t-text"
                   />
                   <button
                     type="submit"
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] text-white font-sans font-semibold text-sm cursor-pointer transition-colors shrink-0"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-t-accent hover:bg-t-accent-hover text-white font-sans font-semibold text-sm cursor-pointer transition-colors shrink-0"
                   >
                     <span>Xác Thực</span>
                     <ArrowRight className="h-4 w-4" />
@@ -1338,7 +1338,7 @@ export function LandingPage() {
               </form>
 
               <div className="flex flex-wrap items-center gap-2 pt-1">
-                <span className="font-sans text-xs text-[#64748B] dark:text-[#94A3B8]">
+                <span className="font-sans text-xs text-t-text-3">
                   Mã mẫu kiểm thử:
                 </span>
                 {SAMPLE_CERT_CODES.map((sample) => (
@@ -1346,14 +1346,14 @@ export function LandingPage() {
                     key={sample}
                     type="button"
                     onClick={() => setCertCode(sample)}
-                    className="font-mono-tech text-[11px] px-2.5 py-1 rounded bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] hover:border-[#1D4ED8] dark:hover:border-[#3B82F6] cursor-pointer transition-colors"
+                    className="font-mono-tech text-[11px] px-2.5 py-1 rounded bg-t-surface-2 border border-t-border text-t-text hover:border-t-accent-hover cursor-pointer transition-colors"
                   >
                     {sample}
                   </button>
                 ))}
                 <Link
                   to="/verify"
-                  className="font-sans text-xs font-medium text-[#1D4ED8] dark:text-[#38BDF8] hover:underline ml-auto"
+                  className="font-sans text-xs font-medium text-t-accent hover:underline ml-auto"
                 >
                   Mở trang tra cứu đầy đủ →
                 </Link>
@@ -1368,24 +1368,24 @@ export function LandingPage() {
          ==================================================================== */}
       <section className="py-20 sm:py-28">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] p-10 sm:p-14 lg:p-16 text-center">
+          <div className="rounded-xl bg-t-surface border border-t-border p-10 sm:p-14 lg:p-16 text-center">
             <div className="max-w-2xl mx-auto space-y-5">
-              <div className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#1D4ED8] dark:text-[#38BDF8]">
+              <div className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-t-accent">
                 §06 // BẮT ĐẦU NGHIÊN CỨU
               </div>
 
-              <h2 className="font-serif-editorial text-3xl sm:text-4xl lg:text-[2.75rem] font-medium tracking-[-0.015em] leading-[1.15] text-[#0F172A] dark:text-[#F1F5F9]">
+              <h2 className="text-lg font-semibold tracking-tight leading-[1.15] text-t-text">
                 Sẵn sàng tiếp cận an ninh mạng từ nền tảng bản chất?
               </h2>
 
-              <p className="font-sans text-sm sm:text-base text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+              <p className="font-sans text-sm sm:text-base text-t-text-3 leading-relaxed">
                 Khởi tạo tài khoản miễn phí để truy cập giáo trình học thuật chuẩn RFC/MITRE và thực nghiệm trực tiếp trên các phòng Sandbox cô lập.
               </p>
 
               <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3.5">
                 <Link
                   to={isAuthenticated ? "/dashboard" : "/register"}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] text-white font-sans font-semibold text-sm transition-colors"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-lg bg-t-accent hover:bg-t-accent-hover text-white font-sans font-semibold text-sm transition-colors"
                 >
                   <span>
                     {isAuthenticated ? "Vào Bảng Điều Khiển Học Tập" : "Đăng Ký Tài Khoản Miễn Phí"}
@@ -1395,7 +1395,7 @@ export function LandingPage() {
 
                 <Link
                   to="/pricing"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-lg bg-[#FAF9F6] dark:bg-[#161C2A] hover:bg-[#F3F1EC] dark:hover:bg-[#1B2335] text-[#0F172A] dark:text-[#F1F5F9] border border-[#E5E2DC] dark:border-white/[0.08] font-sans font-semibold text-sm transition-colors"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-lg bg-t-bg dark:bg-t-surface-2 hover:bg-t-hover text-t-text border border-t-border font-sans font-semibold text-sm transition-colors"
                 >
                   <span>Xem Học Phí &amp; Gói Tổ Chức</span>
                 </Link>

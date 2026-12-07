@@ -374,18 +374,18 @@ export function Labs() {
       {/* ====================================================================
           1. SCHOLARLY HEADER & RANGE TELEMETRY
          ==================================================================== */}
-      <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[#E5E2DC] dark:border-white/[0.08]">
+      <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-t-border">
         <div className="space-y-2.5 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#1D4ED8] dark:text-[#38BDF8] text-[11px] font-mono-tech font-medium uppercase tracking-wider">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#1D4ED8] dark:bg-[#38BDF8]" aria-hidden="true" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-t-surface-2 border border-t-border text-t-accent text-[11px] font-mono-tech font-medium uppercase tracking-wider">
+            <span className="w-1.5 h-1.5 rounded-full bg-t-accent" aria-hidden="true" />
             <span>§01 // CYBER RANGE · PHÒNG THÍ NGHIỆM CÔ LẬP</span>
           </div>
 
-          <h1 className="font-serif-editorial text-3xl sm:text-4xl font-semibold tracking-tight text-[#0F172A] dark:text-[#F1F5F9] leading-tight">
+          <h1 className="page-title">
             Phòng Thí Nghiệm Thực Chiến
           </h1>
 
-          <p className="text-sm sm:text-base text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+          <p className="text-sm sm:text-base text-t-text-3 leading-relaxed">
             Thực nghiệm phân tích lỗ hổng và phòng thủ hệ thống trên môi trường container cô lập. Khởi chạy Sandbox CLI, đối chiếu kỹ thuật MITRE ATT&CK® và nộp Flag xác thực năng lực.
           </p>
         </div>
@@ -396,25 +396,25 @@ export function Labs() {
             <button
               type="button"
               onClick={openTerminal}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] text-white font-semibold text-xs transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-xs"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-t-accent hover:bg-t-accent-hover text-white font-semibold text-xs transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-xs"
             >
               <Terminal className="w-4 h-4 shrink-0" />
               <span>Mở Terminal ({activeLab.title.slice(0, 18)}...)</span>
             </button>
           )}
 
-          <div className="flex items-center gap-3.5 px-4 py-3 rounded-xl border border-[#E5E2DC] dark:border-white/[0.08] bg-white dark:bg-[#121722] shadow-xs">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-500/12 text-[#1D4ED8] dark:text-[#38BDF8] border border-blue-200/80 dark:border-blue-500/25">
+          <div className="flex items-center gap-3.5 px-4 py-3 rounded-xl border border-t-border bg-t-surface shadow-xs">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-t-accent-bg text-t-accent border border-t-accent/25">
               <Server className="h-5 w-5" strokeWidth={1.6} />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-2 text-xs font-mono-tech font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
-                <span className="h-2 w-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true" />
+              <div className="flex items-center gap-2 text-xs font-mono-tech font-semibold text-t-text">
+                <span className="h-2 w-2 rounded-full bg-t-ok shrink-0" aria-hidden="true" />
                 <span>Hạ tầng Sandbox: Sẵn sàng</span>
               </div>
-              <div className="text-xs font-mono-tech text-[#475569] dark:text-[#94A3B8] mt-0.5 tabular-nums">
+              <div className="text-xs font-mono-tech text-t-text-3 mt-0.5 tabular-nums">
                 Tích lũy:{" "}
-                <span className="text-[#1D4ED8] dark:text-[#38BDF8] font-semibold">
+                <span className="text-t-accent font-semibold">
                   {userPoints.toLocaleString("vi-VN")} XP
                 </span>{" "}
                 · {completedLabs.length}/{labs.length} hoàn thành
@@ -431,7 +431,7 @@ export function Labs() {
         <div
           role="tablist"
           aria-label="Chuyển đổi chế độ xem Phòng thí nghiệm"
-          className="inline-flex items-center p-1 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] self-start overflow-x-auto max-w-full"
+          className="inline-flex items-center p-1 rounded-xl bg-t-surface-2 border border-t-border self-start overflow-x-auto max-w-full"
         >
           <button
             id="tab-labs-catalog"
@@ -441,17 +441,17 @@ export function Labs() {
             onClick={() => setActiveView("catalog")}
             className={`shrink-0 whitespace-nowrap inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
               activeView === "catalog"
-                ? "bg-white dark:bg-[#121722] text-[#0F172A] dark:text-[#F1F5F9] shadow-2xs border border-[#E5E2DC] dark:border-white/[0.08]"
-                : "text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] border border-transparent"
+                ? "bg-t-surface text-t-text shadow-2xs border border-t-border"
+                : "text-t-text-3 hover:text-t-text border border-transparent"
             }`}
           >
             <FlaskConical
               className={`w-4 h-4 ${
-                activeView === "catalog" ? "text-[#1D4ED8] dark:text-[#38BDF8]" : ""
+                activeView === "catalog" ? "text-t-accent" : ""
               }`}
             />
             <span>Danh mục Thí nghiệm</span>
-            <span className="px-1.5 py-0.5 rounded text-[11px] font-mono-tech tabular-nums bg-[#F3F1EC] dark:bg-[#0B0E14] text-[#475569] dark:text-[#94A3B8]">
+            <span className="px-1.5 py-0.5 rounded text-[11px] font-mono-tech tabular-nums bg-t-surface-2 dark:bg-t-bg text-t-text-3">
               {labs.length}
             </span>
           </button>
@@ -464,22 +464,22 @@ export function Labs() {
             onClick={() => setActiveView("leaderboard")}
             className={`shrink-0 whitespace-nowrap inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
               activeView === "leaderboard"
-                ? "bg-white dark:bg-[#121722] text-[#0F172A] dark:text-[#F1F5F9] shadow-2xs border border-[#E5E2DC] dark:border-white/[0.08]"
-                : "text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] border border-transparent"
+                ? "bg-t-surface text-t-text shadow-2xs border border-t-border"
+                : "text-t-text-3 hover:text-t-text border border-transparent"
             }`}
           >
             <Trophy
               className={`w-4 h-4 ${
-                activeView === "leaderboard" ? "text-[#1D4ED8] dark:text-[#38BDF8]" : ""
+                activeView === "leaderboard" ? "text-t-accent" : ""
               }`}
             />
             <span>Bảng Xếp Hạng Nghiên Cứu (Live)</span>
           </button>
         </div>
 
-        <div className="text-xs font-mono-tech text-[#64748B] dark:text-[#94A3B8]">
+        <div className="text-xs font-mono-tech text-t-text-3">
           Nguồn danh mục:{" "}
-          <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+          <span className="font-medium text-t-text">
             {dataMode === "live" ? "Máy chủ CyberPath API" : "Bộ thí nghiệm chuẩn hóa"}
           </span>
         </div>
@@ -508,17 +508,17 @@ export function Labs() {
           />
 
           {filteredLabs.length === 0 ? (
-            <div className="p-10 rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] text-center space-y-3">
-              <p className="font-serif-editorial text-xl font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+            <div className="p-10 rounded-xl bg-t-surface border border-t-border text-center space-y-3">
+              <p className="font-serif-editorial text-xl font-semibold text-t-text">
                 Không tìm thấy bài thí nghiệm phù hợp
               </p>
-              <p className="text-sm text-[#475569] dark:text-[#94A3B8] max-w-md mx-auto">
+              <p className="text-sm text-t-text-3 max-w-md mx-auto">
                 Thử điều chỉnh từ khóa tìm kiếm, mã MITRE hoặc chọn lại bộ lọc chuyên mục và cấp độ.
               </p>
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#F3F1EC] hover:bg-[#ECE9E2] dark:bg-[#161C2A] dark:hover:bg-[#1B2335] text-[#0F172A] dark:text-[#F1F5F9] border border-[#E5E2DC] dark:border-white/[0.08] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-t-surface-2 hover:bg-t-hover text-t-text border border-t-border transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Đặt lại bộ lọc</span>
@@ -534,28 +534,28 @@ export function Labs() {
                 return (
                   <article
                     key={lab.id}
-                    className={`p-5 sm:p-6 rounded-xl flex flex-col justify-between bg-white dark:bg-[#121722] border transition-colors duration-150 group shadow-xs ${
+                    className={`p-5 sm:p-6 rounded-xl flex flex-col justify-between bg-t-surface border transition-colors duration-150 group shadow-xs ${
                       isCurrentActive
-                        ? "border-[#1D4ED8] dark:border-[#3B82F6]"
+                        ? "border-t-accent"
                         : isCompleted
-                        ? "border-emerald-300 dark:border-emerald-500/35"
-                        : "border-[#E5E2DC] dark:border-white/[0.08] hover:border-[#D0CCC3] dark:hover:border-white/[0.16]"
+                        ? "border-t-ok/25 dark:border-t-ok/35"
+                        : "border-t-border hover:border-t-border-strong"
                     }`}
                   >
                     <div className="space-y-3.5">
                       {/* Specimen Top Bar */}
-                      <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#EFEDE7] dark:border-white/[0.06]">
-                        <span className="text-[11px] font-mono-tech font-medium px-2 py-0.5 rounded bg-[#F3F1EC] dark:bg-[#161C2A] text-[#475569] dark:text-[#94A3B8] border border-[#E5E2DC] dark:border-white/[0.08]">
+                      <div className="flex items-center justify-between gap-2 pb-3 border-b border-t-border">
+                        <span className="text-[11px] font-mono-tech font-medium px-2 py-0.5 rounded bg-t-surface-2 text-t-text-3 border border-t-border">
                           SPEC-{String(idx + 1).padStart(2, "0")} · {lab.mitre}
                         </span>
 
                         {isCompleted ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/25">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-t-ok-bg text-t-ok border border-t-ok/25">
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             <span>Đã giải</span>
                           </span>
                         ) : (
-                          <span className="text-[11px] font-mono-tech font-semibold px-2.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-500/12 text-[#1D4ED8] dark:text-[#93C5FD] border border-blue-200/80 dark:border-blue-500/25">
+                          <span className="text-[11px] font-mono-tech font-semibold px-2.5 py-0.5 rounded-md bg-t-accent-bg text-t-accent border border-t-accent/25">
                             +<CountUp end={lab.points} start={lab.points} duration={600} suffix=" XP" />
                           </span>
                         )}
@@ -563,16 +563,16 @@ export function Labs() {
 
                       {/* Title & Scholarly Abstract */}
                       <div>
-                        <h3 className="text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9] group-hover:text-[#1D4ED8] dark:group-hover:text-[#38BDF8] transition-colors leading-snug">
+                        <h3 className="text-base font-semibold text-t-text group-hover:text-t-accent-hover transition-colors leading-snug">
                           {lab.title}
                         </h3>
-                        <p className="text-xs text-[#475569] dark:text-[#94A3B8] mt-2 leading-relaxed line-clamp-3">
+                        <p className="text-xs text-t-text-3 mt-2 leading-relaxed line-clamp-3">
                           {lab.description}
                         </p>
                       </div>
 
                       {/* Endpoint & Solves Telemetry */}
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono-tech text-[#64748B] dark:text-[#94A3B8]">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono-tech text-t-text-3">
                         <span>
                           Mục tiêu: {lab.targetIp}:{lab.targetPort}
                         </span>
@@ -589,7 +589,7 @@ export function Labs() {
                         {lab.tags.map((tag) => (
                           <span
                             key={tag}
-                            className="text-[10px] font-mono-tech font-medium px-2 py-0.5 rounded bg-[#FAF9F6] dark:bg-[#0B0E14] text-[#475569] dark:text-[#94A3B8] border border-[#E5E2DC] dark:border-white/[0.08]"
+                            className="text-[10px] font-mono-tech font-medium px-2 py-0.5 rounded bg-t-bg text-t-text-3 border border-t-border"
                           >
                             {tag}
                           </span>
@@ -603,12 +603,12 @@ export function Labs() {
                     </div>
 
                     {/* Specimen Card Footer */}
-                    <div className="mt-5 pt-3.5 border-t border-[#EFEDE7] dark:border-white/[0.06] flex items-center justify-between gap-2.5">
-                      <div className="flex items-center gap-1.5 text-xs font-mono-tech text-[#475569] dark:text-[#94A3B8] min-w-0">
-                        <Clock className="h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8] shrink-0" />
+                    <div className="mt-5 pt-3.5 border-t border-t-border flex items-center justify-between gap-2.5">
+                      <div className="flex items-center gap-1.5 text-xs font-mono-tech text-t-text-3 min-w-0">
+                        <Clock className="h-3.5 w-3.5 text-t-text-3 shrink-0" />
                         <span className="whitespace-nowrap">{lab.duration}</span>
                         <span aria-hidden="true">&middot;</span>
-                        <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9] whitespace-nowrap">
+                        <span className="font-medium text-t-text whitespace-nowrap">
                           {difficultyText}
                         </span>
                       </div>
@@ -618,8 +618,8 @@ export function Labs() {
                         onClick={() => handleLaunchLab(lab)}
                         className={`px-3.5 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
                           isCurrentActive
-                            ? "bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] text-white"
-                            : "bg-[#0F172A] hover:bg-[#1D4ED8] dark:bg-[#161C2A] dark:hover:bg-[#3B82F6] text-white border border-transparent dark:border-white/[0.12]"
+                            ? "bg-t-accent hover:bg-t-accent-hover text-white"
+                            : "bg-[#0d1119] hover:bg-t-accent-hover dark:bg-t-surface-2 text-white border border-transparent dark:border-t-border"
                         }`}
                       >
                         <Terminal className="h-3.5 w-3.5" />

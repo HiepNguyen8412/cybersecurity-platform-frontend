@@ -79,30 +79,25 @@ export function ResetPassword() {
   const isBusy = isSubmitting
   const isPasswordMatch = confirmPassword.length > 0 && password === confirmPassword
 
-  const getInputSurfaceClass = (hasError) =>
-    hasError
-      ? "dark:bg-[#0B0E14]/80 dark:text-[#F1F5F9] dark:placeholder:text-[#64748B]"
-      : "border-[#D0CCC3] dark:bg-[#0B0E14]/80 dark:border-white/[0.12] dark:text-[#F1F5F9] dark:placeholder:text-[#64748B] focus:border-[#1D4ED8] dark:focus:border-[#3B82F6] dark:focus:ring-blue-500/20"
-
   return (
     <AuthLayout>
       <div className="space-y-5">
         {/* State 1: Invalid / Expired Token */}
         {isTokenInvalid && !isSuccess ? (
           <div className="space-y-5 text-center animate-in fade-in duration-200">
-            <div className="flex h-14 w-14 mx-auto items-center justify-center rounded-2xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-500/30">
+            <div className="flex h-14 w-14 mx-auto items-center justify-center rounded-2xl bg-t-warn-bg text-t-warn border border-t-warn/25 dark:border-t-warn/30">
               <AlertTriangle className="h-7 w-7 stroke-[2]" aria-hidden="true" />
             </div>
 
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-500/30 text-[11px] font-mono-tech font-medium text-amber-700 dark:text-amber-300 tracking-wide uppercase">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-t-warn-bg border border-t-warn/25 dark:border-t-warn/30 text-[11px] font-mono-tech font-medium text-t-warn tracking-wide uppercase">
                 <span>Cảnh Báo Bảo Mật</span>
               </div>
 
-              <h1 className="font-serif-editorial text-2xl sm:text-[26px] font-semibold tracking-tight text-[#0F172A] dark:text-[#F1F5F9] leading-tight">
+              <h1 className="text-xl font-bold tracking-tight text-t-text">
                 Liên Kết Không Hợp Lệ Hoặc Đã Hết Hạn
               </h1>
-              <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed max-w-sm mx-auto">
+              <p className="text-xs sm:text-sm text-t-text-3 leading-relaxed max-w-sm mx-auto">
                 Để bảo vệ an toàn tài khoản học viên, mã token khôi phục mật khẩu chỉ có giá trị sử dụng một lần và hết hạn sau 15 phút.
               </p>
             </div>
@@ -115,11 +110,11 @@ export function ResetPassword() {
               </Link>
             </div>
 
-            <p className="text-center text-xs text-[#475569] dark:text-[#94A3B8] pt-3 border-t border-[#E5E2DC] dark:border-white/[0.08]">
+            <p className="text-center text-xs text-t-text-3 pt-3 border-t border-t-border">
               Đã nhớ lại mật khẩu của bạn?{" "}
               <Link
                 to="/login"
-                className="font-semibold text-[#1D4ED8] dark:text-[#38BDF8] hover:text-[#1E40AF] dark:hover:text-[#60A5FA] hover:underline transition-colors"
+                className="font-semibold text-t-accent hover:text-t-accent-hover hover:underline transition-colors"
               >
                 Đăng nhập ngay
               </Link>
@@ -129,15 +124,15 @@ export function ResetPassword() {
           /* State 2: Active Reset Password Form */
           <div className="space-y-5">
             <div className="space-y-2 text-center">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[11px] font-mono-tech font-medium text-[#1D4ED8] dark:text-[#38BDF8] tracking-wide uppercase">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-t-surface-2 border border-t-border text-[11px] font-mono-tech font-medium text-t-accent tracking-wide uppercase">
                 <KeyRound className="h-3 w-3 shrink-0" aria-hidden="true" />
                 <span>Mã Token Một Lần Hợp Lệ</span>
               </div>
 
-              <h1 className="font-serif-editorial text-2xl sm:text-[28px] font-semibold tracking-tight text-[#0F172A] dark:text-[#F1F5F9] leading-tight">
+              <h1 className="text-xl font-bold tracking-tight text-t-text">
                 Thiết Lập Mật Khẩu Mới
               </h1>
-              <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+              <p className="text-xs sm:text-sm text-t-text-3 leading-relaxed">
                 Tạo mật khẩu mới có độ bảo mật cao cho tài khoản học viên của bạn để hoàn tất khôi phục.
               </p>
             </div>
@@ -146,9 +141,9 @@ export function ResetPassword() {
               <div
                 role="alert"
                 aria-live="assertive"
-                className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-500/30 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2.5 animate-in fade-in"
+                className="p-3.5 rounded-xl bg-t-crit-bg border border-t-crit/25 dark:border-t-crit/30 text-xs text-t-crit flex items-start gap-2.5 animate-in fade-in"
               >
-                <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" aria-hidden="true" />
+                <AlertCircle className="h-4 w-4 shrink-0 text-t-crit mt-0.5" aria-hidden="true" />
                 <div className="flex-1">
                   <span className="font-semibold block">Lỗi cập nhật mật khẩu</span>
                   <span>{formError}</span>
@@ -156,7 +151,7 @@ export function ResetPassword() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="space-y-4 border-t border-t-border pt-4">
               <div className="space-y-1.5">
                 <Input
                   id="new-password"
@@ -171,14 +166,13 @@ export function ResetPassword() {
                     if (formError) setFormError("")
                   }}
                   placeholder="Nhập mật khẩu mới an toàn..."
-                  leftIcon={<Lock className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />}
+                  leftIcon={<Lock className="h-4 w-4 text-t-text-3" />}
                   showPasswordToggle
                   errorMessage={fieldErrors.password}
                   disabled={isBusy}
-                  className={getInputSurfaceClass(Boolean(fieldErrors.password))}
                 />
 
-                <div className="dark:[&_.bg-slate-200]:bg-white/10 dark:[&_.text-slate-500]:text-[#94A3B8] dark:[&_.text-emerald-700]:text-emerald-400">
+                <div className="dark:[&_.bg-t-surface-2]:bg-white/10 dark:[&_.text-t-text-3]:text-t-text-3 dark:[&_.text-t-ok]:text-emerald-400">
                   <PasswordStrength password={password} />
                 </div>
               </div>
@@ -187,13 +181,13 @@ export function ResetPassword() {
                 <div className="flex items-center justify-between mb-1.5">
                   <label
                     htmlFor="confirm-new-password"
-                    className="text-xs font-semibold text-[#0F172A] dark:text-[#E2E8F0] tracking-wide"
+                    className="text-xs font-semibold text-t-text tracking-wide"
                   >
-                    Xác nhận mật khẩu mới <span className="text-rose-500 ml-0.5" aria-hidden="true">*</span>
+                    Xác nhận mật khẩu mới <span className="text-t-crit ml-0.5" aria-hidden="true">*</span>
                   </label>
 
                   {isPasswordMatch && (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400 animate-in fade-in">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-t-ok animate-in fade-in">
                       <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                       <span>Mật khẩu trùng khớp</span>
                     </span>
@@ -212,11 +206,10 @@ export function ResetPassword() {
                     if (formError) setFormError("")
                   }}
                   placeholder="Nhập lại mật khẩu mới..."
-                  leftIcon={<Lock className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />}
+                  leftIcon={<Lock className="h-4 w-4 text-t-text-3" />}
                   showPasswordToggle
                   errorMessage={fieldErrors.confirmPassword}
                   disabled={isBusy}
-                  className={getInputSurfaceClass(Boolean(fieldErrors.confirmPassword))}
                 />
               </div>
 
@@ -238,20 +231,20 @@ export function ResetPassword() {
         ) : (
           /* State 3: Password Successfully Updated */
           <div className="space-y-5 text-center animate-in fade-in duration-200">
-            <div className="flex h-14 w-14 mx-auto items-center justify-center rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30">
+            <div className="flex h-14 w-14 mx-auto items-center justify-center rounded-2xl bg-t-ok-bg text-t-ok border border-t-ok/25 dark:border-t-ok/30">
               <CheckCircle2 className="h-7 w-7 stroke-[2]" aria-hidden="true" />
             </div>
 
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-500/30 text-[11px] font-mono-tech font-medium text-emerald-700 dark:text-emerald-300 tracking-wide uppercase">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-t-ok-bg border border-t-ok/25 dark:border-t-ok/30 text-[11px] font-mono-tech font-medium text-t-ok tracking-wide uppercase">
                 <ShieldCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
                 <span>Bảo Mật Thành Công</span>
               </div>
 
-              <h1 className="font-serif-editorial text-2xl sm:text-[26px] font-semibold tracking-tight text-[#0F172A] dark:text-[#F1F5F9] leading-tight">
+              <h1 className="text-xl font-bold tracking-tight text-t-text">
                 Mật Khẩu Đã Được Cập Nhật
               </h1>
-              <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed max-w-sm mx-auto">
+              <p className="text-xs sm:text-sm text-t-text-3 leading-relaxed max-w-sm mx-auto">
                 Mật khẩu tài khoản của bạn đã được thay đổi an toàn. Bạn hiện có thể đăng nhập bằng mật khẩu mới vừa thiết lập.
               </p>
             </div>
@@ -272,11 +265,11 @@ export function ResetPassword() {
 
         {/* Back to sign in link */}
         {!isSuccess && !isTokenInvalid && (
-          <p className="text-center text-xs text-[#475569] dark:text-[#94A3B8] pt-3 border-t border-[#E5E2DC] dark:border-white/[0.08]">
+          <p className="text-center text-xs text-t-text-3 pt-3 border-t border-t-border">
             Vẫn nhớ mật khẩu hiện tại?{" "}
             <Link
               to="/login"
-              className="font-semibold text-[#1D4ED8] dark:text-[#38BDF8] hover:text-[#1E40AF] dark:hover:text-[#60A5FA] hover:underline transition-colors"
+              className="font-semibold text-t-accent hover:text-t-accent-hover hover:underline transition-colors"
             >
               Đăng nhập ngay
             </Link>

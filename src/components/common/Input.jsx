@@ -41,18 +41,18 @@ const Input = forwardRef(function Input(
 
   const sizeStyles = {
     sm: "text-xs px-2.5 py-1.5 h-8",
-    md: "text-sm px-3.5 py-2 h-9",
+    md: "text-sm px-3 py-2",
     lg: "text-base px-4 py-2.5 h-11",
   }
 
   let stateStyles =
-    "border-[#E5E2DC] dark:border-white/[0.09] focus:border-[#1D4ED8] dark:focus:border-[#3B82F6] focus:ring-2 focus:ring-blue-600/15 dark:focus:ring-blue-500/20"
+    "border-t-border focus:border-t-accent focus:ring-2 focus:ring-t-accent/15 dark:focus:ring-t-accent/20"
   if (isError) {
     stateStyles =
-      "border-rose-400 dark:border-rose-500/70 text-rose-950 dark:text-rose-100 focus:border-rose-600 dark:focus:border-rose-400 focus:ring-2 focus:ring-rose-500/15"
+      "border-t-crit dark:border-t-crit/70 text-t-crit focus:border-t-crit focus:ring-2 focus:ring-t-crit/15"
   } else if (isSuccess) {
     stateStyles =
-      "border-emerald-400 dark:border-emerald-500/70 focus:border-emerald-600 dark:focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/15"
+      "border-t-ok dark:border-t-ok/70 focus:border-t-ok focus:ring-2 focus:ring-t-ok/15"
   }
 
   return (
@@ -60,18 +60,18 @@ const Input = forwardRef(function Input(
       {label && (
         <label
           htmlFor={inputId}
-          className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] tracking-wide flex items-center justify-between"
+          className="text-xs font-semibold text-t-text tracking-wide flex items-center justify-between"
         >
           <span>
             {label}
-            {required && <span className="text-rose-500 ml-1" aria-hidden="true">*</span>}
+            {required && <span className="text-t-crit ml-1" aria-hidden="true">*</span>}
           </span>
         </label>
       )}
 
       <div className="relative flex items-center">
         {leftIcon && (
-          <div className="pointer-events-none absolute left-3 flex items-center text-[#64748B] dark:text-[#94A3B8]">
+          <div className="pointer-events-none absolute left-3 flex items-center text-t-text-3">
             {leftIcon}
           </div>
         )}
@@ -91,9 +91,9 @@ const Input = forwardRef(function Input(
             isError ? `${inputId}-error` : helperText ? `${inputId}-helper` : undefined
           }
           className={`
-            w-full rounded-xl border bg-white dark:bg-[#161C2A] text-[#0F172A] dark:text-[#F1F5F9] transition-all duration-150
-            placeholder:text-[#94A3B8] dark:placeholder:text-[#64748B] outline-none shadow-2xs
-            disabled:bg-[#F3F1EC] dark:disabled:bg-[#121722] disabled:text-[#94A3B8] dark:disabled:text-[#475569] disabled:cursor-not-allowed
+            w-full rounded-lg border bg-t-surface-2 text-t-text transition-all duration-150
+            placeholder:text-t-text-3 outline-none
+            disabled:bg-t-surface-2 dark:disabled:bg-t-surface disabled:text-t-text-3 disabled:cursor-not-allowed
             ${sizeStyles[size] || sizeStyles.md}
             ${stateStyles}
             ${leftIcon ? "pl-9" : ""}
@@ -108,7 +108,7 @@ const Input = forwardRef(function Input(
             <button
               type="button"
               onClick={onClear}
-              className="text-[#64748B] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F1F5F9] p-0.5 rounded cursor-pointer transition-colors"
+              className="text-t-text-3 hover:text-t-text p-0.5 rounded cursor-pointer transition-colors"
               aria-label="Xóa nội dung"
               title="Xóa nội dung"
             >
@@ -120,7 +120,7 @@ const Input = forwardRef(function Input(
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
-              className="text-[#64748B] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F1F5F9] p-0.5 rounded cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#3B82F6]"
+              className="text-t-text-3 hover:text-t-text p-0.5 rounded cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-t-accent"
               aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
               title={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
             >
@@ -133,33 +133,33 @@ const Input = forwardRef(function Input(
           )}
 
           {isError && (
-            <AlertCircle className="h-4 w-4 text-rose-500 shrink-0" aria-hidden="true" />
+            <AlertCircle className="h-4 w-4 text-t-crit shrink-0" aria-hidden="true" />
           )}
 
           {isSuccess && (
-            <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" aria-hidden="true" />
+            <CheckCircle2 className="h-4 w-4 text-t-ok shrink-0" aria-hidden="true" />
           )}
 
           {rightIcon && !isError && !isSuccess && !(isPasswordType && showPasswordToggle) && (
-            <span className="text-[#64748B] dark:text-[#94A3B8] flex items-center">{rightIcon}</span>
+            <span className="text-t-text-3 flex items-center">{rightIcon}</span>
           )}
         </div>
       </div>
 
       {isError && (
-        <p id={`${inputId}-error`} className="text-xs text-rose-600 dark:text-rose-400 flex items-center gap-1 mt-1">
+        <p id={`${inputId}-error`} className="text-xs text-t-crit flex items-center gap-1 mt-1">
           {errorMessage}
         </p>
       )}
 
       {isSuccess && (
-        <p className="text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1 mt-1">
+        <p className="text-xs text-t-ok flex items-center gap-1 mt-1">
           {successMessage}
         </p>
       )}
 
       {!isError && !isSuccess && helperText && (
-        <p id={`${inputId}-helper`} className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-1">
+        <p id={`${inputId}-helper`} className="text-xs text-t-text-3 mt-1">
           {helperText}
         </p>
       )}

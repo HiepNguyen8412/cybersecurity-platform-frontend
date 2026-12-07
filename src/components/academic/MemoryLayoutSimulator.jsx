@@ -116,15 +116,15 @@ function ProtectionSwitch({ id, label, flag, checked, onToggle }) {
       onClick={onToggle}
       className={`flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg border text-left transition-colors cursor-pointer ${
         checked
-          ? "bg-[#1D4ED8]/8 dark:bg-[#3B82F6]/12 border-[#1D4ED8]/40 dark:border-[#3B82F6]/40"
-          : "bg-[#FAF9F6] dark:bg-[#0B0E14] border-[#E5E2DC] dark:border-white/[0.08] hover:border-[#D0CCC3] dark:hover:border-white/[0.16]"
+          ? "bg-t-accent/8 dark:bg-t-accent/12 border-t-accent/40"
+          : "bg-t-bg border-t-border hover:border-t-border-strong"
       }`}
     >
       <div className="min-w-0">
-        <div className="font-sans text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] whitespace-nowrap">
+        <div className="font-sans text-xs font-semibold text-t-text whitespace-nowrap">
           {label}
         </div>
-        <div className="font-mono-tech text-[10px] text-[#64748B] dark:text-[#94A3B8] truncate">
+        <div className="font-mono-tech text-[10px] text-t-text-3 truncate">
           {flag}
         </div>
       </div>
@@ -133,12 +133,12 @@ function ProtectionSwitch({ id, label, flag, checked, onToggle }) {
         aria-hidden="true"
         className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors ${
           checked
-            ? "bg-[#1D4ED8] dark:bg-[#3B82F6] border-transparent"
-            : "bg-[#E5E2DC] dark:bg-[#1B2335] border-[#D0CCC3] dark:border-white/[0.12]"
+            ? "bg-t-accent border-transparent"
+            : "bg-t-border-strong dark:bg-t-surface-2 border-t-border-strong dark:border-t-border"
         }`}
       >
         <span
-          className={`inline-block h-3.5 w-3.5 rounded-full bg-white shadow-xs transition-transform ${
+          className={`inline-block h-3.5 w-3.5 rounded-full bg-t-surface shadow-xs transition-transform ${
             checked ? "translate-x-4" : "translate-x-0.5"
           }`}
         />
@@ -236,40 +236,40 @@ export function MemoryLayoutSimulator({
 
   const statusToneClass =
     simulation.status === "critical" || simulation.status === "nx_blocked"
-      ? "bg-rose-50 dark:bg-rose-950/25 border-rose-200 dark:border-rose-500/35 text-rose-900 dark:text-rose-200"
+      ? "bg-t-crit-bg border-t-crit/25 dark:border-t-crit/35 text-t-crit"
       : simulation.status === "canary_caught" || simulation.status === "warning"
-      ? "bg-amber-50 dark:bg-amber-950/25 border-amber-200 dark:border-amber-500/35 text-amber-900 dark:text-amber-200"
-      : "bg-emerald-50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-500/30 text-emerald-900 dark:text-emerald-200"
+      ? "bg-t-warn-bg border-t-warn/25 dark:border-t-warn/35 text-t-warn"
+      : "bg-t-ok-bg border-t-ok/25 dark:border-t-ok/30 text-t-ok"
 
   const badgeToneClass =
     simulation.status === "critical" || simulation.status === "nx_blocked"
-      ? "bg-rose-50 dark:bg-rose-950/35 border-rose-200 dark:border-rose-500/35 text-rose-700 dark:text-rose-300"
+      ? "bg-t-crit-bg border-t-crit/25 dark:border-t-crit/35 text-t-crit"
       : simulation.status === "canary_caught" || simulation.status === "warning"
-      ? "bg-amber-50 dark:bg-amber-950/35 border-amber-200 dark:border-amber-500/35 text-amber-800 dark:text-amber-300"
-      : "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
+      ? "bg-t-warn-bg border-t-warn/25 dark:border-t-warn/35 text-t-warn"
+      : "bg-t-ok-bg border-t-ok/25 dark:border-t-ok/30 text-t-ok"
 
   return (
     <section
       aria-label="Mô phỏng khung ngăn xếp bộ nhớ x86_64"
-      className={`rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] overflow-hidden shadow-xs ${className}`.trim()}
+      className={`rounded-xl bg-t-surface border border-t-border overflow-hidden shadow-xs ${className}`.trim()}
     >
       {/* Header */}
       <div
         className={`${
           compact ? "px-4 py-3" : "px-5 py-3.5"
-        } bg-[#F3F1EC] dark:bg-[#161C2A] border-b border-[#E5E2DC] dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-3`}
+        } bg-t-surface-2 border-b border-t-border flex flex-wrap items-center justify-between gap-3`}
       >
         <div className="flex items-center gap-2.5 min-w-0">
           <Layers
-            className="h-4 w-4 text-[#1D4ED8] dark:text-[#38BDF8] shrink-0"
+            className="h-4 w-4 text-t-accent shrink-0"
             strokeWidth={1.6}
           />
           <div className="min-w-0">
-            <h3 className="font-mono-tech text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] tracking-tight truncate">
+            <h3 className="font-mono-tech text-xs font-semibold text-t-text tracking-tight truncate">
               x86_64 STACK FRAME SIMULATOR · CWE-121 / CWE-787
             </h3>
             {!compact && (
-              <p className="font-sans text-[11px] text-[#475569] dark:text-[#94A3B8]">
+              <p className="font-sans text-[11px] text-t-text-3">
                 Mô phỏng ghi tràn bộ đệm ngăn xếp và cơ chế phòng vệ cấp trình biên dịch / phần cứng
               </p>
             )}
@@ -291,19 +291,19 @@ export function MemoryLayoutSimulator({
       {/* Body */}
       <div className={`${compact ? "p-4 space-y-4" : "p-5 sm:p-6 space-y-5"}`}>
         {/* Payload Byte Length Controls */}
-        <div className="p-4 rounded-lg bg-[#FAF9F6] dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.08] space-y-3">
+        <div className="p-4 rounded-lg bg-t-bg border border-t-border space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label
               htmlFor={sliderId}
-              className="font-mono-tech text-[11px] uppercase tracking-wider text-[#475569] dark:text-[#94A3B8] font-medium"
+              className="font-mono-tech text-[11px] uppercase tracking-wider text-t-text-3 font-medium"
             >
-              Độ dài Payload ghi vào <code className="text-[#1D4ED8] dark:text-[#38BDF8]">buf[16]</code>
+              Độ dài Payload ghi vào <code className="text-t-accent">buf[16]</code>
             </label>
-            <div className="font-mono-tech text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+            <div className="font-mono-tech text-xs font-semibold text-t-text">
               Đầu vào:{" "}
-              <span className="text-[#1D4ED8] dark:text-[#38BDF8]">{payloadSize} bytes</span>
+              <span className="text-t-accent">{payloadSize} bytes</span>
               {boundsCheckEnabled && payloadSize > 16 && (
-                <span className="text-emerald-700 dark:text-emerald-400 ml-1.5">
+                <span className="text-t-ok ml-1.5">
                   (Ghi thực tế: 16B)
                 </span>
               )}
@@ -319,11 +319,11 @@ export function MemoryLayoutSimulator({
             step={1}
             value={payloadSize}
             onChange={(e) => setPayloadSize(Number(e.target.value))}
-            className="w-full accent-[#1D4ED8] dark:accent-[#3B82F6] cursor-pointer"
+            className="w-full accent-t-accent cursor-pointer"
           />
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono-tech text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8] shrink-0">
+            <span className="font-mono-tech text-[10px] uppercase tracking-wider text-t-text-3 shrink-0">
               Kịch bản mẫu:
             </span>
             {PAYLOAD_PRESETS.map((preset) => {
@@ -335,8 +335,8 @@ export function MemoryLayoutSimulator({
                   onClick={() => setPayloadSize(preset.size)}
                   className={`px-2.5 py-1 rounded border font-mono-tech text-[11px] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     active
-                      ? "bg-[#1D4ED8] dark:bg-[#3B82F6] text-white border-transparent font-semibold"
-                      : "bg-white dark:bg-[#121722] text-[#475569] dark:text-[#94A3B8] border-[#E5E2DC] dark:border-white/[0.08] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]"
+                      ? "bg-t-accent text-white border-transparent font-semibold"
+                      : "bg-t-surface text-t-text-3 border-t-border hover:text-t-text"
                   }`}
                 >
                   {preset.label}
@@ -373,7 +373,7 @@ export function MemoryLayoutSimulator({
 
         {/* Stack Frame 5-Slot Layout */}
         <div className="space-y-2">
-          <div className="flex items-center justify-between text-[10px] font-mono-tech uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8] px-1">
+          <div className="flex items-center justify-between text-[10px] font-mono-tech uppercase tracking-wider text-t-text-3 px-1">
             <span>↓ Địa chỉ thấp (Top of Stack)</span>
             <span>Hướng ghi tràn bộ đệm (Lower → Higher Addr)</span>
           </div>
@@ -409,33 +409,33 @@ export function MemoryLayoutSimulator({
                   key={segment.id}
                   className={`p-3 rounded-lg border transition-colors ${
                     isCriticalTarget
-                      ? "bg-rose-50/75 dark:bg-rose-950/25 border-rose-300 dark:border-rose-500/40"
+                      ? "bg-t-crit-bg border-t-crit/25 dark:border-t-crit/40"
                       : isOverflown
-                      ? "bg-amber-50/75 dark:bg-amber-950/20 border-amber-300 dark:border-amber-500/35"
-                      : "bg-[#FAF9F6] dark:bg-[#0B0E14] border-[#E5E2DC] dark:border-white/[0.08]"
+                      ? "bg-t-warn-bg border-t-warn/25 dark:border-t-warn/35"
+                      : "bg-t-bg border-t-border"
                   }`}
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="font-mono-tech text-[11px] text-[#64748B] dark:text-[#94A3B8] shrink-0">
+                      <div className="font-mono-tech text-[11px] text-t-text-3 shrink-0">
                         <div>[{segment.addr}]</div>
                         <div className="text-[10px] opacity-80">{segment.offset}</div>
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-sans text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                          <span className="font-sans text-xs font-semibold text-t-text">
                             {segment.name}
                           </span>
-                          <span className="font-mono-tech text-[10px] text-[#64748B] dark:text-[#94A3B8]">
+                          <span className="font-mono-tech text-[10px] text-t-text-3">
                             ({segment.capacity}B)
                           </span>
                           {canaryDisabledDim && (
-                            <span className="font-mono-tech text-[10px] px-1.5 py-0.5 rounded bg-[#ECE9E2] dark:bg-[#1B2335] text-[#64748B] dark:text-[#94A3B8]">
+                            <span className="font-mono-tech text-[10px] px-1.5 py-0.5 rounded bg-t-surface-2 text-t-text-3">
                               TẮT
                             </span>
                           )}
                         </div>
-                        <div className="font-sans text-[11px] text-[#64748B] dark:text-[#94A3B8] truncate">
+                        <div className="font-sans text-[11px] text-t-text-3 truncate">
                           {segment.role}
                         </div>
                       </div>
@@ -445,10 +445,10 @@ export function MemoryLayoutSimulator({
                       <span
                         className={`font-mono-tech text-[11px] font-semibold px-2.5 py-1 rounded border ${
                           isCriticalTarget
-                            ? "bg-rose-100 dark:bg-rose-950/60 border-rose-300 dark:border-rose-500/40 text-rose-800 dark:text-rose-200"
+                            ? "bg-t-crit-bg border-t-crit/25 dark:border-t-crit/40 text-t-crit"
                             : isOverflown
-                            ? "bg-amber-100 dark:bg-amber-950/60 border-amber-300 dark:border-amber-500/40 text-amber-800 dark:text-amber-200"
-                            : "bg-white dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.08] text-[#1D4ED8] dark:text-[#38BDF8]"
+                            ? "bg-t-warn-bg border-t-warn/25 dark:border-t-warn/40 text-t-warn"
+                            : "bg-t-surface border-t-border text-t-accent"
                         }`}
                       >
                         {formatCorruptedValue(segment, written)}
@@ -457,16 +457,16 @@ export function MemoryLayoutSimulator({
                   </div>
 
                   {/* Byte occupancy bar */}
-                  <div className="mt-2 h-1.5 w-full rounded-full bg-[#E5E2DC] dark:bg-white/[0.08] overflow-hidden">
+                  <div className="mt-2 h-1.5 w-full rounded-full bg-t-border-strong dark:bg-white/[0.08] overflow-hidden">
                     <div
                       className={`h-full transition-all duration-200 ${
                         isCriticalTarget
-                          ? "bg-rose-600 dark:bg-rose-500"
+                          ? "bg-t-crit"
                           : isOverflown
-                          ? "bg-amber-500"
+                          ? "bg-t-warn"
                           : isFullyFilled
-                          ? "bg-[#1D4ED8] dark:bg-[#3B82F6]"
-                          : "bg-emerald-600 dark:bg-emerald-500"
+                          ? "bg-t-accent"
+                          : "bg-t-ok"
                       }`}
                       style={{ width: `${fillPct}%` }}
                     />
@@ -476,7 +476,7 @@ export function MemoryLayoutSimulator({
             })}
           </div>
 
-          <div className="flex items-center justify-between text-[10px] font-mono-tech uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8] px-1">
+          <div className="flex items-center justify-between text-[10px] font-mono-tech uppercase tracking-wider text-t-text-3 px-1">
             <span>↑ Địa chỉ cao (Stack Base / Caller)</span>
             <span>
               NX/DEP: {nxEnabled ? "Khả dụng (Không thực thi Stack)" : "Vô hiệu (Cho phép exec Stack)"}
@@ -486,12 +486,12 @@ export function MemoryLayoutSimulator({
 
         {/* Code Contrast & Runtime Diagnosis */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5">
-          <div className="md:col-span-5 p-3.5 rounded-lg bg-[#FAF9F6] dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.08] space-y-2">
-            <div className="flex items-center gap-1.5 font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]">
-              <Cpu className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-[#38BDF8]" strokeWidth={1.6} />
+          <div className="md:col-span-5 p-3.5 rounded-lg bg-t-bg border border-t-border space-y-2">
+            <div className="flex items-center gap-1.5 font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-t-text-3">
+              <Cpu className="h-3.5 w-3.5 text-t-accent" strokeWidth={1.6} />
               <span>Mã nguồn C đang mô phỏng</span>
             </div>
-            <pre className="font-mono-tech text-[11px] leading-relaxed text-[#0F172A] dark:text-[#F1F5F9] whitespace-pre-wrap">
+            <pre className="font-mono-tech text-[11px] leading-relaxed text-t-text whitespace-pre-wrap">
               {boundsCheckEnabled
                 ? `char buf[16];\nstrncpy(buf, input, sizeof(buf) - 1);\nbuf[sizeof(buf) - 1] = '\\0';`
                 : `char buf[16];\n// CWE-121: Không kiểm tra độ dài\nstrcpy(buf, input);`}

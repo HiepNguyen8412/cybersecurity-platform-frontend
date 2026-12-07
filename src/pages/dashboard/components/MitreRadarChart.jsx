@@ -20,23 +20,19 @@ const EMPTY_MITRE_DATA = [
   { domain: "Reverse/Pwn", fullLabel: "Dịch ngược & Khai thác", score: 0 },
 ]
 
-function renderMitreTooltip({ active, payload, isDark }) {
+function renderMitreTooltip({ active, payload }) {
   if (!active || !payload || !payload.length) return null
   const item = payload[0].payload
   return (
     <div
-      className={`p-3 rounded-xl border text-xs font-mono-tech shadow-lg ${
-        isDark
-          ? "bg-[#121722] border-white/[0.14] text-[#F1F5F9]"
-          : "bg-white border-[#E5E2DC] text-[#0F172A]"
-      }`}
+      className="rounded-xl border border-t-border bg-t-surface p-3 text-xs font-mono-tech text-t-text shadow-lg"
     >
-      <p className={`font-semibold ${isDark ? "text-[#38BDF8]" : "text-[#1D4ED8]"}`}>
+      <p className="font-semibold text-t-accent">
         {item.fullLabel || item.domain}
       </p>
-      <p className={`mt-1 ${isDark ? "text-[#94A3B8]" : "text-[#475569]"}`}>
+      <p className="mt-1 text-t-text-3">
         Mức thành thạo:{" "}
-        <span className={`font-bold ${isDark ? "text-[#F1F5F9]" : "text-[#0F172A]"}`}>
+        <span className="font-bold text-t-text">
           {item.score}%
         </span>
       </p>
@@ -67,34 +63,34 @@ export function MitreRadarChart({ data = [], className = "" }) {
     return { highest, lowest, average: Number(average.toFixed(1)), tierLabel }
   }, [chartData])
 
-  const gridColor = isDark ? "rgba(255, 255, 255, 0.12)" : "#E5E2DC"
-  const angleTickFill = isDark ? "#94A3B8" : "#475569"
-  const radiusTickFill = "#64748B"
-  const radarStroke = isDark ? "#38BDF8" : "#1D4ED8"
-  const radarFill = isDark ? "#3B82F6" : "#1D4ED8"
+  const gridColor = "var(--t-border)"
+  const angleTickFill = "var(--t-text-3)"
+  const radiusTickFill = "var(--t-text-3)"
+  const radarStroke = "var(--t-accent)"
+  const radarFill = "var(--t-accent)"
 
   return (
     <div
-      className={`p-5 rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] shadow-xs flex flex-col justify-between ${className}`.trim()}
+      className={`p-5 rounded-xl bg-t-surface border border-t-border shadow-xs flex flex-col justify-between ${className}`.trim()}
     >
       {/* Tiêu đề khối biểu đồ */}
       <div className="flex items-start justify-between gap-3 mb-2">
         <div className="flex items-start gap-2.5">
-          <div className="p-2 rounded-lg bg-blue-50 dark:bg-blue-500/12 text-[#1D4ED8] dark:text-[#38BDF8] border border-blue-200/80 dark:border-blue-500/25 shrink-0">
+          <div className="p-2 rounded-lg bg-t-accent-bg text-t-accent border border-t-accent/25 shrink-0">
             <Shield className="w-4 h-4" aria-hidden="true" />
           </div>
           <div>
-            <h3 className="font-serif-editorial text-lg font-medium text-[#0F172A] dark:text-[#F1F5F9] leading-tight">
+            <h3 className="font-serif-editorial text-lg font-medium text-t-text leading-tight">
               Phân bổ năng lực MITRE ATT&amp;CK
             </h3>
-            <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] font-mono-tech mt-0.5">
+            <p className="text-[11px] text-t-text-3 font-mono-tech mt-0.5">
               Đánh giá năng lực phát hiện và phòng thủ theo chiến thuật
             </p>
           </div>
         </div>
 
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F3F1EC] dark:bg-[#161C2A] text-[#0F172A] dark:text-[#F1F5F9] border border-[#E5E2DC] dark:border-white/[0.08] font-mono-tech shrink-0">
-          <Award className="w-3 h-3 text-[#1D4ED8] dark:text-[#38BDF8]" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-t-surface-2 text-t-text border border-t-border font-mono-tech shrink-0">
+          <Award className="w-3 h-3 text-t-accent" aria-hidden="true" />
           <span>{summary.tierLabel}</span>
         </span>
       </div>
@@ -123,7 +119,7 @@ export function MitreRadarChart({ data = [], className = "" }) {
               }}
               stroke={gridColor}
             />
-            <Tooltip content={(props) => renderMitreTooltip({ ...props, isDark })} />
+            <Tooltip content={renderMitreTooltip} />
             <Radar
               name="Chỉ số MITRE ATT&CK"
               dataKey="score"
@@ -137,22 +133,22 @@ export function MitreRadarChart({ data = [], className = "" }) {
       </div>
 
       {/* Chân trang tổng kết chỉ số */}
-      <div className="grid grid-cols-3 gap-2 mt-2 pt-3 border-t border-[#EFEDE7] dark:border-white/[0.06] text-center font-mono-tech text-[11px]">
+      <div className="grid grid-cols-3 gap-2 mt-2 pt-3 border-t border-t-border text-center font-mono-tech text-[11px]">
         <div>
-          <span className="text-[#64748B] dark:text-[#94A3B8] block">Điểm mạnh</span>
-          <span className="text-emerald-700 dark:text-emerald-400 font-semibold inline-flex items-center gap-0.5 justify-center">
+          <span className="text-t-text-3 block">Điểm mạnh</span>
+          <span className="text-t-ok font-semibold inline-flex items-center gap-0.5 justify-center">
             {summary.highest.domain} (<CountUp key={`hi-${summary.highest.score}`} end={summary.highest.score} suffix="%" duration={900} />)
           </span>
         </div>
         <div>
-          <span className="text-[#64748B] dark:text-[#94A3B8] block">Trung bình</span>
-          <span className="text-[#1D4ED8] dark:text-[#38BDF8] font-semibold inline-flex items-center justify-center">
+          <span className="text-t-text-3 block">Trung bình</span>
+          <span className="text-t-accent font-semibold inline-flex items-center justify-center">
             <CountUp key={`avg-${summary.average}`} end={summary.average} decimals={1} suffix="%" duration={900} />
           </span>
         </div>
         <div>
-          <span className="text-[#64748B] dark:text-[#94A3B8] block">Cần củng cố</span>
-          <span className="text-amber-700 dark:text-amber-400 font-semibold inline-flex items-center gap-0.5 justify-center">
+          <span className="text-t-text-3 block">Cần củng cố</span>
+          <span className="text-t-warn font-semibold inline-flex items-center gap-0.5 justify-center">
             {summary.lowest.domain} (<CountUp key={`lo-${summary.lowest.score}`} end={summary.lowest.score} suffix="%" duration={900} />)
           </span>
         </div>

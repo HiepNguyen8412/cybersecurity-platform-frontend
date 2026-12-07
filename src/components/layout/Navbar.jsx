@@ -266,8 +266,8 @@ export function Navbar() {
   return (
     <header
       className={`
-        fixed top-0 right-0 left-0 z-30 h-16 bg-white/90 dark:bg-[#0E131D]/90 backdrop-blur-md border-b border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] transition-all duration-200 ease-in-out select-none
-        ${isSidebarCollapsed ? "md:left-[72px]" : "md:left-60"}
+        fixed top-0 right-0 left-0 z-30 h-14 bg-t-surface border-b border-t-border text-t-text transition-all duration-200 ease-in-out select-none
+        ${isSidebarCollapsed ? "md:left-[68px]" : "md:left-60"}
       `.trim()}
     >
       <div className="flex h-full items-center justify-between px-4 sm:px-6 gap-3">
@@ -276,7 +276,7 @@ export function Navbar() {
           <button
             type="button"
             onClick={openMobileMenu}
-            className="md:hidden p-2 -ml-1 text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:bg-[#F3F1EC] dark:hover:bg-[#161C2A] rounded-xl transition-colors cursor-pointer"
+            className="md:hidden p-2 -ml-1 text-t-text-3 hover:text-t-text hover:bg-t-hover rounded-xl transition-colors cursor-pointer"
             aria-label="Mở menu điều hướng"
           >
             <RiMenuLine className="h-5 w-5" />
@@ -285,7 +285,7 @@ export function Navbar() {
           <button
             type="button"
             onClick={toggleSidebarCollapse}
-            className="hidden md:flex p-2 text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:bg-[#F3F1EC] dark:hover:bg-[#161C2A] rounded-xl transition-colors cursor-pointer"
+            className="hidden md:flex p-2 text-t-text-3 hover:text-t-text hover:bg-t-hover rounded-xl transition-colors cursor-pointer"
             title={isSidebarCollapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên"}
             aria-label={isSidebarCollapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên"}
           >
@@ -303,7 +303,7 @@ export function Navbar() {
             <label htmlFor="app-navbar-search" className="sr-only">
               Tìm kiếm kỹ thuật MITRE, mã CVE, bài lab
             </label>
-            <RiSearchLine className="absolute left-3.5 h-4 w-4 text-[#64748B] dark:text-[#94A3B8] pointer-events-none" />
+            <RiSearchLine className="absolute left-3.5 h-4 w-4 text-t-text-3 pointer-events-none" />
             <input
               id="app-navbar-search"
               name="navbarSearch"
@@ -320,13 +320,13 @@ export function Navbar() {
                 }
               }}
               placeholder="Tìm kiếm kỹ thuật MITRE, mã CVE, bài lab..."
-              className="w-full rounded-xl border border-[#E5E2DC] dark:border-white/[0.09] bg-[#F3F1EC]/80 dark:bg-[#161C2A] py-1.5 pl-10 pr-9 text-xs sm:text-sm text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B] dark:placeholder:text-[#64748B] outline-none transition duration-150 focus:border-[#1D4ED8] dark:focus:border-[#3B82F6] focus:bg-white dark:focus:bg-[#121722] font-sans"
+              className="w-full rounded-xl border border-t-border bg-t-surface-2/80 dark:bg-t-surface-2 py-1.5 pl-10 pr-9 text-xs sm:text-sm text-t-text placeholder:text-t-text-3 outline-none transition duration-150 focus:border-t-accent focus:bg-t-surface font-sans"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-2.5 p-1 text-[#64748B] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] cursor-pointer transition-colors"
+                className="absolute right-2.5 p-1 text-t-text-3 hover:text-t-text cursor-pointer transition-colors"
                 aria-label="Xóa nội dung tìm kiếm"
               >
                 <RiCloseLine className="h-4 w-4" />
@@ -335,7 +335,7 @@ export function Navbar() {
           </form>
 
           {isSearchFocused && normalizedQuery && (
-            <div className="absolute left-0 right-0 top-full mt-2 rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.09] shadow-lg p-1.5 z-50">
+            <div className="absolute left-0 right-0 top-full mt-2 rounded-xl bg-t-surface border border-t-border shadow-lg p-1.5 z-50">
               {matchingDestinations.length > 0 ? (
                 matchingDestinations.map((dest) => (
                   <button
@@ -346,10 +346,10 @@ export function Navbar() {
                       setSearchQuery("")
                       navigate(dest.path)
                     }}
-                    className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs text-left text-[#0F172A] dark:text-[#F1F5F9] hover:bg-[#F3F1EC] dark:hover:bg-[#161C2A] transition-colors cursor-pointer"
+                    className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs text-left text-t-text hover:bg-t-hover transition-colors cursor-pointer"
                   >
                     <span className="font-medium truncate">{dest.label}</span>
-                    <span className="font-mono-tech text-[10px] text-[#64748B] dark:text-[#94A3B8] shrink-0 ml-2">
+                    <span className="font-mono-tech text-[10px] text-t-text-3 shrink-0 ml-2">
                       {dest.path}
                     </span>
                   </button>
@@ -361,7 +361,7 @@ export function Navbar() {
                     setIsSearchFocused(false)
                     navigate("/labs")
                   }}
-                  className="w-full px-3 py-2 rounded-lg text-xs text-left text-[#475569] dark:text-[#94A3B8] hover:bg-[#F3F1EC] dark:hover:bg-[#161C2A] transition-colors cursor-pointer"
+                  className="w-full px-3 py-2 rounded-lg text-xs text-left text-t-text-3 hover:bg-t-hover transition-colors cursor-pointer"
                 >
                   Tìm kiếm &ldquo;{searchQuery.trim()}&rdquo; trong Phòng Lab thực chiến
                 </button>
@@ -372,8 +372,8 @@ export function Navbar() {
 
         {/* Phải: Trạng thái cô lập + Chuyển giao diện + Thông báo + Menu tài khoản */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <div className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/12 border border-emerald-200/80 dark:border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-[11px] font-mono-tech font-medium">
-            <RiShieldCheckLine className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+          <div className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-t-ok-bg border border-t-ok/25 text-t-ok text-[11px] font-mono-tech font-medium">
+            <RiShieldCheckLine className="h-3.5 w-3.5 text-t-ok" />
             <span>MÔI TRƯỜNG CÔ LẬP: SẴN SÀNG</span>
           </div>
 
@@ -386,15 +386,15 @@ export function Navbar() {
             trigger={({ isOpen }) => (
               <button
                 type="button"
-                className={`relative p-2 rounded-xl text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:bg-[#F3F1EC] dark:hover:bg-[#161C2A] transition-colors cursor-pointer ${
-                  isOpen ? "bg-[#F3F1EC] dark:bg-[#161C2A] text-[#0F172A] dark:text-[#F1F5F9]" : ""
+                className={`relative p-2 rounded-xl text-t-text-3 hover:text-t-text hover:bg-t-hover transition-colors cursor-pointer ${
+                  isOpen ? "bg-t-surface-2 text-t-text" : ""
                 }`}
                 aria-label="Xem thông báo"
               >
                 <RiNotification3Line className="h-5 w-5" />
                 {unreadCount > 0 && (
                   <span
-                    className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#1D4ED8] dark:bg-[#3B82F6] ring-2 ring-white dark:ring-[#0E131D]"
+                    className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-t-accent ring-2 ring-white dark:ring-t-surface"
                     aria-hidden="true"
                   />
                 )}
@@ -402,10 +402,10 @@ export function Navbar() {
             )}
           >
             {({ close }) => (
-              <div className="text-[#0F172A] dark:text-[#F1F5F9]">
-                <div className="px-3 py-2.5 border-b border-[#EFEDE7] dark:border-white/[0.06] flex items-center justify-between">
+              <div className="text-t-text">
+                <div className="px-3 py-2.5 border-b border-t-border flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                    <span className="text-sm font-semibold text-t-text">
                       Thông báo
                     </span>
                     {unreadCount > 0 && (
@@ -417,13 +417,13 @@ export function Navbar() {
                   <button
                     type="button"
                     onClick={() => markAllNotificationsRead(close)}
-                    className="text-xs text-[#1D4ED8] dark:text-[#38BDF8] hover:underline font-medium cursor-pointer"
+                    className="text-xs text-t-accent hover:underline font-medium cursor-pointer"
                   >
                     Đã đọc hết
                   </button>
                 </div>
 
-                <div className="py-1 max-h-72 overflow-y-auto divide-y divide-[#EFEDE7] dark:divide-white/[0.05]">
+                <div className="py-1 max-h-72 overflow-y-auto divide-y divide-t-border">
                   {notifications.map((notif) => (
                     <div
                       key={notif.id}
@@ -434,30 +434,30 @@ export function Navbar() {
                           )
                         )
                       }}
-                      className={`px-3 py-2.5 rounded-lg hover:bg-[#F3F1EC] dark:hover:bg-[#161C2A] transition-colors cursor-pointer ${
-                        notif.unread ? "bg-[#EFF6FF]/60 dark:bg-[#3B82F6]/10" : ""
+                      className={`px-3 py-2.5 rounded-lg hover:bg-t-hover transition-colors cursor-pointer ${
+                        notif.unread ? "bg-t-accent-bg/60 dark:bg-t-accent/10" : ""
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <p className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-tight">
+                        <p className="text-xs font-semibold text-t-text leading-tight">
                           {notif.title}
                         </p>
-                        <span className="text-[10px] font-mono-tech text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap">
+                        <span className="text-[10px] font-mono-tech text-t-text-3 whitespace-nowrap">
                           {notif.time}
                         </span>
                       </div>
-                      <p className="text-xs text-[#475569] dark:text-[#94A3B8] mt-1 leading-relaxed">
+                      <p className="text-xs text-t-text-3 mt-1 leading-relaxed">
                         {notif.desc}
                       </p>
                     </div>
                   ))}
                 </div>
 
-                <div className="pt-2 mt-1 border-t border-[#EFEDE7] dark:border-white/[0.06] text-center">
+                <div className="pt-2 mt-1 border-t border-t-border text-center">
                   <Link
                     to="/dashboard"
                     onClick={close}
-                    className="text-xs font-medium text-[#1D4ED8] dark:text-[#38BDF8] hover:underline block py-1"
+                    className="text-xs font-medium text-t-accent hover:underline block py-1"
                   >
                     Xem tất cả thông báo
                   </Link>
@@ -473,31 +473,31 @@ export function Navbar() {
             trigger={({ isOpen }) => (
               <button
                 type="button"
-                className={`flex items-center gap-2 p-1.5 rounded-xl hover:bg-[#F3F1EC] dark:hover:bg-[#161C2A] transition-colors cursor-pointer select-none ${
-                  isOpen ? "bg-[#F3F1EC] dark:bg-[#161C2A]" : ""
+                className={`flex items-center gap-2 p-1.5 rounded-xl hover:bg-t-hover transition-colors cursor-pointer select-none ${
+                  isOpen ? "bg-t-surface-2" : ""
                 }`}
                 aria-label="Mở menu người dùng"
               >
                 <Avatar name={displayName} size="sm" status="online" />
                 <div className="hidden lg:flex flex-col text-left">
-                  <span className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-tight">
+                  <span className="text-xs font-semibold text-t-text leading-tight">
                     {displayName}
                   </span>
-                  <span className="text-[10px] text-[#64748B] dark:text-[#94A3B8] leading-tight">
+                  <span className="text-[10px] text-t-text-3 leading-tight">
                     {displayRole}
                   </span>
                 </div>
-                <RiArrowDownSLine className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8] hidden sm:inline-block" />
+                <RiArrowDownSLine className="h-4 w-4 text-t-text-3 hidden sm:inline-block" />
               </button>
             )}
           >
             {({ close }) => (
-              <div className="text-[#0F172A] dark:text-[#F1F5F9]">
-                <div className="px-3 py-2.5 border-b border-[#EFEDE7] dark:border-white/[0.06]">
-                  <p className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-tight">
+              <div className="text-t-text">
+                <div className="px-3 py-2.5 border-b border-t-border">
+                  <p className="text-xs font-semibold text-t-text leading-tight">
                     {displayName}
                   </p>
-                  <p className="text-[11px] font-mono-tech text-[#64748B] dark:text-[#94A3B8] truncate mt-0.5">
+                  <p className="text-[11px] font-mono-tech text-t-text-3 truncate mt-0.5">
                     {displayEmail}
                   </p>
                   <div className="mt-2">
@@ -533,7 +533,7 @@ export function Navbar() {
                 <div className="py-1">
                   <DropdownItem
                     danger
-                    icon={<RiLogoutBoxRLine className="h-4 w-4 text-rose-500" />}
+                    icon={<RiLogoutBoxRLine className="h-4 w-4 text-t-crit" />}
                     onClick={() => {
                       close()
                       logout()

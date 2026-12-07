@@ -34,17 +34,17 @@ export function RecommendedSection({ items = [], className = "" }) {
       {/* Tiêu đề & Bộ lọc */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F3F1EC] dark:bg-[#161C2A] text-[#1D4ED8] dark:text-[#38BDF8] border border-[#E5E2DC] dark:border-white/[0.08]">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-t-surface-2 text-t-accent border border-t-border">
             <Compass className="h-4 w-4" aria-hidden="true" />
           </div>
           <div>
             <h2
               id="recommended-heading"
-              className="font-serif-editorial text-lg font-medium text-[#0F172A] dark:text-[#F1F5F9] tracking-tight leading-tight"
+              className="font-serif-editorial text-lg font-medium text-t-text tracking-tight leading-tight"
             >
               Học phần &amp; phòng thí nghiệm đề xuất
             </h2>
-            <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+            <p className="text-[11px] text-t-text-3">
               Nội dung chuyên môn và bài thực nghiệm phù hợp với năng lực hiện tại
             </p>
           </div>
@@ -55,7 +55,7 @@ export function RecommendedSection({ items = [], className = "" }) {
           <div
             role="group"
             aria-label="Lọc nội dung đề xuất"
-            className="inline-flex p-0.5 rounded-lg bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-xs"
+            className="inline-flex p-0.5 rounded-lg bg-t-surface-2 border border-t-border text-xs"
           >
             {[
               { id: "all", label: "Tất cả" },
@@ -73,8 +73,8 @@ export function RecommendedSection({ items = [], className = "" }) {
                     px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer whitespace-nowrap
                     ${
                       active
-                        ? "bg-white dark:bg-[#121722] text-[#0F172A] dark:text-[#F1F5F9] shadow-2xs font-semibold"
-                        : "text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]"
+                        ? "bg-t-surface text-t-text shadow-2xs font-semibold"
+                        : "text-t-text-3 hover:text-t-text"
                     }
                   `.trim()}
                 >
@@ -86,7 +86,7 @@ export function RecommendedSection({ items = [], className = "" }) {
 
           <Link
             to="/learning"
-            className="text-xs font-medium text-[#1D4ED8] dark:text-[#38BDF8] hover:underline hidden sm:inline-flex items-center gap-0.5 ml-1 transition-colors"
+            className="text-xs font-medium text-t-accent hover:underline hidden sm:inline-flex items-center gap-0.5 ml-1 transition-colors"
           >
             <span>Toàn bộ thư viện</span>
             <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -102,14 +102,14 @@ export function RecommendedSection({ items = [], className = "" }) {
           ))}
         </div>
       ) : (
-        <div className="rounded-xl border border-[#E5E2DC] dark:border-white/[0.08] bg-white dark:bg-[#121722] p-6 text-center space-y-2">
-          <p className="text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+        <div className="rounded-xl border border-t-border bg-t-surface p-6 text-center space-y-2">
+          <p className="text-sm font-medium text-t-text">
             Chưa có nội dung phù hợp trong bộ lọc hiện tại.
           </p>
           <button
             type="button"
             onClick={() => setFilter("all")}
-            className="text-xs font-medium text-[#1D4ED8] dark:text-[#38BDF8] hover:underline cursor-pointer"
+            className="text-xs font-medium text-t-accent hover:underline cursor-pointer"
           >
             Hiển thị lại tất cả đề xuất
           </button>

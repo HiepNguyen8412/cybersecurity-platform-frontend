@@ -84,8 +84,8 @@ export function ForgotPassword() {
   }
 
   const inputSurfaceClass = fieldError
-    ? "dark:bg-[#0B0E14]/80 dark:text-[#F1F5F9] dark:placeholder:text-[#64748B]"
-    : "border-[#D0CCC3] dark:bg-[#0B0E14]/80 dark:border-white/[0.12] dark:text-[#F1F5F9] dark:placeholder:text-[#64748B] focus:border-[#1D4ED8] dark:focus:border-[#3B82F6] dark:focus:ring-blue-500/20"
+    ? "dark:bg-t-bg/80 dark:text-t-text dark:placeholder:text-t-text-3"
+    : "border-t-border-strong dark:bg-t-bg/80 dark:border-t-border dark:text-t-text dark:placeholder:text-t-text-3 focus:border-t-accent dark:focus:ring-t-accent/20"
 
   return (
     <AuthLayout>
@@ -93,7 +93,7 @@ export function ForgotPassword() {
         {/* Back Link */}
         <Link
           to="/login"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-t-text-3 hover:text-t-text transition-colors"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Quay lại trang đăng nhập</span>
@@ -103,9 +103,9 @@ export function ForgotPassword() {
           <div
             role="alert"
             aria-live="assertive"
-            className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-500/30 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2.5 animate-in fade-in"
+            className="p-3.5 rounded-xl bg-t-crit-bg border border-t-crit/25 dark:border-t-crit/30 text-xs text-t-crit flex items-start gap-2.5 animate-in fade-in"
           >
-            <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" aria-hidden="true" />
+            <AlertCircle className="h-4 w-4 shrink-0 text-t-crit mt-0.5" aria-hidden="true" />
             <div className="flex-1">
               <span className="font-semibold block">Lỗi yêu cầu</span>
               <span>{formError}</span>
@@ -117,20 +117,20 @@ export function ForgotPassword() {
           /* Initial Request Form State */
           <div className="space-y-5">
             <div className="space-y-2 text-center">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[11px] font-mono-tech font-medium text-[#1D4ED8] dark:text-[#38BDF8] tracking-wide uppercase">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-t-surface-2 border border-t-border text-[11px] font-mono-tech font-medium text-t-accent tracking-wide uppercase">
                 <KeyRound className="h-3 w-3 shrink-0" aria-hidden="true" />
                 <span>Khôi Phục Thông Tin Đăng Nhập</span>
               </div>
 
-              <h1 className="font-serif-editorial text-2xl sm:text-[28px] font-semibold tracking-tight text-[#0F172A] dark:text-[#F1F5F9] leading-tight">
+              <h1 className="text-xl font-bold tracking-tight text-t-text">
                 Đặt Lại Mật Khẩu
               </h1>
-              <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+              <p className="text-xs sm:text-sm text-t-text-3 leading-relaxed">
                 Nhập địa chỉ email đã đăng ký để nhận liên kết khôi phục an toàn sử dụng một lần.
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="space-y-4 border-t border-t-border pt-4">
               <Input
                 id="reset-email"
                 label="Địa chỉ Email"
@@ -144,14 +144,14 @@ export function ForgotPassword() {
                   if (formError) setFormError("")
                 }}
                 placeholder="hocvien@cyberpath.edu.vn"
-                leftIcon={<Mail className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />}
+                leftIcon={<Mail className="h-4 w-4 text-t-text-3" />}
                 errorMessage={fieldError}
                 disabled={isLoading}
                 className={inputSurfaceClass}
               />
 
-              <div className="p-3 rounded-xl bg-[#F3F1EC]/75 dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[11px] text-[#475569] dark:text-[#94A3B8] flex items-start gap-2">
-                <FileText className="h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8] shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="p-3 rounded-xl bg-t-surface-2/75 dark:bg-t-surface-2 border border-t-border text-[11px] text-t-text-3 flex items-start gap-2">
+                <FileText className="h-3.5 w-3.5 text-t-text-3 shrink-0 mt-0.5" aria-hidden="true" />
                 <span>
                   Lưu ý bảo mật: Liên kết đặt lại mật khẩu là thông tin xác thực sử dụng một lần và tự động hết hạn sau 15 phút.
                 </span>
@@ -175,29 +175,29 @@ export function ForgotPassword() {
         ) : (
           /* Anti-Enumeration Success State */
           <div className="space-y-5 animate-in fade-in duration-200">
-            <div className="flex h-14 w-14 mx-auto items-center justify-center rounded-2xl bg-[#F3F1EC] dark:bg-[#161C2A] text-[#1D4ED8] dark:text-[#38BDF8] border border-[#E5E2DC] dark:border-white/[0.08]">
+            <div className="flex h-14 w-14 mx-auto items-center justify-center rounded-2xl bg-t-surface-2 text-t-accent border border-t-border">
               <MailCheck className="h-7 w-7 stroke-[2]" aria-hidden="true" />
             </div>
 
             <div className="space-y-2 text-center">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-500/30 text-[11px] font-mono-tech font-medium text-emerald-700 dark:text-emerald-300 tracking-wide uppercase">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-t-ok-bg border border-t-ok/25 dark:border-t-ok/30 text-[11px] font-mono-tech font-medium text-t-ok tracking-wide uppercase">
                 <span>Đã Tiếp Nhận Yêu Cầu</span>
               </div>
 
-              <h1 className="font-serif-editorial text-2xl sm:text-[28px] font-semibold tracking-tight text-[#0F172A] dark:text-[#F1F5F9] leading-tight">
+              <h1 className="text-xl font-bold tracking-tight text-t-text">
                 Kiểm Tra Hộp Thư Của Bạn
               </h1>
-              <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+              <p className="text-xs sm:text-sm text-t-text-3 leading-relaxed">
                 Nếu tài khoản trùng khớp với{" "}
-                <span className="font-mono-tech font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                <span className="font-mono-tech font-semibold text-t-text">
                   {email.trim().toLowerCase()}
                 </span>
                 , liên kết đặt lại mật khẩu an toàn đã được gửi tới hộp thư của bạn.
               </p>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-[#F3F1EC]/75 dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-xs text-[#475569] dark:text-[#94A3B8] space-y-1">
-              <p className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">Lưu ý bảo mật:</p>
+            <div className="p-3.5 rounded-xl bg-t-surface-2/75 dark:bg-t-surface-2 border border-t-border text-xs text-t-text-3 space-y-1">
+              <p className="font-semibold text-t-text">Lưu ý bảo mật:</p>
               <p>
                 Liên kết chỉ có hiệu lực một lần trong 15 phút. Vui lòng kiểm tra cả hộp thư đến và thư mục thư rác (Spam).
               </p>
@@ -222,11 +222,11 @@ export function ForgotPassword() {
         )}
 
         {/* Back to sign in prompt */}
-        <p className="text-center text-xs text-[#475569] dark:text-[#94A3B8] pt-3 border-t border-[#E5E2DC] dark:border-white/[0.08]">
+        <p className="text-center text-xs text-t-text-3 pt-3 border-t border-t-border">
           Bạn đã nhớ lại mật khẩu?{" "}
           <Link
             to="/login"
-            className="font-semibold text-[#1D4ED8] dark:text-[#38BDF8] hover:text-[#1E40AF] dark:hover:text-[#60A5FA] hover:underline transition-colors"
+            className="font-semibold text-t-accent hover:text-t-accent-hover hover:underline transition-colors"
           >
             Đăng nhập ngay
           </Link>

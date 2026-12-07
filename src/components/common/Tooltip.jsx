@@ -62,7 +62,7 @@ export function Tooltip({
           id={tooltipId}
           role="tooltip"
           className={`
-            absolute z-50 px-2.5 py-1 text-xs font-medium text-[#F1F5F9] bg-[#0F172A] dark:bg-[#1B2335] border border-[#0F172A]/10 dark:border-white/[0.12] rounded-md shadow-md
+            absolute z-50 px-2.5 py-1 text-xs font-medium text-[#c9d2e3] bg-[#0d1119] dark:bg-t-surface-2 border border-t-border/10 dark:border-t-border rounded-md shadow-md
             whitespace-nowrap pointer-events-none transition-opacity duration-150 animate-in fade-in zoom-in-95
             ${positionStyles[position] || positionStyles.top}
             ${className}

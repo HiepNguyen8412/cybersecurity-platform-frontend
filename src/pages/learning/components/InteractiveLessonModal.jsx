@@ -267,29 +267,29 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      className="relative w-full max-w-5xl max-h-[92vh] bg-[#FAF9F6] dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.1] rounded-2xl shadow-2xl flex flex-col overflow-hidden text-[#0F172A] dark:text-[#F1F5F9]"
+      className="relative w-full max-w-5xl max-h-[92vh] bg-t-bg border border-t-border rounded-2xl shadow-2xl flex flex-col overflow-hidden text-t-text"
     >
       {/* ====================================================================
           1. ACADEMIC WORKSPACE MODAL HEADER
          ==================================================================== */}
-      <div className="px-5 py-3.5 border-b border-[#E5E2DC] dark:border-white/[0.08] bg-[#F3F1EC] dark:bg-[#161C2A] flex items-center justify-between gap-4">
+      <div className="px-5 py-3.5 border-b border-t-border bg-t-surface-2 flex items-center justify-between gap-4">
         <div className="flex items-center gap-2.5 flex-wrap min-w-0">
-          <span className="px-2.5 py-1 rounded-md text-xs font-mono-tech font-semibold bg-blue-50 dark:bg-blue-500/12 text-[#1D4ED8] dark:text-[#93C5FD] border border-blue-200 dark:border-blue-500/25 shrink-0">
+          <span className="px-2.5 py-1 rounded-md text-xs font-mono-tech font-semibold bg-t-accent-bg text-t-accent border border-t-accent/25 shrink-0">
             {course.code} · BÀI {String(lessonIndex + 1).padStart(2, "0")}/{String(totalLessons).padStart(2, "0")}
           </span>
 
-          <span className="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-white dark:bg-[#121722] text-[#475569] dark:text-[#94A3B8] border border-[#E5E2DC] dark:border-white/[0.08] hidden sm:inline-block truncate max-w-[260px]">
+          <span className="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-t-surface text-t-text-3 border border-t-border hidden sm:inline-block truncate max-w-[260px]">
             {course.track}
           </span>
 
           {course.cvssBase && (
-            <span className="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-500/12 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/25 shrink-0">
+            <span className="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-t-crit-bg text-t-crit border border-t-crit/25 shrink-0">
               CVSS {course.cvssBase}
             </span>
           )}
 
           {isDone && (
-            <span className="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/25 inline-flex items-center gap-1 shrink-0">
+            <span className="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-t-ok-bg text-t-ok border border-t-ok/25 inline-flex items-center gap-1 shrink-0">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>ĐÃ HOÀN THÀNH</span>
             </span>
@@ -302,8 +302,8 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
             onClick={() => toggleLesson(course.id, lesson.id)}
             className={`px-3 py-1.5 rounded-lg font-mono-tech text-xs font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer border whitespace-nowrap ${
               isDone
-                ? "bg-emerald-50 dark:bg-emerald-500/12 border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100/80 dark:hover:bg-emerald-500/20"
-                : "bg-white dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.1] text-[#0F172A] dark:text-[#F1F5F9] hover:bg-[#ECE9E2] dark:hover:bg-[#1B2335]"
+                ? "bg-t-ok-bg border-t-ok/25 dark:border-t-ok/30 text-t-ok hover:bg-t-ok-bg"
+                : "bg-t-surface border-t-border text-t-text hover:bg-t-hover"
             }`}
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
@@ -314,7 +314,7 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
             type="button"
             onClick={closeLessonModal}
             aria-label="Đóng cửa sổ bài học"
-            className="p-1.5 rounded-lg bg-white dark:bg-[#121722] hover:bg-[#ECE9E2] dark:hover:bg-[#1B2335] text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] border border-[#E5E2DC] dark:border-white/[0.08] transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg bg-t-surface hover:bg-t-hover text-t-text-3 hover:text-t-text border border-t-border transition-colors cursor-pointer"
             title="Đóng bài học"
           >
             <X className="w-4 h-4" />
@@ -325,32 +325,32 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
       {/* ====================================================================
           2. LESSON TITLE & SCHOLARLY METADATA STRIP
          ==================================================================== */}
-      <div className="px-6 py-4 bg-white dark:bg-[#121722] border-b border-[#E5E2DC] dark:border-white/[0.08] space-y-2.5">
+      <div className="px-6 py-4 bg-t-surface border-b border-t-border space-y-2.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <h2
             id="lesson-modal-title"
-            className="font-serif-editorial text-xl sm:text-2xl font-medium text-[#0F172A] dark:text-[#F1F5F9] tracking-tight leading-snug"
+            className="font-serif-editorial text-xl sm:text-2xl font-medium text-t-text tracking-tight leading-snug"
           >
             {lesson.title}
           </h2>
 
-          <div className="flex items-center gap-1.5 text-xs font-mono-tech text-[#475569] dark:text-[#94A3B8] shrink-0">
-            <Clock className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#38BDF8]" />
+          <div className="flex items-center gap-1.5 text-xs font-mono-tech text-t-text-3 shrink-0">
+            <Clock className="w-3.5 h-3.5 text-t-accent" />
             <span>Thời lượng: {lesson.duration}</span>
           </div>
         </div>
 
         <div className="flex flex-wrap gap-2 text-[11px] font-mono-tech">
-          <span className="px-2.5 py-0.5 rounded bg-[#F3F1EC] dark:bg-[#161C2A] text-[#0F172A] dark:text-[#F1F5F9] border border-[#E5E2DC] dark:border-white/[0.08]">
+          <span className="px-2.5 py-0.5 rounded bg-t-surface-2 text-t-text border border-t-border">
             Mục tiêu: {lesson.objective}
           </span>
           {lesson.mitre && (
-            <span className="px-2.5 py-0.5 rounded bg-amber-50 dark:bg-amber-500/12 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/25">
+            <span className="px-2.5 py-0.5 rounded bg-t-warn-bg text-t-warn border border-t-warn/25">
               MITRE: {lesson.mitre}
             </span>
           )}
           {lesson.cve && (
-            <span className="px-2.5 py-0.5 rounded bg-blue-50 dark:bg-blue-500/12 text-[#1D4ED8] dark:text-[#93C5FD] border border-blue-200 dark:border-blue-500/25">
+            <span className="px-2.5 py-0.5 rounded bg-t-accent-bg text-t-accent border border-t-accent/25">
               {lesson.cve}
             </span>
           )}
@@ -363,7 +363,7 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
       <div
         role="tablist"
         aria-label="Nội dung bài học"
-        className="flex items-center px-6 border-b border-[#E5E2DC] dark:border-white/[0.08] bg-[#FAF9F6] dark:bg-[#0B0E14] gap-2 overflow-x-auto"
+        className="flex items-center px-6 border-b border-t-border bg-t-bg gap-2 overflow-x-auto"
       >
         {[
           { id: "theory", label: "Lý thuyết & Ngữ cảnh", icon: BookOpen },
@@ -382,8 +382,8 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
               onClick={() => setActiveTab(tab.id)}
               className={`py-3 px-3.5 text-xs font-semibold transition-colors border-b-2 inline-flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
                 isActive
-                  ? "border-[#1D4ED8] dark:border-[#3B82F6] text-[#1D4ED8] dark:text-[#38BDF8] bg-white dark:bg-[#121722]"
-                  : "border-transparent text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]"
+                  ? "border-t-accent text-t-accent bg-t-surface"
+                  : "border-transparent text-t-text-3 hover:text-t-text"
               }`}
             >
               <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -410,12 +410,12 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
             />
 
             {/* Formal Theory Monograph */}
-            <div className="p-5 rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] space-y-2.5">
-              <div className="flex items-center gap-2 text-[#1D4ED8] dark:text-[#38BDF8] font-mono-tech font-semibold text-xs uppercase tracking-wider">
+            <div className="p-5 rounded-xl bg-t-surface border border-t-border space-y-2.5">
+              <div className="flex items-center gap-2 text-t-accent font-mono-tech font-semibold text-xs uppercase tracking-wider">
                 <Shield className="w-4 h-4" />
                 <span>§01 Chuyên Khảo Lý Thuyết Hình Thức</span>
               </div>
-              <p className="text-sm sm:text-[15px] text-[#0F172A] dark:text-[#E2E8F0] leading-[1.7] font-sans">
+              <p className="text-sm sm:text-[15px] text-t-text leading-[1.7] font-sans">
                 {lesson.theory}
               </p>
             </div>
@@ -423,14 +423,14 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
             {/* Interactive 4-Stage Attack Chain Visualizer */}
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <h3 className="text-xs font-mono-tech font-semibold text-[#475569] dark:text-[#94A3B8] uppercase tracking-wider flex items-center gap-2">
-                  <Compass className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8]" />
+                <h3 className="text-xs font-mono-tech font-semibold text-t-text-3 uppercase tracking-wider flex items-center gap-2">
+                  <Compass className="w-4 h-4 text-t-accent" />
                   <span>§02 Chuỗi Kích Hoạt &amp; Phòng Thủ Đa Tầng</span>
                 </h3>
                 <button
                   type="button"
                   onClick={() => setActiveTab("diagram")}
-                  className="text-xs font-mono-tech font-semibold text-[#1D4ED8] dark:text-[#38BDF8] hover:underline cursor-pointer inline-flex items-center gap-1"
+                  className="text-xs font-mono-tech font-semibold text-t-accent hover:underline cursor-pointer inline-flex items-center gap-1"
                 >
                   <FlaskConical className="w-3.5 h-3.5" />
                   <span>Mở Mô phỏng Cơ chế Tương tác →</span>
@@ -447,25 +447,25 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
                       onClick={() => setSelectedChainStep(idx)}
                       className={`text-left p-3.5 rounded-xl border transition-colors cursor-pointer space-y-1.5 ${
                         isSelected
-                          ? "bg-white dark:bg-[#121722] border-[#1D4ED8] dark:border-[#3B82F6] ring-1 ring-[#1D4ED8]/25 dark:ring-[#3B82F6]/30"
-                          : "bg-[#F3F1EC] dark:bg-[#161C2A]/60 hover:bg-white dark:hover:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.08]"
+                          ? "bg-t-surface border-t-accent ring-1 ring-t-accent/25 dark:ring-t-accent/30"
+                          : "bg-t-surface-2 dark:bg-t-surface-2/60 hover:bg-t-surface border-t-border"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-1.5">
                         <span
                           className={`text-[10px] font-mono-tech font-bold px-1.5 py-0.5 rounded ${
                             isSelected
-                              ? "bg-[#1D4ED8] dark:bg-[#3B82F6] text-white"
-                              : "bg-white dark:bg-[#121722] text-[#475569] dark:text-[#94A3B8] border border-[#E5E2DC] dark:border-white/[0.08]"
+                              ? "bg-t-accent text-white"
+                              : "bg-t-surface text-t-text-3 border border-t-border"
                           }`}
                         >
                           GIAI ĐOẠN {st.step}
                         </span>
-                        <span className="text-[10px] font-mono-tech font-semibold text-[#1D4ED8] dark:text-[#38BDF8] truncate">
+                        <span className="text-[10px] font-mono-tech font-semibold text-t-accent truncate">
                           {st.phase}
                         </span>
                       </div>
-                      <h4 className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-snug line-clamp-2">
+                      <h4 className="text-xs font-semibold text-t-text leading-snug line-clamp-2">
                         {st.title}
                       </h4>
                     </button>
@@ -474,36 +474,36 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
               </div>
 
               {/* Selected Stage Detail Inspector */}
-              <div className="p-4 rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] space-y-2.5">
+              <div className="p-4 rounded-xl bg-t-surface border border-t-border space-y-2.5">
                 <div className="flex items-center justify-between text-xs font-mono-tech flex-wrap gap-2">
-                  <span className="font-semibold text-[#1D4ED8] dark:text-[#38BDF8] flex items-center gap-2">
+                  <span className="font-semibold text-t-accent flex items-center gap-2">
                     <Terminal className="w-3.5 h-3.5" />
                     <span>
                       GIAI ĐOẠN {ATTACK_CHAIN_STAGES[selectedChainStep].step}:{" "}
                       {ATTACK_CHAIN_STAGES[selectedChainStep].title}
                     </span>
                   </span>
-                  <span className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
+                  <span className="text-[10px] text-t-text-3">
                     TELEMETRY SNAPSHOT
                   </span>
                 </div>
-                <p className="text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed font-sans">
+                <p className="text-xs text-t-text-3 leading-relaxed font-sans">
                   {ATTACK_CHAIN_STAGES[selectedChainStep].desc}
                 </p>
-                <div className="p-3 rounded-lg bg-[#0F172A] dark:bg-[#080B10] border border-[#1E293B] dark:border-white/[0.08] font-mono-tech text-[11px] text-emerald-300 overflow-x-auto">
+                <div className="p-3 rounded-lg bg-[#0d1119] border border-t-border font-mono-tech text-[11px] text-emerald-300 overflow-x-auto">
                   <code>{ATTACK_CHAIN_STAGES[selectedChainStep].telemetry}</code>
                 </div>
               </div>
             </div>
 
             {/* Direct Cyber Range Sandbox Trigger Card */}
-            <div className="p-4 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="p-4 rounded-xl bg-t-surface-2 border border-t-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="space-y-1">
-                <div className="flex items-center gap-2 text-[#0F172A] dark:text-[#F1F5F9] font-mono-tech text-xs font-semibold">
-                  <Terminal className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8]" />
+                <div className="flex items-center gap-2 text-t-text font-mono-tech text-xs font-semibold">
+                  <Terminal className="w-4 h-4 text-t-accent" />
                   <span>MÁY ẢO THỰC HÀNH CÔ LẬP (SANDBOX TERMINAL)</span>
                 </div>
-                <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
+                <p className="text-xs text-t-text-3">
                   Khởi động phiên Linux Terminal cô lập để trực tiếp kiểm chứng cơ chế và trích xuất bằng chứng trong bài học.
                 </p>
               </div>
@@ -511,7 +511,7 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
               <button
                 type="button"
                 onClick={() => launchLessonLab(course.labId)}
-                className="px-4 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] text-white font-semibold text-xs inline-flex items-center gap-2 shrink-0 transition-colors cursor-pointer whitespace-nowrap"
+                className="px-4 py-2 rounded-lg bg-t-accent hover:bg-t-accent-hover text-white font-semibold text-xs inline-flex items-center gap-2 shrink-0 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Terminal className="w-3.5 h-3.5" />
                 <span>Mở Sandbox CLI</span>
@@ -523,15 +523,15 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
         {/* TAB 2: INTERACTIVE LAB DIAGRAM / MECHANISM VISUALIZER */}
         {activeTab === "diagram" && (
           <div className="space-y-5">
-            <div className="p-4 rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="p-4 rounded-xl bg-t-surface border border-t-border flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div className="space-y-1">
-                <div className="flex items-center gap-2 font-mono-tech text-xs font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">
+                <div className="flex items-center gap-2 font-mono-tech text-xs font-semibold text-t-accent">
                   <FlaskConical className="w-4 h-4" />
                   <span>PHÒNG THÍ NGHIỆM TRỰC QUAN CƠ CHẾ HỆ THỐNG</span>
                 </div>
-                <p className="text-xs text-[#475569] dark:text-[#94A3B8] font-sans">
+                <p className="text-xs text-t-text-3 font-sans">
                   Hệ thống tự động chọn mô hình phù hợp nhất với bài{" "}
-                  <strong className="text-[#0F172A] dark:text-[#F1F5F9]">{lesson.title}</strong>. Bạn có thể chuyển đổi qua lại giữa 3 phòng mô phỏng bên cạnh.
+                  <strong className="text-t-text">{lesson.title}</strong>. Bạn có thể chuyển đổi qua lại giữa 3 phòng mô phỏng bên cạnh.
                 </p>
               </div>
 
@@ -555,8 +555,8 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
                       onClick={() => setSimType(item.id)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-mono-tech font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap border ${
                         isActive
-                          ? "bg-[#1D4ED8] dark:bg-[#3B82F6] text-white border-[#1D4ED8] dark:border-[#3B82F6]"
-                          : "bg-[#F3F1EC] dark:bg-[#161C2A] text-[#475569] dark:text-[#94A3B8] border-[#E5E2DC] dark:border-white/[0.08] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]"
+                          ? "bg-t-accent text-white border-t-accent"
+                          : "bg-t-surface-2 text-t-text-3 border-t-border hover:text-t-text"
                       }`}
                     >
                       <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -566,7 +566,7 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
                           className={`text-[9px] px-1 py-0.2 rounded ${
                             isActive
                               ? "bg-white/20 text-white"
-                              : "bg-blue-50 dark:bg-blue-500/15 text-[#1D4ED8] dark:text-[#93C5FD]"
+                              : "bg-t-accent-bg text-t-accent"
                           }`}
                         >
                           Khớp bài
@@ -597,77 +597,77 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
           <div className="space-y-6">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div className="flex items-center gap-2">
-                <Code2 className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8]" />
-                <h3 className="text-xs font-mono-tech font-semibold text-[#475569] dark:text-[#94A3B8] uppercase tracking-wider">
+                <Code2 className="w-4 h-4 text-t-accent" />
+                <h3 className="text-xs font-mono-tech font-semibold text-t-text-3 uppercase tracking-wider">
                   Đối Chiếu Mã Nguồn: Đoạn Code Lỗi vs Bản Vá Phòng Thủ
                 </h3>
               </div>
-              <span className="text-[11px] font-mono-tech text-[#1D4ED8] dark:text-[#38BDF8]">
+              <span className="text-[11px] font-mono-tech text-t-accent">
                 Chuẩn hóa OWASP ASVS &amp; NIST
               </span>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {/* Left Pane: Vulnerable Code */}
-              <div className="rounded-xl border border-rose-200 dark:border-rose-500/30 bg-white dark:bg-[#121722] overflow-hidden flex flex-col">
-                <div className="px-3.5 py-2.5 bg-rose-50 dark:bg-rose-950/35 border-b border-rose-200 dark:border-rose-500/25 flex items-center justify-between text-xs font-mono-tech gap-2">
-                  <span className="font-semibold text-rose-700 dark:text-rose-300 flex items-center gap-1.5">
+              <div className="rounded-xl border border-t-crit/25 dark:border-t-crit/30 bg-t-surface overflow-hidden flex flex-col">
+                <div className="px-3.5 py-2.5 bg-t-crit-bg border-b border-t-crit/25 flex items-center justify-between text-xs font-mono-tech gap-2">
+                  <span className="font-semibold text-t-crit flex items-center gap-1.5">
                     <ShieldAlert className="w-3.5 h-3.5" />
                     <span>VULNERABLE (MÃ NGUỒN LỖI)</span>
                   </span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-900/50 text-rose-800 dark:text-rose-200 whitespace-nowrap">
+                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-t-crit-bg text-t-crit whitespace-nowrap">
                     KHÔNG AN TOÀN
                   </span>
                 </div>
 
-                <div className="p-4 bg-[#0F172A] dark:bg-[#080B10] font-mono-tech text-xs text-rose-200 overflow-x-auto flex-1 leading-relaxed whitespace-pre">
+                <div className="p-4 bg-[#0d1119] font-mono-tech text-xs text-rose-200 overflow-x-auto flex-1 leading-relaxed whitespace-pre">
                   <code>{lesson.codeSnippet}</code>
                 </div>
 
-                <div className="p-3 bg-rose-50/60 dark:bg-rose-950/20 border-t border-rose-200 dark:border-rose-500/20 text-[11px] font-sans text-rose-800 dark:text-rose-200">
+                <div className="p-3 bg-t-crit-bg border-t border-t-crit/25 dark:border-t-crit/20 text-[11px] font-sans text-t-crit">
                   <strong>Điểm yếu:</strong> Dữ liệu không tin cậy vượt qua ranh giới kiểm soát và tác động trực tiếp đến luồng thực thi.
                 </div>
               </div>
 
               {/* Right Pane: Hardened Secure Patch */}
-              <div className="rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-white dark:bg-[#121722] overflow-hidden flex flex-col">
-                <div className="px-3.5 py-2.5 bg-emerald-50 dark:bg-emerald-950/35 border-b border-emerald-200 dark:border-emerald-500/25 flex items-center justify-between text-xs font-mono-tech gap-2">
-                  <span className="font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
+              <div className="rounded-xl border border-t-ok/25 dark:border-t-ok/30 bg-t-surface overflow-hidden flex flex-col">
+                <div className="px-3.5 py-2.5 bg-t-ok-bg border-b border-t-ok/25 flex items-center justify-between text-xs font-mono-tech gap-2">
+                  <span className="font-semibold text-t-ok flex items-center gap-1.5">
                     <ShieldCheck className="w-3.5 h-3.5" />
                     <span>HARDENED DEFENSE (BẢN VÁ AN TOÀN)</span>
                   </span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200 whitespace-nowrap">
+                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-t-ok-bg text-t-ok whitespace-nowrap">
                     CHUẨN PHÒNG THỦ
                   </span>
                 </div>
 
-                <div className="p-4 bg-[#0F172A] dark:bg-[#080B10] font-mono-tech text-xs text-emerald-200 overflow-x-auto flex-1 leading-relaxed whitespace-pre">
+                <div className="p-4 bg-[#0d1119] font-mono-tech text-xs text-emerald-200 overflow-x-auto flex-1 leading-relaxed whitespace-pre">
                   <code>{securePatchCode}</code>
                 </div>
 
-                <div className="p-3 bg-emerald-50/60 dark:bg-emerald-950/20 border-t border-emerald-200 dark:border-emerald-500/20 text-[11px] font-sans text-emerald-800 dark:text-emerald-200">
+                <div className="p-3 bg-t-ok-bg border-t border-t-ok/25 dark:border-t-ok/20 text-[11px] font-sans text-t-ok">
                   <strong>Khắc phục:</strong> Tách biệt dữ liệu và cấu trúc lệnh, áp dụng whitelist/tham số hóa và ghi nhật ký giám sát.
                 </div>
               </div>
             </div>
 
             {lesson.payloadExample && (
-              <div className="p-4 rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] space-y-2.5">
+              <div className="p-4 rounded-xl bg-t-surface border border-t-border space-y-2.5">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span className="text-xs font-mono-tech font-semibold text-[#0F172A] dark:text-[#F1F5F9] uppercase tracking-wider flex items-center gap-1.5">
-                    <Terminal className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#38BDF8]" />
+                  <span className="text-xs font-mono-tech font-semibold text-t-text uppercase tracking-wider flex items-center gap-1.5">
+                    <Terminal className="w-3.5 h-3.5 text-t-accent" />
                     <span>Mẫu Kiểm Thử Khai Thác (Test Vector)</span>
                   </span>
 
                   <button
                     type="button"
                     onClick={handleCopyPayload}
-                    className="px-2.5 py-1 rounded-lg bg-[#F3F1EC] hover:bg-[#ECE9E2] dark:bg-[#161C2A] dark:hover:bg-[#1B2335] text-[#0F172A] dark:text-[#F1F5F9] font-mono-tech text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer border border-[#E5E2DC] dark:border-white/[0.08]"
+                    className="px-2.5 py-1 rounded-lg bg-t-surface-2 hover:bg-t-hover text-t-text font-mono-tech text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer border border-t-border"
                   >
                     {copiedPayload ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                        <span className="text-emerald-700 dark:text-emerald-400">Đã sao chép</span>
+                        <Check className="w-3.5 h-3.5 text-t-ok" />
+                        <span className="text-t-ok">Đã sao chép</span>
                       </>
                     ) : (
                       <>
@@ -678,7 +678,7 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
                   </button>
                 </div>
 
-                <div className="p-3 rounded-lg bg-[#0F172A] dark:bg-[#080B10] border border-[#1E293B] dark:border-white/[0.08] font-mono-tech text-xs text-amber-300 break-all select-all">
+                <div className="p-3 rounded-lg bg-[#0d1119] border border-t-border font-mono-tech text-xs text-amber-300 break-all select-all">
                   <code>{lesson.payloadExample}</code>
                 </div>
               </div>
@@ -690,15 +690,15 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
         {activeTab === "quiz" && (
           <div className="space-y-5">
             {quizzes.length > 0 ? (
-              <div className="p-5 rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] space-y-5">
+              <div className="p-5 rounded-xl bg-t-surface border border-t-border space-y-5">
                 {/* Quiz Header & Best Score Banner */}
-                <div className="flex items-center justify-between gap-3 flex-wrap pb-3 border-b border-[#EFEDE7] dark:border-white/[0.06]">
+                <div className="flex items-center justify-between gap-3 flex-wrap pb-3 border-b border-t-border">
                   <div className="space-y-0.5">
-                    <span className="text-xs font-mono-tech font-semibold text-[#1D4ED8] dark:text-[#38BDF8] uppercase tracking-wider flex items-center gap-1.5">
+                    <span className="text-xs font-mono-tech font-semibold text-t-accent uppercase tracking-wider flex items-center gap-1.5">
                       <FileText className="w-4 h-4" />
                       <span>Thẩm Định Kiến Thức Chuyên Môn</span>
                     </span>
-                    <p className="text-[11px] font-mono-tech text-[#64748B] dark:text-[#94A3B8]">
+                    <p className="text-[11px] font-mono-tech text-t-text-3">
                       {quizzes.length} câu hỏi · Ngưỡng đạt bài: &gt;= 80/100 · Làm lại lấy điểm cao nhất
                     </p>
                   </div>
@@ -709,19 +709,19 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
                         <span
                           className={`text-xs font-mono-tech font-semibold px-2.5 py-1 rounded-md border ${
                             savedQuizResult.bestScore >= 80
-                              ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30"
-                              : "bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30"
+                              ? "bg-t-ok-bg text-t-ok border-t-ok/25 dark:border-t-ok/30"
+                              : "bg-t-crit-bg text-t-crit border-t-crit/25 dark:border-t-crit/30"
                           }`}
                         >
                           Điểm cao nhất: {savedQuizResult.bestScore}/100 ·{" "}
                           {savedQuizResult.bestScore >= 80 ? "Đạt" : "Chưa đạt"}
                         </span>
-                        <span className="text-[11px] font-mono-tech text-[#64748B] dark:text-[#94A3B8]">
+                        <span className="text-[11px] font-mono-tech text-t-text-3">
                           ({savedQuizResult.attemptCount} lần làm)
                         </span>
                       </>
                     ) : (
-                      <span className="text-xs font-mono-tech text-amber-700 dark:text-amber-300 font-semibold flex items-center gap-1">
+                      <span className="text-xs font-mono-tech text-t-warn font-semibold flex items-center gap-1">
                         <Award className="w-3.5 h-3.5" />
                         <span>Chưa làm quiz</span>
                       </span>
@@ -738,18 +738,18 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
                     return (
                       <div
                         key={qIdx}
-                        className="p-4 rounded-xl bg-[#FAF9F6] dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.08] space-y-3"
+                        className="p-4 rounded-xl bg-t-bg border border-t-border space-y-3"
                       >
                         <div className="flex items-center justify-between gap-2 text-xs font-mono-tech">
-                          <span className="font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">
+                          <span className="font-semibold text-t-accent">
                             Câu {qIdx + 1} / {quizzes.length}
                           </span>
                           {quizSubmitted && (
                             <span
                               className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
                                 isQuestionCorrect
-                                  ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30"
-                                  : "bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30"
+                                  ? "bg-t-ok-bg text-t-ok border-t-ok/25 dark:border-t-ok/30"
+                                  : "bg-t-crit-bg text-t-crit border-t-crit/25 dark:border-t-crit/30"
                               }`}
                             >
                               {isQuestionCorrect ? "ĐÚNG" : "SAI"}
@@ -757,7 +757,7 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
                           )}
                         </div>
 
-                        <h3 className="font-serif-editorial text-base sm:text-lg font-medium text-[#0F172A] dark:text-[#F1F5F9] leading-relaxed">
+                        <h3 className="font-serif-editorial text-base sm:text-lg font-medium text-t-text leading-relaxed">
                           {q.question}
                         </h3>
 
@@ -767,21 +767,21 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
                             const isCorrect = optIdx === q.correct
 
                             let style =
-                              "bg-white hover:bg-[#F3F1EC] dark:bg-[#121722] dark:hover:bg-[#161C2A] border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9]"
+                              "bg-t-surface hover:bg-t-hover border-t-border text-t-text"
 
                             if (!quizSubmitted && isSelected) {
                               style =
-                                "bg-blue-50 dark:bg-blue-500/15 border-[#1D4ED8] dark:border-[#3B82F6] text-[#1D4ED8] dark:text-[#93C5FD] font-semibold ring-1 ring-[#1D4ED8]/30"
+                                "bg-t-accent-bg border-t-accent text-t-accent font-semibold ring-1 ring-t-accent/30"
                             } else if (quizSubmitted) {
                               if (isCorrect) {
                                 style =
-                                  "bg-emerald-50 dark:bg-emerald-950/35 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-semibold"
+                                  "bg-t-ok-bg border-t-ok text-t-ok font-semibold"
                               } else if (isSelected) {
                                 style =
-                                  "bg-rose-50 dark:bg-rose-950/35 border-rose-500 text-rose-900 dark:text-rose-200"
+                                  "bg-t-crit-bg border-t-crit text-t-crit"
                               } else {
                                 style =
-                                  "bg-[#F3F1EC] dark:bg-[#161C2A]/50 border-[#E5E2DC] dark:border-white/[0.06] text-[#64748B] dark:text-[#94A3B8] opacity-60"
+                                  "bg-t-surface-2 dark:bg-t-surface-2/50 border-t-border text-t-text-3 opacity-60"
                               }
                             }
 
@@ -796,8 +796,8 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
                                 <span
                                   className={`font-mono-tech text-xs font-bold px-2 py-0.5 rounded border shrink-0 ${
                                     !quizSubmitted && isSelected
-                                      ? "bg-[#1D4ED8] text-white border-[#1D4ED8]"
-                                      : "bg-white dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.1] text-[#475569] dark:text-[#94A3B8]"
+                                      ? "bg-t-accent text-white border-t-accent"
+                                      : "bg-t-surface border-t-border text-t-text-3"
                                   }`}
                                 >
                                   {String.fromCharCode(65 + optIdx)}
@@ -809,8 +809,8 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
                         </div>
 
                         {quizSubmitted && q.explanation && (
-                          <div className="p-3 rounded-lg bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] text-xs text-[#0F172A] dark:text-[#E2E8F0] leading-relaxed font-sans">
-                            <strong className="font-mono-tech text-[11px] uppercase tracking-wide text-[#1D4ED8] dark:text-[#38BDF8] mr-1.5">
+                          <div className="p-3 rounded-lg bg-t-surface border border-t-border text-xs text-t-text leading-relaxed font-sans">
+                            <strong className="font-mono-tech text-[11px] uppercase tracking-wide text-t-accent mr-1.5">
                               Giải thích:
                             </strong>
                             {q.explanation}
@@ -823,15 +823,15 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
 
                 {/* Submit Quiz Bar */}
                 {!quizSubmitted && (
-                  <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#EFEDE7] dark:border-white/[0.06]">
-                    <span className="text-xs font-mono-tech text-[#475569] dark:text-[#94A3B8]">
+                  <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-t-border">
+                    <span className="text-xs font-mono-tech text-t-text-3">
                       Đã chọn: <strong>{answeredCount}/{quizzes.length}</strong> câu hỏi
                     </span>
                     <button
                       type="button"
                       disabled={answeredCount < quizzes.length || isSubmittingQuiz}
                       onClick={handleQuizSubmit}
-                      className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] disabled:opacity-45 text-white font-semibold text-xs inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                      className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-t-accent hover:bg-t-accent-hover disabled:opacity-45 text-white font-semibold text-xs inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed"
                     >
                       {isSubmittingQuiz ? (
                         <>
@@ -849,10 +849,10 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
                 )}
 
                 {/* Progressive Hint Tiers */}
-                <div className="pt-3 border-t border-[#EFEDE7] dark:border-white/[0.06] space-y-2.5">
+                <div className="pt-3 border-t border-t-border space-y-2.5">
                   <div className="flex items-center justify-between text-xs font-mono-tech flex-wrap gap-2">
-                    <span className="text-[#475569] dark:text-[#94A3B8] flex items-center gap-1.5">
-                      <Lightbulb className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                    <span className="text-t-text-3 flex items-center gap-1.5">
+                      <Lightbulb className="w-3.5 h-3.5 text-t-warn" />
                       <span>Gợi ý phân tích theo từng mức:</span>
                     </span>
                     <div className="flex gap-1.5 flex-wrap">
@@ -865,8 +865,8 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
                           }
                           className={`px-2.5 py-1 rounded-md text-[11px] font-mono-tech transition-colors cursor-pointer border whitespace-nowrap ${
                             revealedHintTier >= tier
-                              ? "bg-amber-50 dark:bg-amber-500/15 border-amber-300 dark:border-amber-500/40 text-amber-800 dark:text-amber-300 font-semibold"
-                              : "bg-[#F3F1EC] dark:bg-[#161C2A] border-[#E5E2DC] dark:border-white/[0.08] text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]"
+                              ? "bg-t-warn-bg border-t-warn/25 dark:border-t-warn/40 text-t-warn font-semibold"
+                              : "bg-t-surface-2 border-t-border text-t-text-3 hover:text-t-text"
                           }`}
                         >
                           Mức {tier}{" "}
@@ -877,12 +877,12 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
                   </div>
 
                   {revealedHintTier >= 1 && (
-                    <div className="p-3 rounded-lg bg-[#FAF9F6] dark:bg-[#0B0E14] border border-amber-200 dark:border-amber-500/30 text-xs space-y-1 font-sans">
-                      <div className="font-mono-tech font-semibold text-amber-800 dark:text-amber-300 flex items-center gap-1.5 text-[11px]">
+                    <div className="p-3 rounded-lg bg-t-bg border border-t-warn/25 dark:border-t-warn/30 text-xs space-y-1 font-sans">
+                      <div className="font-mono-tech font-semibold text-t-warn flex items-center gap-1.5 text-[11px]">
                         <Lightbulb className="w-3.5 h-3.5" />
                         <span>GỢI Ý MỨC 1: KHÁI NIỆM CỐT LÕI</span>
                       </div>
-                      <p className="text-[#475569] dark:text-[#94A3B8]">
+                      <p className="text-t-text-3">
                         {lesson.quiz?.hints?.[0]?.text ||
                           "Xem lại bản chất cơ chế xử lý dữ liệu đầu vào và ranh giới tin cậy của trình duyệt hoặc máy chủ."}
                       </p>
@@ -890,12 +890,12 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
                   )}
 
                   {revealedHintTier >= 2 && (
-                    <div className="p-3 rounded-lg bg-[#FAF9F6] dark:bg-[#0B0E14] border border-blue-200 dark:border-blue-500/30 text-xs space-y-1 font-sans">
-                      <div className="font-mono-tech font-semibold text-[#1D4ED8] dark:text-[#93C5FD] flex items-center gap-1.5 text-[11px]">
+                    <div className="p-3 rounded-lg bg-t-bg border border-t-accent/25 dark:border-t-accent/30 text-xs space-y-1 font-sans">
+                      <div className="font-mono-tech font-semibold text-t-accent flex items-center gap-1.5 text-[11px]">
                         <Search className="w-3.5 h-3.5" />
                         <span>GỢI Ý MỨC 2: KỸ THUẬT &amp; CÚ PHÁP</span>
                       </div>
-                      <p className="text-[#475569] dark:text-[#94A3B8]">
+                      <p className="text-t-text-3">
                         {lesson.quiz?.hints?.[1]?.text ||
                           "Đối chiếu các tham số, cờ giao thức hoặc hàm xử lý được minh họa trong phần Mã nguồn & Bản vá."}
                       </p>
@@ -903,12 +903,12 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
                   )}
 
                   {revealedHintTier >= 3 && (
-                    <div className="p-3 rounded-lg bg-[#FAF9F6] dark:bg-[#0B0E14] border border-emerald-200 dark:border-emerald-500/30 text-xs space-y-1 font-sans">
-                      <div className="font-mono-tech font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5 text-[11px]">
+                    <div className="p-3 rounded-lg bg-t-bg border border-t-ok/25 dark:border-t-ok/30 text-xs space-y-1 font-sans">
+                      <div className="font-mono-tech font-semibold text-t-ok flex items-center gap-1.5 text-[11px]">
                         <Target className="w-3.5 h-3.5" />
                         <span>GỢI Ý MỨC 3: NGUYÊN LÝ PHÒNG THỦ</span>
                       </div>
-                      <p className="text-[#475569] dark:text-[#94A3B8]">
+                      <p className="text-t-text-3">
                         {lesson.quiz?.hints?.[2]?.text ||
                           "Áp dụng nguyên lý Least Privilege, tách biệt dữ liệu với mã lệnh và kiểm soát chặt chẽ đầu vào ở phía server."}
                       </p>
@@ -918,20 +918,20 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
 
                 {/* Quiz Feedback After Submission */}
                 {quizSubmitted && lastAttemptResult && (
-                  <div className="mt-4 p-4 rounded-xl bg-[#FAF9F6] dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.08] text-xs space-y-3">
-                    <div className="flex items-center justify-between font-mono-tech pb-2.5 border-b border-[#E5E2DC] dark:border-white/[0.08] flex-wrap gap-2">
+                  <div className="mt-4 p-4 rounded-xl bg-t-bg border border-t-border text-xs space-y-3">
+                    <div className="flex items-center justify-between font-mono-tech pb-2.5 border-b border-t-border flex-wrap gap-2">
                       <div className="flex items-center gap-2 font-semibold">
                         {lastAttemptResult.lastScore >= 80 ? (
                           <>
-                            <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                            <span className="text-emerald-700 dark:text-emerald-400">
+                            <Check className="w-4 h-4 text-t-ok" />
+                            <span className="text-t-ok">
                               ĐẠT CHUẨN: {lastAttemptResult.lastScore}/100 ({lastAttemptResult.correctCount}/{lastAttemptResult.totalQuestions} câu đúng)
                             </span>
                           </>
                         ) : (
                           <>
-                            <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400" />
-                            <span className="text-rose-700 dark:text-rose-400">
+                            <AlertTriangle className="w-4 h-4 text-t-crit" />
+                            <span className="text-t-crit">
                               CHƯA ĐẠT: {lastAttemptResult.lastScore}/100 ({lastAttemptResult.correctCount}/{lastAttemptResult.totalQuestions} câu đúng · Cần &gt;= 80/100)
                             </span>
                           </>
@@ -939,14 +939,14 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold border bg-blue-50 dark:bg-blue-500/15 text-[#1D4ED8] dark:text-[#93C5FD] border-blue-200 dark:border-blue-500/30">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold border bg-t-accent-bg text-t-accent border-t-accent/25 dark:border-t-accent/30">
                           CAO NHẤT: {lastAttemptResult.bestScore}/100
                         </span>
                         <span
                           className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
                             lastAttemptResult.bestScore >= 80
-                              ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30"
-                              : "bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30"
+                              ? "bg-t-ok-bg text-t-ok border-t-ok/25 dark:border-t-ok/30"
+                              : "bg-t-crit-bg text-t-crit border-t-crit/25 dark:border-t-crit/30"
                           }`}
                         >
                           {lastAttemptResult.bestScore >= 80 ? "ĐẠT (>= 80)" : "CHƯA ĐẠT (< 80)"}
@@ -955,54 +955,54 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
                     </div>
 
                     {lastAttemptResult.lastScore < 80 && (
-                      <div className="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-500/30 space-y-2">
-                        <div className="flex items-center gap-2 font-mono-tech font-semibold text-amber-800 dark:text-amber-300 text-[11px]">
+                      <div className="p-3.5 rounded-xl bg-t-warn-bg border border-t-warn/25 dark:border-t-warn/30 space-y-2">
+                        <div className="flex items-center gap-2 font-mono-tech font-semibold text-t-warn text-[11px]">
                           <BookOpen className="w-4 h-4" />
                           <span>ÔN TẬP TRỌNG TÂM ĐỂ NÂNG ĐIỂM &gt;= 80/100</span>
                         </div>
-                        <p className="text-[11px] leading-relaxed text-amber-900 dark:text-amber-200/90 font-sans">
+                        <p className="text-[11px] leading-relaxed text-t-warn dark:text-t-warn/90 font-sans">
                           Điểm lần này là <strong>{lastAttemptResult.lastScore}/100</strong>. Hãy xem lại giải thích từng câu ở trên hoặc đối chiếu phần lý thuyết, mô phỏng và bản vá của bài <strong>{lesson.title}</strong> rồi làm lại để đạt điểm cao nhất mới:
                         </p>
                         <div className="flex flex-wrap gap-2 pt-1 font-mono-tech text-[11px]">
                           <button
                             type="button"
                             onClick={() => setActiveTab("theory")}
-                            className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.1] text-[#0F172A] dark:text-[#F1F5F9] hover:border-[#1D4ED8] transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                            className="px-3 py-1.5 rounded-lg bg-t-surface border border-t-border text-t-text hover:border-t-accent-hover transition-colors cursor-pointer inline-flex items-center gap-1.5"
                           >
-                            <BookOpen className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#38BDF8]" />
+                            <BookOpen className="w-3.5 h-3.5 text-t-accent" />
                             <span>Ôn lại Lý thuyết</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => setActiveTab("diagram")}
-                            className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.1] text-[#0F172A] dark:text-[#F1F5F9] hover:border-[#1D4ED8] transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                            className="px-3 py-1.5 rounded-lg bg-t-surface border border-t-border text-t-text hover:border-t-accent-hover transition-colors cursor-pointer inline-flex items-center gap-1.5"
                           >
-                            <FlaskConical className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#38BDF8]" />
+                            <FlaskConical className="w-3.5 h-3.5 text-t-accent" />
                             <span>Xem Mô phỏng Cơ chế</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => setActiveTab("code")}
-                            className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.1] text-[#0F172A] dark:text-[#F1F5F9] hover:border-[#1D4ED8] transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                            className="px-3 py-1.5 rounded-lg bg-t-surface border border-t-border text-t-text hover:border-t-accent-hover transition-colors cursor-pointer inline-flex items-center gap-1.5"
                           >
-                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                            <ShieldCheck className="w-3.5 h-3.5 text-t-ok" />
                             <span>Xem Bản vá Code</span>
                           </button>
                         </div>
                       </div>
                     )}
 
-                    <div className="p-2.5 rounded-lg bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] flex items-center justify-between text-[11px] font-mono-tech flex-wrap gap-2">
-                      <span className="text-amber-700 dark:text-amber-300">
+                    <div className="p-2.5 rounded-lg bg-t-surface border border-t-border flex items-center justify-between text-[11px] font-mono-tech flex-wrap gap-2">
+                      <span className="text-t-warn">
                         MITRE: <strong>{lesson.mitre}</strong>
                       </span>
-                      <span className="text-[#1D4ED8] dark:text-[#93C5FD]">
+                      <span className="text-t-accent">
                         {lesson.cve}
                       </span>
                       <button
                         type="button"
                         onClick={() => launchLessonLab(course.labId)}
-                        className="px-2.5 py-1 rounded bg-blue-50 dark:bg-blue-500/12 text-[#1D4ED8] dark:text-[#93C5FD] border border-blue-200 dark:border-blue-500/25 hover:bg-blue-100 dark:hover:bg-blue-500/20 transition-colors cursor-pointer"
+                        className="px-2.5 py-1 rounded bg-t-accent-bg text-t-accent border border-t-accent/25 hover:bg-t-accent-bg transition-colors cursor-pointer"
                       >
                         Thực hành trong Lab →
                       </button>
@@ -1012,12 +1012,12 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
                       <button
                         type="button"
                         onClick={handleResetQuiz}
-                        className="px-4 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] text-white font-semibold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                        className="px-4 py-2 rounded-lg bg-t-accent hover:bg-t-accent-hover text-white font-semibold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                         <span>Làm lại quiz (lấy điểm cao nhất)</span>
                       </button>
-                      <span className="text-[11px] font-mono-tech text-[#64748B] dark:text-[#94A3B8]">
+                      <span className="text-[11px] font-mono-tech text-t-text-3">
                         Cần đạt trung bình cả khóa &gt;= 95/100 để nhận chứng chỉ mới
                       </span>
                     </div>
@@ -1025,7 +1025,7 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
                 )}
               </div>
             ) : (
-              <div className="p-8 text-center text-[#64748B] dark:text-[#94A3B8] font-mono-tech text-xs bg-white dark:bg-[#121722] rounded-xl border border-[#E5E2DC] dark:border-white/[0.08]">
+              <div className="p-8 text-center text-t-text-3 font-mono-tech text-xs bg-t-surface rounded-xl border border-t-border">
                 Không có câu hỏi trắc nghiệm cho bài này. Hãy chuyển sang phần Mô phỏng hoặc Thực hành Sandbox.
               </div>
             )}
@@ -1036,26 +1036,26 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
       {/* ====================================================================
           5. MODAL FOOTER CONTROLS
          ==================================================================== */}
-      <div className="px-6 py-4 border-t border-[#E5E2DC] dark:border-white/[0.08] bg-white dark:bg-[#121722] flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="px-6 py-4 border-t border-t-border bg-t-surface flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <button
             type="button"
             onClick={prevLesson}
             disabled={lessonIndex === 0}
-            className="flex-1 sm:flex-none px-3.5 py-2 rounded-lg bg-[#F3F1EC] hover:bg-[#ECE9E2] dark:bg-[#161C2A] dark:hover:bg-[#1B2335] disabled:opacity-40 text-[#0F172A] dark:text-[#F1F5F9] font-mono-tech text-xs inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-[#E5E2DC] dark:border-white/[0.08]"
+            className="flex-1 sm:flex-none px-3.5 py-2 rounded-lg bg-t-surface-2 hover:bg-t-hover disabled:opacity-40 text-t-text font-mono-tech text-xs inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-t-border"
           >
             <ChevronLeft className="w-4 h-4" />
             <span>Bài Trước</span>
           </button>
 
-          <span className="text-xs font-mono-tech text-[#64748B] dark:text-[#94A3B8] hidden sm:inline px-2">
+          <span className="text-xs font-mono-tech text-t-text-3 hidden sm:inline px-2">
             {lessonIndex + 1} / {totalLessons}
           </span>
 
           <button
             type="button"
             onClick={nextLesson}
-            className="flex-1 sm:flex-none px-4 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] text-white font-semibold text-xs inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            className="flex-1 sm:flex-none px-4 py-2 rounded-lg bg-t-accent hover:bg-t-accent-hover text-white font-semibold text-xs inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
           >
             <span>{lessonIndex < totalLessons - 1 ? "Bài Tiếp Theo" : "Hoàn Tất Học Phần"}</span>
             <ChevronRight className="w-4 h-4" />
@@ -1066,7 +1066,7 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
           <button
             type="button"
             onClick={closeLessonModal}
-            className="px-4 py-2 rounded-lg bg-[#F3F1EC] hover:bg-[#ECE9E2] dark:bg-[#161C2A] dark:hover:bg-[#1B2335] text-[#475569] dark:text-[#94A3B8] text-xs font-semibold transition-colors cursor-pointer border border-[#E5E2DC] dark:border-white/[0.08]"
+            className="px-4 py-2 rounded-lg bg-t-surface-2 hover:bg-t-hover text-t-text-3 text-xs font-semibold transition-colors cursor-pointer border border-t-border"
           >
             Đóng Bài Học
           </button>
