@@ -25,6 +25,10 @@ export function AuthProvider({ children }) {
       setUser(null)
       setAuthError("Your session has expired. Please sign in again.")
       try {
+        localStorage.removeItem("cyberpath_auth_token")
+        sessionStorage.removeItem("cyberpath_auth_token")
+        localStorage.removeItem("cyberpath_refresh_token")
+        sessionStorage.removeItem("cyberpath_refresh_token")
         localStorage.removeItem("cyberpath_user_profile")
         sessionStorage.removeItem("cyberpath_user_profile")
         sessionStorage.removeItem("cyberpath_pending_verify_email")
@@ -55,7 +59,7 @@ export function AuthProvider({ children }) {
       } catch {
         // No valid session, stay unauthenticated
       } finally {
-        if (isMounted && authActionSeq.current === currentSeq) {
+        if (isMounted) {
           setIsInitializing(false)
         }
       }
@@ -101,13 +105,13 @@ export function AuthProvider({ children }) {
         }
         return { success: true, user: result.data.user }
       } else {
-        const errorMsg = result.error || "Invalid email or password."
+        const errorMsg = result.error || "Email hoặc mật khẩu không chính xác."
         setAuthError(errorMsg)
         return { success: false, error: errorMsg }
       }
     } catch {
       if (authActionSeq.current === currentSeq) {
-        const errorMsg = "Unable to sign in. Please verify your connection and try again."
+        const errorMsg = "Không thể đăng nhập. Vui lòng kiểm tra kết nối mạng và thử lại."
         setAuthError(errorMsg)
         return { success: false, error: errorMsg }
       }
@@ -122,13 +126,13 @@ export function AuthProvider({ children }) {
   /**
    * Register new user account
    */
-  const register = async ({ name, email, password }) => {
+  const register = async ({ username, name, email, password }) => {
     const currentSeq = ++authActionSeq.current
     setIsLoading(true)
     setAuthError(null)
 
     try {
-      const result = await authService.register({ name, email, password })
+      const result = await authService.register({ username, name, email, password })
 
       if (authActionSeq.current !== currentSeq) {
         return { success: false, error: "Operation superseded." }
@@ -143,13 +147,13 @@ export function AuthProvider({ children }) {
         }
         return { success: true, data: result.data }
       } else {
-        const errorMsg = result.error || "Unable to register. Please try again."
+        const errorMsg = result.error || "Không thể đăng ký tài khoản. Vui lòng thử lại."
         setAuthError(errorMsg)
         return { success: false, error: errorMsg }
       }
     } catch {
       if (authActionSeq.current === currentSeq) {
-        const errorMsg = "Registration failed due to a network or server issue."
+        const errorMsg = "Đăng ký thất bại do sự cố mạng hoặc máy chủ."
         setAuthError(errorMsg)
         return { success: false, error: errorMsg }
       }
@@ -236,6 +240,10 @@ export function AuthProvider({ children }) {
       setAuthError(null)
       setIsLoading(false)
       try {
+        localStorage.removeItem("cyberpath_auth_token")
+        sessionStorage.removeItem("cyberpath_auth_token")
+        localStorage.removeItem("cyberpath_refresh_token")
+        sessionStorage.removeItem("cyberpath_refresh_token")
         localStorage.removeItem("cyberpath_user_profile")
         sessionStorage.removeItem("cyberpath_user_profile")
         sessionStorage.removeItem("cyberpath_pending_verify_email")

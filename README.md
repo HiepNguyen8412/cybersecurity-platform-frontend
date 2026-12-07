@@ -17,6 +17,6 @@ If you are developing a production application, we recommend using TypeScript wi
 
 ## GitHub Pages
 
-The public release lets visitors browse courses and learning paths while the backend is being prepared. It runs entirely in the browser. Account and lab links explain their release status.
+The Pages build connects to the public Spring Boot API. Set the frontend repository variable `VITE_API_URL` to the HTTPS production URL ending in `/api`. A push to `main` or a manual run of the Pages workflow builds and publishes the site. The API allows the GitHub Pages origin via CORS.
 
-Push to `main` to publish with GitHub Actions. The workflow uses Vite's `pages` mode and the repository base path. To build the same site locally, run `npm ci` followed by `npm run build -- --mode pages --base /cybersecurity-platform-frontend/`. The standard `npm run dev` starts the full application.
+Use **Đăng nhập** to sign in or create an account. Open a course, choose **Ghi danh**, then mark individual lessons complete. Reloading the course retrieves the saved progress for the signed-in account.

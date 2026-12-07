@@ -38,7 +38,7 @@ function containsTechnicalLeak(text) {
 const api = axios.create({
   baseURL: (typeof import.meta !== "undefined" && import.meta.env?.VITE_API_URL) || "http://localhost:8080/api",
   withCredentials: true,
-  timeout: 15000,
+  timeout: 60000,
   xsrfCookieName: "XSRF-TOKEN",
   xsrfHeaderName: "X-XSRF-TOKEN",
   headers: {
@@ -46,6 +46,24 @@ const api = axios.create({
     "Accept": "application/json",
   },
 })
+
+// Attach Bearer token from local/session storage to all outbound API requests
+api.interceptors.request.use(
+  (config) => {
+    try {
+      const token =
+        sessionStorage.getItem("cyberpath_auth_token") ||
+        localStorage.getItem("cyberpath_auth_token")
+      if (token && !config.headers.Authorization) {
+        config.headers.Authorization = `Bearer ${token}`
+      }
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
+    return config
+  },
+  (error) => Promise.reject(error)
+)
 
 // Global session expiration handler (registered by AuthContext)
 let unauthorizedSessionHandler = null
@@ -57,20 +75,107 @@ export function setUnauthorizedSessionHandler(handler) {
 // Endpoints where a 401 represents invalid credentials rather than an expired session
 const AUTH_CREDENTIAL_ENDPOINTS = ["/auth/login", "/auth/register"]
 
+let refreshPromise = null
+
+export function clearSession() {
+  try {
+    localStorage.removeItem("cyberpath_auth_token")
+    sessionStorage.removeItem("cyberpath_auth_token")
+    localStorage.removeItem("cyberpath_refresh_token")
+    sessionStorage.removeItem("cyberpath_refresh_token")
+    localStorage.removeItem("cyberpath_user_profile")
+    sessionStorage.removeItem("cyberpath_user_profile")
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
-    if (error.response?.status === 401) {
-      const requestUrl = error.config?.url || ""
-      const isAuthCredentialAttempt = AUTH_CREDENTIAL_ENDPOINTS.some((endpoint) =>
+  async (error) => {
+    const originalRequest = error.config
+    const status = error.response?.status
+
+    // 403 Forbidden: insufficient permissions — NEVER attempt token refresh
+    if (status === 403) {
+      return Promise.reject(error)
+    }
+
+    // 401 Unauthorized: expired session — single-flight refresh with _retry guard
+    if (status === 401 && originalRequest) {
+      const requestUrl = originalRequest.url || ""
+      const isAuthAttempt = AUTH_CREDENTIAL_ENDPOINTS.some((endpoint) =>
         requestUrl.includes(endpoint)
       )
 
-      // If an authenticated endpoint receives 401, trigger session invalidation
-      if (!isAuthCredentialAttempt && typeof unauthorizedSessionHandler === "function") {
-        unauthorizedSessionHandler()
+      if (isAuthAttempt) {
+        return Promise.reject(error)
+      }
+
+      if (requestUrl.includes("/auth/refresh") || originalRequest._retry) {
+        clearSession()
+        if (typeof unauthorizedSessionHandler === "function") {
+          unauthorizedSessionHandler()
+        }
+        return Promise.reject(error)
+      }
+
+      const refreshToken =
+        sessionStorage.getItem("cyberpath_refresh_token") ||
+        localStorage.getItem("cyberpath_refresh_token")
+
+      if (!refreshToken) {
+        clearSession()
+        if (typeof unauthorizedSessionHandler === "function") {
+          unauthorizedSessionHandler()
+        }
+        return Promise.reject(error)
+      }
+
+      originalRequest._retry = true
+
+      if (!refreshPromise) {
+        const baseURL = originalRequest.baseURL || api.defaults.baseURL
+        refreshPromise = axios
+          .post(`${baseURL}/auth/refresh`, { refreshToken }, { withCredentials: true })
+          .then((refreshResponse) => {
+            const newAccessToken = refreshResponse.data?.token
+            const newRefreshToken = refreshResponse.data?.refreshToken
+
+            if (!newAccessToken) {
+              throw new Error("Missing token in refresh response")
+            }
+
+            const isSession = Boolean(sessionStorage.getItem("cyberpath_auth_token"))
+            const targetStorage = isSession ? sessionStorage : localStorage
+            targetStorage.setItem("cyberpath_auth_token", newAccessToken)
+            if (newRefreshToken) {
+              targetStorage.setItem("cyberpath_refresh_token", newRefreshToken)
+            }
+
+            return newAccessToken
+          })
+          .catch((refreshErr) => {
+            clearSession()
+            if (typeof unauthorizedSessionHandler === "function") {
+              unauthorizedSessionHandler()
+            }
+            throw refreshErr
+          })
+          .finally(() => {
+            refreshPromise = null
+          })
+      }
+
+      try {
+        const newAccessToken = await refreshPromise
+        originalRequest.headers.Authorization = `Bearer ${newAccessToken}`
+        return api(originalRequest)
+      } catch (refreshErr) {
+        return Promise.reject(refreshErr)
       }
     }
+
     return Promise.reject(error)
   }
 )
@@ -79,7 +184,7 @@ api.interceptors.response.use(
  * Parses Axios errors into clean, security-hardened user-friendly error messages.
  * Prevents technical stack traces, database schema leaks, and user enumeration leaks from reaching the UI.
  */
-export function parseApiError(error, defaultMessage = "An unexpected error occurred. Please try again.") {
+export function parseApiError(error, defaultMessage = "Đã xảy ra lỗi không mong muốn. Vui lòng thử lại.") {
   if (!error) return defaultMessage
 
   // Server responded with an HTTP status code outside 2xx
@@ -89,23 +194,23 @@ export function parseApiError(error, defaultMessage = "An unexpected error occur
 
     if (status === 401) {
       // Standardized message to prevent account enumeration / internal message exposure
-      return "Invalid credentials or session expired."
+      return "Thông tin đăng nhập không hợp lệ hoặc phiên làm việc đã hết hạn."
     }
 
     if (status === 403) {
-      return "You do not have permission to perform this action."
+      return "Bạn không có quyền thực hiện hành động này."
     }
 
     if (status === 404) {
-      return "The requested resource was not found."
+      return "Không tìm thấy tài nguyên yêu cầu."
     }
 
     if (status === 429) {
-      return "Too many requests. Please slow down and try again in a few moments."
+      return "Quá nhiều yêu cầu. Vui lòng giảm tần suất và thử lại sau giây lát."
     }
 
     if (status >= 500) {
-      return "The service is temporarily unavailable. Please try again later."
+      return "Dịch vụ tạm thời không khả dụng. Vui lòng thử lại sau."
     }
 
     // Client/validation errors from backend (400, 422)
@@ -114,13 +219,13 @@ export function parseApiError(error, defaultMessage = "An unexpected error occur
       if (!containsTechnicalLeak(data.message)) {
         return data.message
       }
-      return "The request could not be processed. Please check your input."
+      return "Không thể xử lý yêu cầu. Vui lòng kiểm tra lại thông tin đã nhập."
     }
   }
 
   // Request was made but no response was received (Network error / Backend down)
   if (error.request) {
-    return "Unable to connect to the server. Please check your network connection."
+    return "Không thể kết nối đến máy chủ. Vui lòng kiểm tra lại đường truyền mạng."
   }
 
   // Never return raw error.message (which may contain internal network or runtime details)

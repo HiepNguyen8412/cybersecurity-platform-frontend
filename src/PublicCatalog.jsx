@@ -1,49 +1,44 @@
-import { BrowserRouter, Link, NavLink, Route, Routes } from "react-router-dom"
+import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom"
 import { Shield } from "lucide-react"
-import Learning from "./pages/learning/Learning"
-import LearningPaths from "./pages/learning/LearningPaths"
+import { AuthProvider } from "./context/AuthContext"
+import useAuth from "./hooks/useAuth"
 import ScrollToTop from "./components/common/ScrollToTop"
+import LearningWorkspace from "./pages/learning/LearningWorkspace"
+import LearningPaths from "./pages/learning/LearningPaths"
+import Login from "./pages/auth/Login"
+import Register from "./pages/auth/Register"
 
-function WorkspaceNotice() {
-  return (
-    <section className="mx-auto max-w-3xl px-6 py-16">
-      <h1 className="text-3xl font-bold">Workspace coming soon</h1>
-      <p className="my-4 text-slate-600">
-        You can explore the course catalog and learning paths now. Sign-in,
-        hands-on labs and progress tracking will open when the API is available.
-      </p>
-      <Link to="/learning" className="font-semibold text-blue-700">Browse courses</Link>
-    </section>
-  )
+function Catalog() {
+  const { user, isInitializing, logout } = useAuth()
+  return <>
+    <header className="border-b border-slate-200 bg-white">
+      <nav className="mx-auto flex max-w-7xl flex-wrap items-center gap-5 px-5 py-4 text-sm">
+        <Link to="/" className="mr-auto flex items-center gap-2 text-xl font-bold"><Shield className="text-blue-700" />CyberPath</Link>
+        <Link to="/learning-paths">Lộ trình</Link>
+        <Link to="/learning">Khóa học</Link>
+        {user ? <button onClick={logout}>Đăng xuất</button> : <Link to="/login">Đăng nhập</Link>}
+      </nav>
+    </header>
+    <main>
+      {isInitializing ? <p className="p-6" role="status">Đang tải…</p> :
+        <Routes>
+          <Route path="/" element={<LearningWorkspace />} />
+          <Route path="/learning" element={<LearningWorkspace />} />
+          <Route path="/learning/:courseId" element={<LearningWorkspace />} />
+          <Route path="/learning-paths" element={<LearningPaths />} />
+          <Route path="/labs" element={<p className="mx-auto max-w-4xl p-8">Phòng thực hành đang được chuẩn bị. <Link to="/learning" className="text-blue-700">Xem khóa học</Link></p>} />
+          <Route path="/login" element={user ? <Navigate to="/learning" replace /> : <Login />} />
+          <Route path="/register" element={user ? <Navigate to="/learning" replace /> : <Register />} />
+          <Route path="/forgot-password" element={<p className="p-8">Chức năng khôi phục qua email đang được chuẩn bị. <Link to="/login" className="text-blue-700">Đăng nhập</Link></p>} />
+          <Route path="*" element={<Navigate to="/learning" replace />} />
+        </Routes>}
+    </main>
+  </>
 }
 
 export default function PublicCatalog() {
-  const navClass = ({ isActive }) => isActive ? "font-bold text-blue-700" : "text-slate-600 hover:text-blue-700"
-  return (
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <ScrollToTop />
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-4">
-          <Link to="/" className="flex items-center gap-2 text-xl font-bold text-slate-900">
-            <Shield className="h-6 w-6 text-blue-700" aria-hidden="true" /> CyberPath
-          </Link>
-          <nav aria-label="Catalog" className="flex gap-5 text-sm">
-            <NavLink to="/learning-paths" className={navClass}>Learning paths</NavLink>
-            <NavLink to="/learning" className={navClass}>Courses</NavLink>
-          </nav>
-        </div>
-      </header>
-      <p className="border-b border-blue-100 bg-blue-50 px-5 py-2 text-center text-sm text-slate-700">
-        Public preview · Course progress is sample data. Sign-in and labs are coming soon.
-      </p>
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-        <Routes>
-          <Route path="/" element={<LearningPaths />} />
-          <Route path="/learning-paths" element={<LearningPaths />} />
-          <Route path="/learning" element={<Learning />} />
-          <Route path="*" element={<WorkspaceNotice />} />
-        </Routes>
-      </main>
-    </BrowserRouter>
-  )
+  return <BrowserRouter basename={import.meta.env.BASE_URL}>
+    <ScrollToTop />
+    <AuthProvider><Catalog /></AuthProvider>
+  </BrowserRouter>
 }

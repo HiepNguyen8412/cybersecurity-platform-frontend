@@ -27,10 +27,12 @@ jobs:
       - id: pages
         uses: actions/configure-pages@v5
       - run: npm ci
-      - name: Build public course catalog
+      - name: Build learning app
         env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
         run: |
+          [[ "$VITE_API_URL" =~ ^https://[^/?#[:space:]]+/api$ ]] || { echo "::error::Set VITE_API_URL to the production API URL"; exit 1; }
           npm run build -- --mode pages --base "${PAGES_BASE_PATH%/}/"
           cp dist/index.html dist/404.html
       - uses: actions/upload-pages-artifact@v3

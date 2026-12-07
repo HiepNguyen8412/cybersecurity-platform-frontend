@@ -1,21 +1,21 @@
 import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import { User, Mail, Lock, AlertCircle, Shield, ArrowRight, CheckCircle2 } from "lucide-react"
+import { User, AtSign, Mail, Lock, AlertCircle, ShieldCheck, ArrowRight, CheckCircle2 } from "lucide-react"
 import AuthLayout from "../../layouts/AuthLayout/AuthLayout"
-import { Button, Input, Checkbox, Divider } from "../../components/common"
+import { Button, Input, Checkbox } from "../../components/common"
 import PasswordStrength from "../../components/auth/PasswordStrength"
-import SocialAuthButtons from "../../components/auth/SocialAuthButtons"
 import useAuth from "../../hooks/useAuth"
 import { validateEmail, validatePassword } from "../../utils/validators"
 
 /**
- * Production-ready Registration page:
+ * Production-ready Registration page for CyberPath v2 ("Academic Research Atelier"):
  * - Robust input validation and real-time password strength enforcement
  * - Dynamic password match feedback
- * - Responsible security lab usage acknowledgement
+ * - Academic & isolated lab usage acknowledgement
  * - Anti-enumeration handling for existing accounts
  */
-function Register() {
+export function Register() {
+  const [username, setUsername] = useState("")
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -30,11 +30,21 @@ function Register() {
 
   const validate = () => {
     const errors = {}
+    const cleanUsername = username.trim()
+
+    if (!cleanUsername) {
+      errors.username = "Vui lòng nhập tên đăng nhập."
+    } else if (cleanUsername.length < 3 || cleanUsername.length > 50) {
+      errors.username = "Tên đăng nhập phải từ 3 đến 50 ký tự."
+    } else if (!/^[a-zA-Z0-9_.-]+$/.test(cleanUsername)) {
+      errors.username =
+        "Tên đăng nhập chỉ được chứa chữ cái, chữ số và ký tự _, ., - (không có khoảng trắng)."
+    }
 
     if (!name.trim()) {
-      errors.name = "Full name is required."
+      errors.name = "Vui lòng nhập họ và tên."
     } else if (name.trim().length < 2) {
-      errors.name = "Full name must be at least 2 characters."
+      errors.name = "Họ và tên phải có tối thiểu 2 ký tự."
     }
 
     const emailCheck = validateEmail(email)
@@ -48,13 +58,14 @@ function Register() {
     }
 
     if (!confirmPassword) {
-      errors.confirmPassword = "Please confirm your password."
+      errors.confirmPassword = "Vui lòng xác nhận mật khẩu."
     } else if (password !== confirmPassword) {
-      errors.confirmPassword = "Passwords do not match."
+      errors.confirmPassword = "Mật khẩu xác nhận không khớp."
     }
 
     if (!agreeTerms) {
-      errors.agreeTerms = "You must agree to the Terms of Service and Lab Ethics to create an account."
+      errors.agreeTerms =
+        "Bạn phải đồng ý với Chính sách Bảo mật và Quy chế Học thuật & Sử dụng Lab để tạo tài khoản."
     }
 
     setFieldErrors(errors)
@@ -74,21 +85,17 @@ function Register() {
     try {
       const cleanEmail = email.trim().toLowerCase()
       const result = await register({
+        username: username.trim(),
         name: name.trim(),
         email: cleanEmail,
         password,
       })
 
       if (result.success) {
-        // Automatically authenticate user and redirect to home page (/)
-        try {
-          await login(cleanEmail, password, true)
-        } catch {
-          // Continue redirect even if auto-login threw
-        }
-        navigate("/", { replace: true })
+        const session = await login(cleanEmail, password, true)
+        navigate(session.success ? "/learning" : "/login", { replace: true })
       } else {
-        setFormError(result.error || "Unable to complete registration. Please verify your details.")
+        setFormError(result.error || "Không thể hoàn tất đăng ký. Vui lòng kiểm tra lại thông tin.")
       }
     } finally {
       setIsSubmitting(false)
@@ -97,25 +104,28 @@ function Register() {
 
   const activeError = formError || authError
   const isBusy = isSubmitting || isLoading
-
-  // Live password match helper
   const isPasswordMatch = confirmPassword.length > 0 && password === confirmPassword
+
+  const getInputSurfaceClass = (hasError) =>
+    hasError
+      ? "dark:bg-[#0B0E14]/80 dark:text-[#F1F5F9] dark:placeholder:text-[#64748B]"
+      : "border-[#D0CCC3] dark:bg-[#0B0E14]/80 dark:border-white/[0.12] dark:text-[#F1F5F9] dark:placeholder:text-[#64748B] focus:border-[#1D4ED8] dark:focus:border-[#3B82F6] dark:focus:ring-blue-500/20"
 
   return (
     <AuthLayout>
       <div className="space-y-5">
-        {/* Header with Security Sub-badge */}
-        <div className="space-y-1.5 text-center">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-100 text-[11px] font-semibold text-blue-700 tracking-wide uppercase">
-            <Shield className="h-3 w-3" />
-            <span>Defender Registration</span>
+        {/* Scholarly Header */}
+        <div className="space-y-2 text-center">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[11px] font-mono-tech font-medium text-[#1D4ED8] dark:text-[#38BDF8] tracking-wide uppercase">
+            <ShieldCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
+            <span>Hồ Sơ Học Viên Mới</span>
           </div>
 
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900 leading-tight">
-            Create Your Account
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-500 leading-normal">
-            Access hands-on virtual security labs, challenge ranges, and guided paths.
+          <h1 className="font-serif-editorial text-2xl sm:text-[28px] font-semibold tracking-tight text-[#0F172A] dark:text-[#F1F5F9] leading-tight">
+            Tạo Tài Khoản Học Viên
+          </h1>
+          <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+            Khởi tạo định danh để truy cập hệ thống giáo trình chuẩn hóa, phòng thí nghiệm cô lập và lộ trình chuyên sâu.
           </p>
         </div>
 
@@ -124,11 +134,11 @@ function Register() {
           <div
             role="alert"
             aria-live="assertive"
-            className="p-3.5 rounded-xl bg-rose-50 border border-rose-200/80 text-xs text-rose-700 flex items-start gap-2.5 animate-in fade-in"
+            className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-500/30 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2.5 animate-in fade-in"
           >
-            <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 mt-0.5" />
+            <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" aria-hidden="true" />
             <div className="flex-1">
-              <span className="font-semibold block">Registration error</span>
+              <span className="font-semibold block">Lỗi đăng ký tài khoản</span>
               <span>{activeError}</span>
             </div>
           </div>
@@ -136,10 +146,28 @@ function Register() {
 
         {/* Registration Form */}
         <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
-          {/* Full Name */}
+          <Input
+            id="register-username"
+            label="Tên đăng nhập (username)"
+            type="text"
+            required
+            autoComplete="username"
+            value={username}
+            onChange={(e) => {
+              setUsername(e.target.value)
+              if (fieldErrors.username) setFieldErrors((prev) => ({ ...prev, username: "" }))
+              if (formError) setFormError("")
+            }}
+            placeholder="vd: nguyen_van_a"
+            leftIcon={<AtSign className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />}
+            errorMessage={fieldErrors.username}
+            disabled={isBusy}
+            className={getInputSurfaceClass(Boolean(fieldErrors.username))}
+          />
+
           <Input
             id="register-name"
-            label="Full name"
+            label="Họ và tên"
             type="text"
             required
             autoComplete="name"
@@ -149,16 +177,16 @@ function Register() {
               if (fieldErrors.name) setFieldErrors((prev) => ({ ...prev, name: "" }))
               if (formError) setFormError("")
             }}
-            placeholder="e.g. Alex Morgan"
-            leftIcon={<User className="h-4 w-4 text-slate-400" />}
+            placeholder="Ví dụ: Nguyễn Minh Hiệp"
+            leftIcon={<User className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />}
             errorMessage={fieldErrors.name}
             disabled={isBusy}
+            className={getInputSurfaceClass(Boolean(fieldErrors.name))}
           />
 
-          {/* Email Address */}
           <Input
             id="register-email"
-            label="Email address"
+            label="Địa chỉ Email"
             type="email"
             required
             autoComplete="email"
@@ -168,17 +196,17 @@ function Register() {
               if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: "" }))
               if (formError) setFormError("")
             }}
-            placeholder="you@example.com"
-            leftIcon={<Mail className="h-4 w-4 text-slate-400" />}
+            placeholder="hocvien@cyberpath.edu.vn"
+            leftIcon={<Mail className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />}
             errorMessage={fieldErrors.email}
             disabled={isBusy}
+            className={getInputSurfaceClass(Boolean(fieldErrors.email))}
           />
 
-          {/* Password with Strength Indicator */}
           <div className="space-y-1.5">
             <Input
               id="register-password"
-              label="Create password"
+              label="Tạo mật khẩu"
               type="password"
               required
               autoComplete="new-password"
@@ -189,30 +217,31 @@ function Register() {
                 if (formError) setFormError("")
               }}
               placeholder="••••••••"
-              leftIcon={<Lock className="h-4 w-4 text-slate-400" />}
+              leftIcon={<Lock className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />}
               showPasswordToggle
               errorMessage={fieldErrors.password}
               disabled={isBusy}
+              className={getInputSurfaceClass(Boolean(fieldErrors.password))}
             />
 
-            {/* Progressive Password Strength Meter */}
-            <PasswordStrength password={password} />
+            <div className="dark:[&_.bg-slate-200]:bg-white/10 dark:[&_.text-slate-500]:text-[#94A3B8] dark:[&_.text-emerald-700]:text-emerald-400">
+              <PasswordStrength password={password} />
+            </div>
           </div>
 
-          {/* Confirm Password */}
           <div>
-            <div className="flex items-center justify-between mb-1">
+            <div className="flex items-center justify-between mb-1.5">
               <label
                 htmlFor="register-confirm-password"
-                className="text-xs font-semibold text-slate-700 tracking-wide"
+                className="text-xs font-semibold text-[#0F172A] dark:text-[#E2E8F0] tracking-wide"
               >
-                Confirm password <span className="text-rose-500">*</span>
+                Xác nhận mật khẩu <span className="text-rose-500 ml-0.5" aria-hidden="true">*</span>
               </label>
 
               {isPasswordMatch && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 animate-in fade-in">
-                  <CheckCircle2 className="h-3 w-3" />
-                  <span>Passwords match</span>
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400 animate-in fade-in">
+                  <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                  <span>Mật khẩu khớp</span>
                 </span>
               )}
             </div>
@@ -229,14 +258,14 @@ function Register() {
                 if (formError) setFormError("")
               }}
               placeholder="••••••••"
-              leftIcon={<Lock className="h-4 w-4 text-slate-400" />}
+              leftIcon={<Lock className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />}
               showPasswordToggle
               errorMessage={fieldErrors.confirmPassword}
               disabled={isBusy}
+              className={getInputSurfaceClass(Boolean(fieldErrors.confirmPassword))}
             />
           </div>
 
-          {/* Terms Acceptance */}
           <div className="pt-0.5">
             <Checkbox
               id="agree-terms"
@@ -248,22 +277,21 @@ function Register() {
               disabled={isBusy}
               errorMessage={fieldErrors.agreeTerms}
               label={
-                <span className="text-xs text-slate-600 leading-normal">
-                  I agree to the{" "}
-                  <span className="font-semibold text-slate-800">
-                    Terms of Service
+                <span className="text-xs text-[#475569] dark:text-[#94A3B8] leading-normal">
+                  Tôi đồng ý với{" "}
+                  <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                    Chính sách Bảo mật
+                  </span>{" "}
+                  và{" "}
+                  <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                    Quy chế Học thuật &amp; Sử dụng Lab
                   </span>
-                  ,{" "}
-                  <span className="font-semibold text-slate-800">
-                    Privacy Policy
-                  </span>
-                  , and responsible security lab ethics.
+                  .
                 </span>
               }
             />
           </div>
 
-          {/* Submit CTA */}
           <div className="pt-1">
             <Button
               type="submit"
@@ -271,28 +299,22 @@ function Register() {
               size="lg"
               fullWidth
               isLoading={isBusy}
-              loadingText="Creating account..."
+              loadingText="Đang tạo tài khoản..."
               rightIcon={!isBusy ? <ArrowRight className="h-4 w-4" /> : null}
             >
-              Create Defender Account
+              Tạo Tài Khoản Học Viên
             </Button>
           </div>
         </form>
 
-        {/* Social Registration */}
-        <div className="space-y-3 pt-1">
-          <Divider label="or sign up with" />
-          <SocialAuthButtons />
-        </div>
-
         {/* Sign In Link */}
-        <p className="text-center text-xs text-slate-500 pt-1">
-          Already have an account?{" "}
+        <p className="text-center text-xs text-[#475569] dark:text-[#94A3B8] pt-1">
+          Đã có tài khoản?{" "}
           <Link
             to="/login"
-            className="font-semibold text-blue-600 hover:text-blue-700 hover:underline transition-colors"
+            className="font-semibold text-[#1D4ED8] dark:text-[#38BDF8] hover:text-[#1E40AF] dark:hover:text-[#60A5FA] hover:underline transition-colors"
           >
-            Sign in
+            Đăng nhập
           </Link>
         </p>
       </div>
