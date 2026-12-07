@@ -7,7 +7,7 @@
 3. Vào **Settings → Pages → Build and deployment**, chọn **GitHub Actions**.
 4. Đưa workflow lên nhánh `main`. Mỗi lần push lên `main`, workflow build và publish thư mục `dist`. Khi đổi URL API, chạy lại **Actions → Deploy frontend to GitHub Pages → Run workflow** trên `main`.
 
-Trang mặc định của repo là `https://hiepnguyen8412.github.io/cybersecurity-platform-frontend/`. Workflow lấy đường dẫn gốc từ Pages và tạo `404.html` để React Router mở được link trực tiếp như `/login` và `/reset-password?token=…`.
+Trang mặc định của repo là `https://hiepnguyen8412.github.io/cybersecurity-platform-frontend/`. Workflow tạo tệp HTML cho các đường dẫn cố định trong `AppRoutes.jsx` để các link như `/login` và `/reset-password?token=…` trả HTTP 200 khi mở trực tiếp. Link chia sẻ chứng chỉ dùng `/verify?code=…`. Các đường dẫn khác được xử lý qua `404.html`.
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 

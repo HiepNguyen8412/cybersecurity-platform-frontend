@@ -1,3 +1,4 @@
+import { certificateVerificationPath } from "../../utils/certificateUrl"
 import { useState, useMemo, useEffect, useRef } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import {
@@ -480,7 +481,7 @@ export function LandingPage() {
     e.preventDefault()
     const trimmed = certCode.trim()
     if (trimmed) {
-      navigate(`/verify/${encodeURIComponent(trimmed)}`)
+      navigate(certificateVerificationPath(trimmed))
     } else {
       navigate("/verify")
     }

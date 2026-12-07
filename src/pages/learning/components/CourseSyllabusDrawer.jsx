@@ -1,3 +1,4 @@
+import { certificateVerificationPath } from "../../../utils/certificateUrl"
 import { useState, useEffect } from "react"
 import { createPortal } from "react-dom"
 import { Link } from "react-router-dom"
@@ -915,7 +916,7 @@ function DrawerContent({ course, onClose }) {
               )}
             </div>
 
-            {/* Certificate Verification Display with Direct <Link to={`/verify/...`}> */}
+            {/* Certificate verification link */}
             {courseCertificate && (
               <div className="p-4 rounded-xl bg-t-surface border border-t-border space-y-3 shadow-xs">
                 <div className="font-mono-tech font-semibold flex items-center justify-between gap-2 text-t-text">
@@ -964,7 +965,7 @@ function DrawerContent({ course, onClose }) {
                 {courseCertificate.certificateCode && (
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                     <Link
-                      to={`/verify/${courseCertificate.certificateCode}`}
+                      to={certificateVerificationPath(courseCertificate.certificateCode)}
                       onClick={onClose}
                       className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-t-accent hover:bg-t-accent-hover text-white font-sans font-semibold text-xs transition-colors"
                     >

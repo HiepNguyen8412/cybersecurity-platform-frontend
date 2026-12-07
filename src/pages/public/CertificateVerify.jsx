@@ -1,5 +1,6 @@
+import { certificateVerificationPath } from "../../utils/certificateUrl"
 import { useState, useEffect, useCallback, useRef } from "react"
-import { useParams, useNavigate, Link } from "react-router-dom"
+import { useParams, useSearchParams, useNavigate, Link } from "react-router-dom"
 import {
   Search,
   ShieldCheck,
@@ -107,9 +108,10 @@ function getCertificateStatusMeta(record) {
 
 export function CertificateVerify() {
   const { certificateCode: paramCode } = useParams()
+  const [searchParams] = useSearchParams()
   const navigate = useNavigate()
 
-  const decodedParam = paramCode ? decodeURIComponent(paramCode).trim() : ""
+  const decodedParam = (paramCode ?? searchParams.get("code") ?? "").trim()
   const [prevParam, setPrevParam] = useState(decodedParam)
   const [inputCode, setInputCode] = useState(decodedParam)
   const [isVerifying, setIsVerifying] = useState(() => Boolean(decodedParam))
@@ -235,7 +237,7 @@ export function CertificateVerify() {
     if (clean === decodedParam) {
       executeVerification(clean)
     } else {
-      navigate(`/verify/${encodeURIComponent(clean)}`)
+      navigate(certificateVerificationPath(clean))
     }
   }
 
@@ -254,7 +256,7 @@ export function CertificateVerify() {
   const StatusIcon = statusMeta.Icon
   const verificationUrl =
     typeof window !== "undefined" && verificationResult?.certificateCode
-      ? `${window.location.origin}${import.meta.env.BASE_URL}verify/${encodeURIComponent(verificationResult.certificateCode)}`
+      ? new URL(import.meta.env.BASE_URL + certificateVerificationPath(verificationResult.certificateCode).slice(1), window.location.origin).href
       : ""
 
   return (

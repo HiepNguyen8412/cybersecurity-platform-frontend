@@ -1,3 +1,4 @@
+import { certificateVerificationPath } from "../../utils/certificateUrl"
 import { useState, useEffect, useMemo, useCallback } from "react"
 import { Link } from "react-router-dom"
 import {
@@ -589,7 +590,7 @@ export function Achievements() {
                     )}
 
                     <Link
-                      to={`/verify/${encodeURIComponent(cert.certificateCode)}`}
+                      to={certificateVerificationPath(cert.certificateCode)}
                       className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-t-accent hover:bg-t-accent-hover text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
                     >
                       <span>Xác thực công khai</span>
