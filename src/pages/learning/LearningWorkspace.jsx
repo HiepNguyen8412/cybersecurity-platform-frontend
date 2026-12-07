@@ -57,13 +57,13 @@ function Workspace({ user, courseId }) {
   return (
     <section className="mx-auto max-w-4xl space-y-5 px-4 py-8">
       <h1 className="text-3xl font-bold">{courseId ? (data?.course.title || "Khóa học") : "Khóa học CyberPath"}</h1>
-      {error && <div role="alert">{error} <button className="text-blue-700 underline" onClick={() => setRevision(v => v + 1)}>Thử lại</button></div>}
+      {error && <div role="alert">{error} <button className="text-blue-700 underline dark:text-blue-300" onClick={() => setRevision(v => v + 1)}>Thử lại</button></div>}
       {!data && !error && <p role="status">Đang tải khóa học…</p>}
       {data?.courses && data.courses.map(course => {
         const enrollment = data.enrollments.find(item => item.courseId === course.id)
-        return <article key={course.id} className="rounded-xl border border-slate-200 bg-white p-5">
-          <Link className="text-xl font-semibold text-blue-700" to={`/learning/${course.id}`}>{course.title}</Link>
-          <p className="my-2 text-slate-600">{course.description}</p>
+        return <article key={course.id} className="rounded-xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-[#121722]">
+          <Link className="text-xl font-semibold text-blue-700 dark:text-blue-300" to={`/learning/${course.id}`}>{course.title}</Link>
+          <p className="my-2 text-slate-600 dark:text-slate-300">{course.description}</p>
           {enrollment && <p>Đã hoàn thành {enrollment.completedLessons}/{enrollment.totalLessons} bài</p>}
         </article>
       })}
@@ -71,12 +71,12 @@ function Workspace({ user, courseId }) {
       {data?.course && <>
         <p>{data.course.description}</p>
         {data.lessons.length === 0 ? <p>Khóa học đang cập nhật bài học.</p> :
-          !user ? <Link className="text-blue-700 underline" to="/login" state={{ from: `/learning/${courseId}` }}>Đăng nhập để lưu tiến độ</Link> :
+          !user ? <Link className="text-blue-700 underline dark:text-blue-300" to="/login" state={{ from: `/learning/${courseId}` }}>Đăng nhập để lưu tiến độ</Link> :
           !data.enrolled ? <button className={action} disabled={saving} onClick={() => update(`/progress/courses/${courseId}/enroll`)}>Ghi danh</button> :
           <p aria-live="polite">Đã hoàn thành {data.progress.completedLessons}/{data.progress.totalLessons} bài</p>}
         {data.lessons.map(lesson => {
           const done = data.progress?.lessonProgressList.some(p => p.lessonId === lesson.id && p.completed)
-          return <article className="space-y-3 rounded-xl border border-slate-200 bg-white p-5" key={lesson.id}>
+          return <article className="space-y-3 rounded-xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-[#121722]" key={lesson.id}>
             <h2 className="text-lg font-semibold">{lesson.title}</h2>
             <p className="whitespace-pre-line">{lesson.content}</p>
             {data.enrolled && <button disabled={saving} className={action}
