@@ -6,7 +6,7 @@ import { LayoutProvider } from "./context/LayoutContext"
 
 function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <ScrollToTop />
       <AuthProvider>
         <LayoutProvider>
