@@ -10,8 +10,8 @@ import api, { parseApiError } from "./api.js"
  *     Recommended: Standard HttpOnly session cookie (JSESSIONID) or HttpOnly JWT cookie set on login/register.
  *     Compatible with Authorization header if the backend later returns a bearer token.
  * - Endpoints:
- *     POST /auth/login          Body: { email, password, rememberMe } -> { user }
- *     POST /auth/register       Body: { name, email, password } -> { user, message }
+ *     POST /auth/login          Body: { username, email, password, rememberMe } -> { token, refreshToken, user }
+ *     POST /auth/register       Body: { username, email, password, firstName, lastName } -> { token, refreshToken, user }
  *     POST /auth/logout         Body: {} -> { success: true }
  *     GET  /auth/me             Header/Cookie -> { user } (restores session on page reload)
  *     POST /auth/forgot-password Body: { email } -> { message }
@@ -198,28 +198,29 @@ export const authService = {
    * Register new account
    */
   async register(dataOrName, maybeEmail, maybePassword) {
-    let name, email, password
+    let username, name, email, password
     if (typeof dataOrName === "object" && dataOrName !== null) {
+      username = dataOrName.username || ""
       name = dataOrName.name || ""
       email = dataOrName.email || ""
       password = dataOrName.password || ""
     } else {
+      username = ""
       name = dataOrName || ""
       email = maybeEmail || ""
       password = maybePassword || ""
     }
 
+    const cleanUsername = username.trim()
     const cleanEmail = email.trim().toLowerCase()
-    const nameParts = name.trim().split(" ")
+    const nameParts = name.trim().split(/\s+/).filter(Boolean)
     const firstName = nameParts.length > 1 ? nameParts.slice(0, -1).join(" ") : nameParts[0] || "User"
     const lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1] : ""
-    const derivedUsername =
-      cleanEmail.split("@")[0].replace(/[^a-zA-Z0-9_]/g, "_").slice(0, 50) || `user_${Date.now()}`
 
     const result = await callApiOrFallback(
       () =>
         api.post("/auth/register", {
-          username: derivedUsername,
+          username: cleanUsername,
           email: cleanEmail,
           password,
           firstName,
@@ -229,7 +230,7 @@ export const authService = {
         await new Promise((resolve) => setTimeout(resolve, 650))
 
         // Generic error if account exists
-        if (cleanEmail === "taken@cyberpath.edu") {
+        if (cleanEmail === "taken@cyberpath.edu" || cleanUsername === "taken") {
           return {
             success: false,
             error: "Không thể đăng ký tài khoản này. Nếu bạn đã có tài khoản, vui lòng đăng nhập.",
@@ -238,6 +239,7 @@ export const authService = {
 
         const newUser = {
           id: `usr_${Date.now()}`,
+          username: cleanUsername,
           fullName: name.trim(),
           name: name.trim(),
           email: cleanEmail,

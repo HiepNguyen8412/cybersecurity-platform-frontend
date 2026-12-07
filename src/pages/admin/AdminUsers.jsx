@@ -2,10 +2,8 @@ import { useState, useEffect, useCallback } from "react"
 import {
   Search,
   UserPlus,
-  CheckCircle2,
   X,
   Save,
-  ShieldAlert,
   RefreshCw,
   Trash2,
 } from "lucide-react"
@@ -71,7 +69,6 @@ function mapBackendUser(u) {
     status: u.enabled === false ? "suspended" : "active",
     xp: Number(u.xp || 0),
     labsCompleted: Number(u.labsCompleted || 0),
-    twoFactorEnabled: Boolean(u.twoFactorEnabled),
     createdAt: u.createdAt
       ? new Date(u.createdAt).toLocaleDateString("vi-VN")
       : "—",
@@ -155,7 +152,6 @@ export function AdminUsers() {
   })
 
   const totalActive = users.filter((u) => u.status === "active").length
-  const totalTwoFactor = users.filter((u) => u.twoFactorEnabled).length
   const totalSuspended = users.filter((u) => u.status === "suspended").length
 
   const handleSaveEdit = async (e) => {
@@ -274,7 +270,7 @@ export function AdminUsers() {
     <div className="space-y-6 pb-12 animate-fade-in-up">
       <AdminHeader
         title="Quản lý Người dùng & Phân quyền SOC"
-        subtitle="Danh bạ học viên và chuyên viên an ninh mạng, kiểm soát vai trò truy cập và tình trạng xác thực hai lớp."
+        subtitle="Danh bạ học viên và chuyên viên an ninh mạng, kiểm soát vai trò truy cập và trạng thái tài khoản."
         statusLabel="ĐỒNG BỘ DANH BẠ TRỰC TIẾP"
         statusTone="operational"
         actions={
@@ -301,7 +297,7 @@ export function AdminUsers() {
       />
 
       {/* Thống kê tóm tắt danh bạ */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card variant="flat" className="p-4 bg-[#FFFFFF] dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.08]">
           <div className="text-[11px] font-mono-tech uppercase text-[#64748B] dark:text-[#94A3B8]">
             Tổng tài khoản
@@ -316,14 +312,6 @@ export function AdminUsers() {
           </div>
           <div className="mt-1 text-2xl font-bold font-mono-tech text-emerald-700 dark:text-emerald-400">
             {totalActive}
-          </div>
-        </Card>
-        <Card variant="flat" className="p-4 bg-[#FFFFFF] dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.08]">
-          <div className="text-[11px] font-mono-tech uppercase text-[#64748B] dark:text-[#94A3B8]">
-            Đã bật 2FA/TOTP
-          </div>
-          <div className="mt-1 text-2xl font-bold font-mono-tech text-[#1D4ED8] dark:text-[#38BDF8]">
-            {totalTwoFactor}
           </div>
         </Card>
         <Card variant="flat" className="p-4 bg-[#FFFFFF] dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.08]">
@@ -395,7 +383,6 @@ export function AdminUsers() {
                 <th className="py-3 px-4">Thành viên</th>
                 <th className="py-3 px-4">Vai trò</th>
                 <th className="py-3 px-4">Trạng thái</th>
-                <th className="py-3 px-4">Xác thực 2FA</th>
                 <th className="py-3 px-4">Ngày tạo</th>
                 <th className="py-3 px-4 text-right">Thao tác</th>
               </tr>
@@ -444,20 +431,6 @@ export function AdminUsers() {
                     )}
                   </td>
 
-                  <td className="py-3.5 px-4 font-mono-tech text-[11px] whitespace-nowrap">
-                    {u.twoFactorEnabled ? (
-                      <span className="text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1">
-                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        <span>Đã bật TOTP</span>
-                      </span>
-                    ) : (
-                      <span className="text-amber-700 dark:text-amber-400 inline-flex items-center gap-1">
-                        <ShieldAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        <span>Chưa bật</span>
-                      </span>
-                    )}
-                  </td>
-
                   <td className="py-3.5 px-4 font-mono-tech text-[11px] text-[#475569] dark:text-[#94A3B8] whitespace-nowrap">
                     {u.createdAt}
                   </td>
@@ -501,7 +474,7 @@ export function AdminUsers() {
               ))}
               {!loading && filteredUsers.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-[#64748B] dark:text-[#94A3B8]">
+                  <td colSpan={5} className="py-10 text-center text-[#64748B] dark:text-[#94A3B8]">
                     Không tìm thấy thành viên phù hợp với tiêu chí lọc.
                   </td>
                 </tr>

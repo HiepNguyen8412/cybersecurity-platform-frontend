@@ -93,11 +93,12 @@ function DrawerContent({ course, onClose }) {
     retrySync,
     capstoneCompleted,
     capstoneSubmissions,
-    quizSummaries,
+    quizResults,
     certificates,
     isClaimingCert,
     isSubmittingCapstone,
     fetchQuizSummary,
+    getCourseQuizStats,
     fetchCapstoneStatus,
     submitCapstoneProject,
     claimOfficialCertificate,
@@ -135,7 +136,7 @@ function DrawerContent({ course, onClose }) {
   const progressPercent = getCourseProgress(course.id)
   const isCapstoneDone = !!capstoneCompleted[course.id]
   const courseSubmission = capstoneSubmissions[course.id]
-  const courseQuizSummary = quizSummaries[course.id]
+  const quizStats = getCourseQuizStats(course.id)
   const courseCertificate = certificates[course.id]
 
   const totalRubricScore =
@@ -447,6 +448,17 @@ function DrawerContent({ course, onClose }) {
                       {lesson.rfc && (
                         <span className="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-blue-50/70 dark:bg-blue-500/10 text-[#1D4ED8] dark:text-[#93C5FD] border border-blue-200/70 dark:border-blue-500/20">
                           {lesson.rfc.split(" · ")[0]}
+                        </span>
+                      )}
+                      {quizResults?.[`${course.id}:${lesson.id}`] && (
+                        <span
+                          className={`text-[10px] font-mono-tech px-1.5 py-0.5 rounded border ${
+                            quizResults[`${course.id}:${lesson.id}`].bestScore >= 80
+                              ? "bg-emerald-50 dark:bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/25"
+                              : "bg-amber-50 dark:bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-500/25"
+                          }`}
+                        >
+                          Quiz: {quizResults[`${course.id}:${lesson.id}`].bestScore}/100
                         </span>
                       )}
                       {!isUnlocked && (
@@ -813,27 +825,28 @@ function DrawerContent({ course, onClose }) {
                 {/* Condition 2 */}
                 <div className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[#FAF9F6] dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.08]">
                   <div className="flex items-center gap-2 text-[#0F172A] dark:text-[#F1F5F9]">
-                    {courseQuizSummary?.meetsRequirement ? (
+                    {quizStats.meetsRequirement ? (
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     ) : (
                       <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
                     )}
                     <span>
-                      2. Điểm trắc nghiệm ({courseQuizSummary ? `${courseQuizSummary.averageScore}%` : "Tối thiểu 80%"})
+                      2. Quiz mọi bài &gt;= 80/100 &amp; TB cả khóa &gt;= 95/100 (
+                      {quizStats.passedCount}/{quizStats.totalLessons} bài đạt)
                     </span>
                   </div>
                   <span
                     className={`shrink-0 font-semibold ${
-                      courseQuizSummary?.meetsRequirement
+                      quizStats.meetsRequirement
                         ? "text-emerald-700 dark:text-emerald-400"
-                        : "text-[#64748B] dark:text-[#94A3B8]"
+                        : "text-amber-700 dark:text-amber-400"
                     }`}
                   >
-                    {courseQuizSummary
-                      ? courseQuizSummary.meetsRequirement
-                        ? `ĐẠT (${courseQuizSummary.averageScore}%)`
-                        : `CHƯA ĐẠT (${courseQuizSummary.averageScore}%)`
-                      : "KIỂM TRA SERVER"}
+                    {quizStats.attemptedCount > 0 || quizStats.fromServer
+                      ? quizStats.meetsRequirement
+                        ? `ĐẠT (TB: ${quizStats.averageScore}/100)`
+                        : `CHƯA ĐẠT (TB: ${quizStats.averageScore}/100)`
+                      : "CHƯA LÀM QUIZ"}
                   </span>
                 </div>
 
@@ -896,7 +909,7 @@ function DrawerContent({ course, onClose }) {
                 <div className="p-3.5 rounded-lg bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-center font-sans text-xs text-[#475569] dark:text-[#94A3B8] flex items-center justify-center gap-2">
                   <Lock className="w-4 h-4 shrink-0" />
                   <span>
-                    Hoàn thành 100% bài học, trắc nghiệm &gt;= 80% và nghiệm thu Đồ án Capstone để mở khóa cấp chứng chỉ.
+                    Hoàn thành 100% bài học, mọi bài quiz &gt;= 80/100 (trung bình cả khóa &gt;= 95/100) và nghiệm thu Đồ án Capstone để mở khóa cấp chứng chỉ.
                   </span>
                 </div>
               )}

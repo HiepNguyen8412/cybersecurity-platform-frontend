@@ -1,9 +1,8 @@
 import { useState, useRef, useEffect } from "react"
 import { Link, useNavigate, useLocation } from "react-router-dom"
-import { Mail, Lock, AlertCircle, ShieldCheck, ArrowRight, KeyRound, Check, Info } from "lucide-react"
+import { Mail, Lock, AlertCircle, ShieldCheck, ArrowRight, KeyRound, Check } from "lucide-react"
 import AuthLayout from "../../layouts/AuthLayout/AuthLayout"
-import { Button, Input, Checkbox, Divider } from "../../components/common"
-import SocialAuthButtons from "../../components/auth/SocialAuthButtons"
+import { Button, Input, Checkbox } from "../../components/common"
 import useAuth from "../../hooks/useAuth"
 import { validateEmail, sanitizeReturnUrl } from "../../utils/validators"
 
@@ -21,7 +20,6 @@ export function Login() {
   const [rememberMe, setRememberMe] = useState(true)
   const [fieldErrors, setFieldErrors] = useState({})
   const [formError, setFormError] = useState("")
-  const [socialNotice, setSocialNotice] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isDemoCopied, setIsDemoCopied] = useState(false)
 
@@ -58,7 +56,6 @@ export function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setFormError("")
-    setSocialNotice("")
     clearAuthError()
 
     if (isSubmitting || isLoading) return
@@ -80,13 +77,13 @@ export function Login() {
     }
   }
 
-  // Quick fill helper for evaluation & testing with backend seed account
+  // Quick fill helper for local development only (stripped in production builds)
   const handleFillDemo = () => {
+    if (!import.meta.env.DEV) return
     setEmail("hiep.nguyen@cyberpath.edu")
     setPassword("P@ssword123!")
     setFieldErrors({})
     setFormError("")
-    setSocialNotice("")
     setIsDemoCopied(true)
     if (demoTimerRef.current) clearTimeout(demoTimerRef.current)
     demoTimerRef.current = setTimeout(() => setIsDemoCopied(false), 2000)
@@ -133,18 +130,6 @@ export function Login() {
           </div>
         )}
 
-        {/* OAuth Maintenance Notice */}
-        {socialNotice && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="p-3 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-xs text-[#475569] dark:text-[#94A3B8] flex items-start gap-2.5 animate-in fade-in"
-          >
-            <Info className="h-4 w-4 shrink-0 text-[#1D4ED8] dark:text-[#38BDF8] mt-0.5" aria-hidden="true" />
-            <span>{socialNotice}</span>
-          </div>
-        )}
-
         {/* Login Form */}
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <Input
@@ -159,7 +144,6 @@ export function Login() {
               setEmail(e.target.value)
               if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: "" }))
               if (formError) setFormError("")
-              if (socialNotice) setSocialNotice("")
             }}
             placeholder="hocvien@cyberpath.edu.vn"
             leftIcon={<Mail className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />}
@@ -196,7 +180,6 @@ export function Login() {
                 setPassword(e.target.value)
                 if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: "" }))
                 if (formError) setFormError("")
-                if (socialNotice) setSocialNotice("")
               }}
               placeholder="••••••••"
               leftIcon={<Lock className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />}
@@ -236,56 +219,41 @@ export function Login() {
           </div>
         </form>
 
-        {/* Non-Intrusive Demo Credential Helper */}
-        <div className="p-3 rounded-xl bg-[#F3F1EC]/75 dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] flex items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] text-[#1D4ED8] dark:text-[#38BDF8]">
-              <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+        {/* Non-Intrusive Demo Credential Helper (Development Only) */}
+        {import.meta.env.DEV && (
+          <div className="p-3 rounded-xl bg-[#F3F1EC]/75 dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] flex items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] text-[#1D4ED8] dark:text-[#38BDF8]">
+                <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+              </div>
+              <div className="flex flex-col text-left min-w-0">
+                <span className="text-[11px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] truncate">
+                  Tài khoản trải nghiệm &middot; Hiệp Nguyễn
+                </span>
+                <span className="text-[10px] font-mono-tech text-[#475569] dark:text-[#94A3B8] truncate">
+                  hiep.nguyen@cyberpath.edu
+                </span>
+              </div>
             </div>
-            <div className="flex flex-col text-left min-w-0">
-              <span className="text-[11px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] truncate">
-                Tài khoản trải nghiệm &middot; Hiệp Nguyễn
-              </span>
-              <span className="text-[10px] font-mono-tech text-[#475569] dark:text-[#94A3B8] truncate">
-                hiep.nguyen@cyberpath.edu
-              </span>
-            </div>
-          </div>
 
-          <button
-            type="button"
-            onClick={handleFillDemo}
-            disabled={isBusy}
-            className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#121722] border border-[#D0CCC3] dark:border-white/[0.12] text-[11px] font-semibold text-[#1D4ED8] dark:text-[#38BDF8] hover:border-[#1D4ED8] dark:hover:border-[#3B82F6] hover:bg-[#FAF9F6] dark:hover:bg-[#1B2335] transition-colors cursor-pointer disabled:opacity-50"
-            title="Điền nhanh thông tin tài khoản mẫu"
-          >
-            {isDemoCopied ? (
-              <>
-                <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-                <span className="text-emerald-700 dark:text-emerald-300">Đã điền</span>
-              </>
-            ) : (
-              <span>Điền nhanh</span>
-            )}
-          </button>
-        </div>
-
-        {/* Social Auth Options */}
-        <div className="space-y-3 pt-1">
-          <Divider
-            label="hoặc xác thực qua"
-            className="[&>div]:border-[#E5E2DC] dark:[&>div]:border-white/[0.08] [&>span]:text-[#64748B] dark:[&>span]:text-[#94A3B8]"
-          />
-          <div className="dark:[&_button]:text-[#F1F5F9] dark:[&_button]:border-white/[0.1] dark:[&_button]:bg-[#161C2A] dark:[&_button:hover]:bg-[#1B2335]">
-            <SocialAuthButtons
-              onSocialClick={(provider) =>
-                setSocialNotice(
-                  `Xác thực qua ${provider} hiện đang bảo trì ở môi trường thử nghiệm. Vui lòng đăng nhập bằng email hoặc dùng tài khoản mẫu.`
-                )
-              }
-            />
+            <button
+              type="button"
+              onClick={handleFillDemo}
+              disabled={isBusy}
+              className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#121722] border border-[#D0CCC3] dark:border-white/[0.12] text-[11px] font-semibold text-[#1D4ED8] dark:text-[#38BDF8] hover:border-[#1D4ED8] dark:hover:border-[#3B82F6] hover:bg-[#FAF9F6] dark:hover:bg-[#1B2335] transition-colors cursor-pointer disabled:opacity-50"
+              title="Điền nhanh thông tin tài khoản mẫu"
+            >
+              {isDemoCopied ? (
+                <>
+                  <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                  <span className="text-emerald-700 dark:text-emerald-300">Đã điền</span>
+                </>
+              ) : (
+                <span>Điền nhanh</span>
+              )}
+            </button>
           </div>
-        </div>
+        )}
 
         {/* Registration Link */}
         <p className="text-center text-xs text-[#475569] dark:text-[#94A3B8] pt-1">

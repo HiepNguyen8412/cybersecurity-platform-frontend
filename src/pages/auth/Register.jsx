@@ -1,10 +1,9 @@
 import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import { User, Mail, Lock, AlertCircle, ShieldCheck, ArrowRight, CheckCircle2, Info } from "lucide-react"
+import { User, AtSign, Mail, Lock, AlertCircle, ShieldCheck, ArrowRight, CheckCircle2 } from "lucide-react"
 import AuthLayout from "../../layouts/AuthLayout/AuthLayout"
-import { Button, Input, Checkbox, Divider } from "../../components/common"
+import { Button, Input, Checkbox } from "../../components/common"
 import PasswordStrength from "../../components/auth/PasswordStrength"
-import SocialAuthButtons from "../../components/auth/SocialAuthButtons"
 import useAuth from "../../hooks/useAuth"
 import { validateEmail, validatePassword } from "../../utils/validators"
 
@@ -16,6 +15,7 @@ import { validateEmail, validatePassword } from "../../utils/validators"
  * - Anti-enumeration handling for existing accounts
  */
 export function Register() {
+  const [username, setUsername] = useState("")
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -23,7 +23,6 @@ export function Register() {
   const [agreeTerms, setAgreeTerms] = useState(false)
   const [fieldErrors, setFieldErrors] = useState({})
   const [formError, setFormError] = useState("")
-  const [socialNotice, setSocialNotice] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const { register, login, isLoading, authError, clearAuthError } = useAuth()
@@ -31,6 +30,16 @@ export function Register() {
 
   const validate = () => {
     const errors = {}
+    const cleanUsername = username.trim()
+
+    if (!cleanUsername) {
+      errors.username = "Vui lòng nhập tên đăng nhập."
+    } else if (cleanUsername.length < 3 || cleanUsername.length > 50) {
+      errors.username = "Tên đăng nhập phải từ 3 đến 50 ký tự."
+    } else if (!/^[a-zA-Z0-9_.-]+$/.test(cleanUsername)) {
+      errors.username =
+        "Tên đăng nhập chỉ được chứa chữ cái, chữ số và ký tự _, ., - (không có khoảng trắng)."
+    }
 
     if (!name.trim()) {
       errors.name = "Vui lòng nhập họ và tên."
@@ -66,7 +75,6 @@ export function Register() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setFormError("")
-    setSocialNotice("")
     clearAuthError()
 
     if (isSubmitting || isLoading) return
@@ -77,6 +85,7 @@ export function Register() {
     try {
       const cleanEmail = email.trim().toLowerCase()
       const result = await register({
+        username: username.trim(),
         name: name.trim(),
         email: cleanEmail,
         password,
@@ -139,20 +148,27 @@ export function Register() {
           </div>
         )}
 
-        {/* OAuth Notice */}
-        {socialNotice && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="p-3 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-xs text-[#475569] dark:text-[#94A3B8] flex items-start gap-2.5 animate-in fade-in"
-          >
-            <Info className="h-4 w-4 shrink-0 text-[#1D4ED8] dark:text-[#38BDF8] mt-0.5" aria-hidden="true" />
-            <span>{socialNotice}</span>
-          </div>
-        )}
-
         {/* Registration Form */}
         <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
+          <Input
+            id="register-username"
+            label="Tên đăng nhập (username)"
+            type="text"
+            required
+            autoComplete="username"
+            value={username}
+            onChange={(e) => {
+              setUsername(e.target.value)
+              if (fieldErrors.username) setFieldErrors((prev) => ({ ...prev, username: "" }))
+              if (formError) setFormError("")
+            }}
+            placeholder="vd: nguyen_van_a"
+            leftIcon={<AtSign className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />}
+            errorMessage={fieldErrors.username}
+            disabled={isBusy}
+            className={getInputSurfaceClass(Boolean(fieldErrors.username))}
+          />
+
           <Input
             id="register-name"
             label="Họ và tên"
@@ -164,7 +180,6 @@ export function Register() {
               setName(e.target.value)
               if (fieldErrors.name) setFieldErrors((prev) => ({ ...prev, name: "" }))
               if (formError) setFormError("")
-              if (socialNotice) setSocialNotice("")
             }}
             placeholder="Ví dụ: Nguyễn Minh Hiệp"
             leftIcon={<User className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />}
@@ -184,7 +199,6 @@ export function Register() {
               setEmail(e.target.value)
               if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: "" }))
               if (formError) setFormError("")
-              if (socialNotice) setSocialNotice("")
             }}
             placeholder="hocvien@cyberpath.edu.vn"
             leftIcon={<Mail className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />}
@@ -296,23 +310,6 @@ export function Register() {
             </Button>
           </div>
         </form>
-
-        {/* Social Registration */}
-        <div className="space-y-3 pt-1">
-          <Divider
-            label="hoặc đăng ký bằng"
-            className="[&>div]:border-[#E5E2DC] dark:[&>div]:border-white/[0.08] [&>span]:text-[#64748B] dark:[&>span]:text-[#94A3B8]"
-          />
-          <div className="dark:[&_button]:text-[#F1F5F9] dark:[&_button]:border-white/[0.1] dark:[&_button]:bg-[#161C2A] dark:[&_button:hover]:bg-[#1B2335]">
-            <SocialAuthButtons
-              onSocialClick={(provider) =>
-                setSocialNotice(
-                  `Đăng ký nhanh qua ${provider} hiện đang bảo trì ở môi trường thử nghiệm. Vui lòng tạo tài khoản bằng biểu mẫu email phía trên.`
-                )
-              }
-            />
-          </div>
-        </div>
 
         {/* Sign In Link */}
         <p className="text-center text-xs text-[#475569] dark:text-[#94A3B8] pt-1">

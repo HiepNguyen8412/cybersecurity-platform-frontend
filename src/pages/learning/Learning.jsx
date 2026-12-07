@@ -107,6 +107,7 @@ export function Learning() {
   const courses = catalogReady ? storedCourses : EMPTY_COURSES
   const completedLessons = useLearningStore(s => s.completedLessons)
   const enrolledCourses = useLearningStore(s => s.enrolledCourses)
+  const quizResults = useLearningStore(s => s.quizResults)
   const userXp = useLearningStore(s => s.userXp)
   const lessonOpen = useLearningStore(s => Boolean(s.activeLessonModal))
 
@@ -652,6 +653,17 @@ export function Learning() {
                               </div>
 
                               <div className="flex items-center gap-3 shrink-0 ml-3 font-mono-tech text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                                {quizResults?.[`${mod.id}:${lesson.id}`] && (
+                                  <span
+                                    className={`text-[10px] px-1.5 py-0.5 rounded border ${
+                                      quizResults[`${mod.id}:${lesson.id}`].bestScore >= 80
+                                        ? "bg-emerald-50 dark:bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/25"
+                                        : "bg-amber-50 dark:bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-500/25"
+                                    }`}
+                                  >
+                                    Quiz: {quizResults[`${mod.id}:${lesson.id}`].bestScore}/100
+                                  </span>
+                                )}
                                 {lesson.bloomLevel && (
                                   <span className="hidden md:inline text-[10px] px-1.5 py-0.5 rounded bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08]">
                                     {lesson.bloomLevel}

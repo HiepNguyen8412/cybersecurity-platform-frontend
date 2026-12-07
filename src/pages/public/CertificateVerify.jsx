@@ -254,7 +254,7 @@ export function CertificateVerify() {
   const StatusIcon = statusMeta.Icon
   const verificationUrl =
     typeof window !== "undefined" && verificationResult?.certificateCode
-      ? `${window.location.origin}/verify/${encodeURIComponent(verificationResult.certificateCode)}`
+      ? `${window.location.origin}${import.meta.env.BASE_URL}verify/${encodeURIComponent(verificationResult.certificateCode)}`
       : ""
 
   return (

@@ -126,13 +126,13 @@ export function AuthProvider({ children }) {
   /**
    * Register new user account
    */
-  const register = async ({ name, email, password }) => {
+  const register = async ({ username, name, email, password }) => {
     const currentSeq = ++authActionSeq.current
     setIsLoading(true)
     setAuthError(null)
 
     try {
-      const result = await authService.register({ name, email, password })
+      const result = await authService.register({ username, name, email, password })
 
       if (authActionSeq.current !== currentSeq) {
         return { success: false, error: "Operation superseded." }

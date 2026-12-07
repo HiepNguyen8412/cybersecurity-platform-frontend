@@ -175,7 +175,7 @@ FgIDAQIeAQIXgAAKCRCOKXpNIgkRvK9XD/9A1X7z8K2pM5nQ9vR3wT6yB4cJ8fL1
 
   const profileShareUrl =
     typeof window !== "undefined"
-      ? `${window.location.origin}/profile#${encodeURIComponent(cleanHandle)}`
+      ? `${window.location.origin}${import.meta.env.BASE_URL}profile#${encodeURIComponent(cleanHandle)}`
       : `https://cyberpath.edu.vn/researchers/${cleanHandle}`
 
   return (

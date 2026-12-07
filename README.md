@@ -1,5 +1,14 @@
 # React + Vite
 
+## Deploy lên GitHub Pages
+
+1. Deploy backend lên Vercel và lấy domain production của API.
+2. Trong repo frontend, vào **Settings → Secrets and variables → Actions → Variables**. Tạo repository variable `VITE_API_URL` với giá trị dạng `https://<domain-backend>/api`. Vite ghi URL công khai này vào bundle khi build.
+3. Vào **Settings → Pages → Build and deployment**, chọn **GitHub Actions**.
+4. Đưa workflow lên nhánh `main`. Mỗi lần push lên `main`, workflow build và publish thư mục `dist`. Khi đổi URL API, chạy lại **Actions → Deploy frontend to GitHub Pages → Run workflow** trên `main`.
+
+Trang mặc định của repo là `https://hiepnguyen8412.github.io/cybersecurity-platform-frontend/`. Workflow lấy đường dẫn gốc từ Pages và tạo `404.html` để React Router mở được link trực tiếp như `/login` và `/reset-password?token=…`.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

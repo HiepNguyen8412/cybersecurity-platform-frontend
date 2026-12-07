@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from "react"
 import { Search, Download, RefreshCw } from "lucide-react"
 import AdminHeader from "./components/AdminHeader"
 import { Card, Button } from "../../components/common"
-import { ADMIN_AUDIT_LOGS } from "./data/adminMockData"
 import adminService from "../../services/adminService"
 import useNotificationStore from "../../stores/useNotificationStore"
 
@@ -61,33 +60,41 @@ export function AdminAuditLogs() {
       const rawContent = Array.isArray(res.data)
         ? res.data
         : res.data.content || []
-      if (rawContent.length > 0) {
-        const mapped = rawContent.map((item) => ({
-          id: item.id,
-          timestamp: item.createdAt
-            ? new Date(item.createdAt).toLocaleString("vi-VN")
-            : "Không rõ thời gian",
-          severity: mapAuditSeverity(item.status),
-          eventType: item.action || item.entityType || "KIỂM_TOÁN",
-          user: item.adminUsername || "Hệ thống",
-          ip: item.ipAddress || "127.0.0.1",
-          action: item.details || item.action || "Hoạt động quản trị hệ thống",
-        }))
-        return { items: mapped, isLive: true }
-      }
+      const mapped = rawContent.map((item) => ({
+        id: item.id,
+        timestamp: item.createdAt
+          ? new Date(item.createdAt).toLocaleString("vi-VN")
+          : "Không rõ thời gian",
+        severity: mapAuditSeverity(item.status),
+        eventType: item.action || item.entityType || "KIỂM_TOÁN",
+        user: item.adminUsername || "Hệ thống",
+        ip: item.ipAddress || "127.0.0.1",
+        action: item.details || item.action || "Hoạt động quản trị hệ thống",
+      }))
+      return { items: mapped, isLive: true }
     }
-    return { items: ADMIN_AUDIT_LOGS, isLive: false }
+    return { items: [], isLive: false, error: res.error }
   }, [])
 
   const fetchLogs = useCallback(async () => {
     setLoading(true)
     try {
-      const { items, isLive } = await fetchAuditLogsSnapshot()
+      const { items, isLive, error } = await fetchAuditLogsSnapshot()
       setLogs(items)
       setIsLiveLogs(isLive)
-    } catch {
-      setLogs(ADMIN_AUDIT_LOGS)
+      if (!isLive) {
+        useNotificationStore.getState().error(
+          "Không thể tải nhật ký kiểm toán",
+          error || "Vui lòng kiểm tra kết nối máy chủ."
+        )
+      }
+    } catch (err) {
+      setLogs([])
       setIsLiveLogs(false)
+      useNotificationStore.getState().error(
+        "Không thể tải nhật ký kiểm toán",
+        err?.message || "Vui lòng kiểm tra kết nối máy chủ."
+      )
     } finally {
       setLoading(false)
     }
@@ -97,15 +104,25 @@ export function AdminAuditLogs() {
     let ignore = false
     async function initLogs() {
       try {
-        const { items, isLive } = await fetchAuditLogsSnapshot()
+        const { items, isLive, error } = await fetchAuditLogsSnapshot()
         if (!ignore) {
           setLogs(items)
           setIsLiveLogs(isLive)
+          if (!isLive) {
+            useNotificationStore.getState().error(
+              "Không thể tải nhật ký kiểm toán",
+              error || "Vui lòng kiểm tra kết nối máy chủ."
+            )
+          }
         }
-      } catch {
+      } catch (err) {
         if (!ignore) {
-          setLogs(ADMIN_AUDIT_LOGS)
+          setLogs([])
           setIsLiveLogs(false)
+          useNotificationStore.getState().error(
+            "Không thể tải nhật ký kiểm toán",
+            err?.message || "Vui lòng kiểm tra kết nối máy chủ."
+          )
         }
       } finally {
         if (!ignore) setLoading(false)
@@ -151,8 +168,8 @@ export function AdminAuditLogs() {
       <AdminHeader
         title="Nhật ký Kiểm toán & Truy vết Hệ thống"
         subtitle="Lưu trữ bất biến mọi thao tác quản trị, kiểm định phòng Lab, sự kiện xác thực và cảnh báo WAF."
-        statusLabel={isLiveLogs ? "LUỒNG KIỂM TOÁN TRỰC TIẾP" : "NHẬT KÝ MẪU NGOẠI TUYẾN"}
-        statusTone={isLiveLogs ? "operational" : "sample"}
+        statusLabel={isLiveLogs ? "LUỒNG KIỂM TOÁN TRỰC TIẾP" : "MẤT KẾT NỐI MÁY CHỦ"}
+        statusTone={isLiveLogs ? "operational" : "degraded"}
         actions={
           <div className="flex items-center gap-2">
             <Button
@@ -256,10 +273,14 @@ export function AdminAuditLogs() {
                   </td>
                 </tr>
               ))}
-              {filteredLogs.length === 0 && (
+              {!loading && filteredLogs.length === 0 && (
                 <tr>
                   <td colSpan={6} className="py-10 text-center text-[#64748B] dark:text-[#94A3B8]">
-                    Không có bản ghi kiểm toán nào phù hợp với bộ lọc.
+                    {logs.length === 0
+                      ? isLiveLogs
+                        ? "Chưa có sự kiện kiểm toán nào được ghi nhận."
+                        : "Không thể tải nhật ký kiểm toán từ máy chủ."
+                      : "Không có bản ghi kiểm toán nào phù hợp với bộ lọc."}
                   </td>
                 </tr>
               )}

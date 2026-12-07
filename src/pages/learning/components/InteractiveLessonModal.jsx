@@ -25,6 +25,8 @@ import {
   FlaskConical,
   Lock,
   Layers,
+  RotateCcw,
+  Loader2,
 } from "lucide-react"
 import {
   AstParserVisualizer,
@@ -172,17 +174,28 @@ function LessonModalContent({
   completedLessons,
   launchLessonLab,
   submitQuizAttempt,
+  quizResults,
 }) {
   const defaultSim = resolveVisualizerForLesson(course, lesson)
   const [selectedChainStep, setSelectedChainStep] = useState(0)
   const [simType, setSimType] = useState(defaultSim.type)
   const [copiedPayload, setCopiedPayload] = useState(false)
-  const [selectedOption, setSelectedOption] = useState(null)
+  const [selectedAnswers, setSelectedAnswers] = useState({})
   const [quizSubmitted, setQuizSubmitted] = useState(false)
+  const [isSubmittingQuiz, setIsSubmittingQuiz] = useState(false)
+  const [lastAttemptResult, setLastAttemptResult] = useState(null)
   const [revealedHintTier, setRevealedHintTier] = useState(0)
 
   const totalLessons = course.syllabus.length
   const isDone = (completedLessons[course.id] || []).includes(lesson.id)
+  const quizzes =
+    Array.isArray(lesson.quizzes) && lesson.quizzes.length > 0
+      ? lesson.quizzes
+      : lesson.quiz
+      ? [lesson.quiz]
+      : []
+  const savedQuizResult = quizResults?.[`${course.id}:${lesson.id}`] || null
+  const answeredCount = Object.keys(selectedAnswers).length
 
   const securePatchCode =
     lesson.secureSnippet ||
@@ -207,25 +220,47 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
     setTimeout(() => setCopiedPayload(false), 2000)
   }
 
-  const handleQuizSubmit = (optIndex) => {
-    setSelectedOption(optIndex)
-    setQuizSubmitted(true)
-    if (submitQuizAttempt) {
-      submitQuizAttempt(lesson, optIndex, lesson.quiz?.correct)
-    }
-    if (optIndex === lesson.quiz?.correct) {
-      useNotificationStore
-        .getState()
-        .success(
-          "Chính xác! Phân Tích Đạt Chuẩn",
-          "+50 XP Thưởng Kiểm Tra Kiến Thức (Đã ghi nhận kết quả)"
-        )
+  const handleSelectOption = (qIdx, optIdx) => {
+    if (quizSubmitted || isSubmittingQuiz) return
+    setSelectedAnswers((prev) => ({ ...prev, [qIdx]: optIdx }))
+  }
+
+  const handleQuizSubmit = async () => {
+    if (quizzes.length === 0 || answeredCount < quizzes.length || isSubmittingQuiz) return
+    setIsSubmittingQuiz(true)
+    try {
+      const answersPayload = quizzes.map((q, idx) => ({
+        selectedOption: selectedAnswers[idx],
+        correctOption: q.correct,
+      }))
+      const res = await submitQuizAttempt(course.id, lesson, answersPayload)
+      setLastAttemptResult(res)
+      setQuizSubmitted(true)
+
+      if (res?.lastScore >= 80) {
+        useNotificationStore
+          .getState()
+          .success(
+            "Đạt Chuẩn Bài Kiểm Tra!",
+            `Điểm lần này: ${res.lastScore}/100 (${res.correctCount}/${res.totalQuestions} câu đúng) · Điểm cao nhất: ${res.bestScore}/100`
+          )
+      } else {
+        useNotificationStore
+          .getState()
+          .warning(
+            "Chưa Đạt Ngưỡng 80/100",
+            `Điểm lần này: ${res?.lastScore ?? 0}/100. Điểm cao nhất: ${res?.bestScore ?? 0}/100. Hãy ôn lại và làm lại quiz!`
+          )
+      }
+    } finally {
+      setIsSubmittingQuiz(false)
     }
   }
 
   const handleResetQuiz = () => {
-    setSelectedOption(null)
+    setSelectedAnswers({})
     setQuizSubmitted(false)
+    setLastAttemptResult(null)
     setRevealedHintTier(0)
   }
 
@@ -654,61 +689,164 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
         {/* TAB 4: TACTICAL QUIZ & KNOWLEDGE CHECK */}
         {activeTab === "quiz" && (
           <div className="space-y-5">
-            {lesson.quiz ? (
-              <div className="p-5 rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] space-y-4">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-mono-tech font-semibold text-[#1D4ED8] dark:text-[#38BDF8] uppercase tracking-wider flex items-center gap-1.5">
-                    <FileText className="w-4 h-4" />
-                    <span>Thẩm Định Kiến Thức Chuyên Môn</span>
-                  </span>
+            {quizzes.length > 0 ? (
+              <div className="p-5 rounded-xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] space-y-5">
+                {/* Quiz Header & Best Score Banner */}
+                <div className="flex items-center justify-between gap-3 flex-wrap pb-3 border-b border-[#EFEDE7] dark:border-white/[0.06]">
+                  <div className="space-y-0.5">
+                    <span className="text-xs font-mono-tech font-semibold text-[#1D4ED8] dark:text-[#38BDF8] uppercase tracking-wider flex items-center gap-1.5">
+                      <FileText className="w-4 h-4" />
+                      <span>Thẩm Định Kiến Thức Chuyên Môn</span>
+                    </span>
+                    <p className="text-[11px] font-mono-tech text-[#64748B] dark:text-[#94A3B8]">
+                      {quizzes.length} câu hỏi · Ngưỡng đạt bài: &gt;= 80/100 · Làm lại lấy điểm cao nhất
+                    </p>
+                  </div>
 
-                  <span className="text-xs font-mono-tech text-amber-700 dark:text-amber-300 font-semibold flex items-center gap-1">
-                    <Award className="w-3.5 h-3.5" />
-                    <span>+50 XP</span>
-                  </span>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {savedQuizResult ? (
+                      <>
+                        <span
+                          className={`text-xs font-mono-tech font-semibold px-2.5 py-1 rounded-md border ${
+                            savedQuizResult.bestScore >= 80
+                              ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30"
+                              : "bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30"
+                          }`}
+                        >
+                          Điểm cao nhất: {savedQuizResult.bestScore}/100 ·{" "}
+                          {savedQuizResult.bestScore >= 80 ? "Đạt" : "Chưa đạt"}
+                        </span>
+                        <span className="text-[11px] font-mono-tech text-[#64748B] dark:text-[#94A3B8]">
+                          ({savedQuizResult.attemptCount} lần làm)
+                        </span>
+                      </>
+                    ) : (
+                      <span className="text-xs font-mono-tech text-amber-700 dark:text-amber-300 font-semibold flex items-center gap-1">
+                        <Award className="w-3.5 h-3.5" />
+                        <span>Chưa làm quiz</span>
+                      </span>
+                    )}
+                  </div>
                 </div>
 
-                <h3 className="font-serif-editorial text-lg font-medium text-[#0F172A] dark:text-[#F1F5F9] leading-relaxed">
-                  {lesson.quiz.question}
-                </h3>
-
-                {/* Options */}
-                <div className="space-y-2.5 pt-1">
-                  {lesson.quiz.options.map((opt, idx) => {
-                    const isSelected = selectedOption === idx
-                    const isCorrect = idx === lesson.quiz.correct
-
-                    let style =
-                      "bg-[#FAF9F6] hover:bg-[#F3F1EC] dark:bg-[#0B0E14] dark:hover:bg-[#161C2A] border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9]"
-                    if (quizSubmitted) {
-                      if (isCorrect) {
-                        style =
-                          "bg-emerald-50 dark:bg-emerald-950/35 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-semibold"
-                      } else if (isSelected) {
-                        style =
-                          "bg-rose-50 dark:bg-rose-950/35 border-rose-500 text-rose-900 dark:text-rose-200"
-                      } else {
-                        style =
-                          "bg-[#F3F1EC] dark:bg-[#161C2A]/50 border-[#E5E2DC] dark:border-white/[0.06] text-[#64748B] dark:text-[#94A3B8] opacity-60"
-                      }
-                    }
+                {/* Multi-Question List */}
+                <div className="space-y-5">
+                  {quizzes.map((q, qIdx) => {
+                    const selectedIdx = selectedAnswers[qIdx]
+                    const isQuestionCorrect = selectedIdx === q.correct
 
                     return (
-                      <button
-                        key={idx}
-                        type="button"
-                        disabled={quizSubmitted}
-                        onClick={() => handleQuizSubmit(idx)}
-                        className={`w-full text-left p-3.5 rounded-xl border text-xs sm:text-sm transition-colors flex items-start gap-3 cursor-pointer ${style}`}
+                      <div
+                        key={qIdx}
+                        className="p-4 rounded-xl bg-[#FAF9F6] dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.08] space-y-3"
                       >
-                        <span className="font-mono-tech text-xs font-bold px-2 py-0.5 rounded bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.1] text-[#475569] dark:text-[#94A3B8] shrink-0">
-                          {String.fromCharCode(65 + idx)}
-                        </span>
-                        <span className="flex-1 leading-relaxed">{opt}</span>
-                      </button>
+                        <div className="flex items-center justify-between gap-2 text-xs font-mono-tech">
+                          <span className="font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">
+                            Câu {qIdx + 1} / {quizzes.length}
+                          </span>
+                          {quizSubmitted && (
+                            <span
+                              className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
+                                isQuestionCorrect
+                                  ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30"
+                                  : "bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30"
+                              }`}
+                            >
+                              {isQuestionCorrect ? "ĐÚNG" : "SAI"}
+                            </span>
+                          )}
+                        </div>
+
+                        <h3 className="font-serif-editorial text-base sm:text-lg font-medium text-[#0F172A] dark:text-[#F1F5F9] leading-relaxed">
+                          {q.question}
+                        </h3>
+
+                        <div className="space-y-2 pt-1">
+                          {q.options.map((opt, optIdx) => {
+                            const isSelected = selectedIdx === optIdx
+                            const isCorrect = optIdx === q.correct
+
+                            let style =
+                              "bg-white hover:bg-[#F3F1EC] dark:bg-[#121722] dark:hover:bg-[#161C2A] border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9]"
+
+                            if (!quizSubmitted && isSelected) {
+                              style =
+                                "bg-blue-50 dark:bg-blue-500/15 border-[#1D4ED8] dark:border-[#3B82F6] text-[#1D4ED8] dark:text-[#93C5FD] font-semibold ring-1 ring-[#1D4ED8]/30"
+                            } else if (quizSubmitted) {
+                              if (isCorrect) {
+                                style =
+                                  "bg-emerald-50 dark:bg-emerald-950/35 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-semibold"
+                              } else if (isSelected) {
+                                style =
+                                  "bg-rose-50 dark:bg-rose-950/35 border-rose-500 text-rose-900 dark:text-rose-200"
+                              } else {
+                                style =
+                                  "bg-[#F3F1EC] dark:bg-[#161C2A]/50 border-[#E5E2DC] dark:border-white/[0.06] text-[#64748B] dark:text-[#94A3B8] opacity-60"
+                              }
+                            }
+
+                            return (
+                              <button
+                                key={optIdx}
+                                type="button"
+                                disabled={quizSubmitted || isSubmittingQuiz}
+                                onClick={() => handleSelectOption(qIdx, optIdx)}
+                                className={`w-full text-left p-3 rounded-xl border text-xs sm:text-sm transition-colors flex items-start gap-3 cursor-pointer disabled:cursor-default ${style}`}
+                              >
+                                <span
+                                  className={`font-mono-tech text-xs font-bold px-2 py-0.5 rounded border shrink-0 ${
+                                    !quizSubmitted && isSelected
+                                      ? "bg-[#1D4ED8] text-white border-[#1D4ED8]"
+                                      : "bg-white dark:bg-[#121722] border-[#E5E2DC] dark:border-white/[0.1] text-[#475569] dark:text-[#94A3B8]"
+                                  }`}
+                                >
+                                  {String.fromCharCode(65 + optIdx)}
+                                </span>
+                                <span className="flex-1 leading-relaxed">{opt}</span>
+                              </button>
+                            )
+                          })}
+                        </div>
+
+                        {quizSubmitted && q.explanation && (
+                          <div className="p-3 rounded-lg bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] text-xs text-[#0F172A] dark:text-[#E2E8F0] leading-relaxed font-sans">
+                            <strong className="font-mono-tech text-[11px] uppercase tracking-wide text-[#1D4ED8] dark:text-[#38BDF8] mr-1.5">
+                              Giải thích:
+                            </strong>
+                            {q.explanation}
+                          </div>
+                        )}
+                      </div>
                     )
                   })}
                 </div>
+
+                {/* Submit Quiz Bar */}
+                {!quizSubmitted && (
+                  <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#EFEDE7] dark:border-white/[0.06]">
+                    <span className="text-xs font-mono-tech text-[#475569] dark:text-[#94A3B8]">
+                      Đã chọn: <strong>{answeredCount}/{quizzes.length}</strong> câu hỏi
+                    </span>
+                    <button
+                      type="button"
+                      disabled={answeredCount < quizzes.length || isSubmittingQuiz}
+                      onClick={handleQuizSubmit}
+                      className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] disabled:opacity-45 text-white font-semibold text-xs inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                    >
+                      {isSubmittingQuiz ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>Đang chấm điểm...</span>
+                        </>
+                      ) : (
+                        <>
+                          <CheckCircle2 className="w-4 h-4" />
+                          <span>Nộp Bài Quiz ({answeredCount}/{quizzes.length})</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                )}
 
                 {/* Progressive Hint Tiers */}
                 <div className="pt-3 border-t border-[#EFEDE7] dark:border-white/[0.06] space-y-2.5">
@@ -732,7 +870,7 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
                           }`}
                         >
                           Mức {tier}{" "}
-                          {tier === 1 ? "(Khái niệm)" : tier === 2 ? "(Cú pháp)" : "(Đáp án)"}
+                          {tier === 1 ? "(Khái niệm)" : tier === 2 ? "(Cú pháp)" : "(Phương pháp)"}
                         </button>
                       ))}
                     </div>
@@ -745,7 +883,7 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
                         <span>GỢI Ý MỨC 1: KHÁI NIỆM CỐT LÕI</span>
                       </div>
                       <p className="text-[#475569] dark:text-[#94A3B8]">
-                        {lesson.quiz.hints?.[0]?.text ||
+                        {lesson.quiz?.hints?.[0]?.text ||
                           "Xem lại bản chất cơ chế xử lý dữ liệu đầu vào và ranh giới tin cậy của trình duyệt hoặc máy chủ."}
                       </p>
                     </div>
@@ -758,7 +896,7 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
                         <span>GỢI Ý MỨC 2: KỸ THUẬT &amp; CÚ PHÁP</span>
                       </div>
                       <p className="text-[#475569] dark:text-[#94A3B8]">
-                        {lesson.quiz.hints?.[1]?.text ||
+                        {lesson.quiz?.hints?.[1]?.text ||
                           "Đối chiếu các tham số, cờ giao thức hoặc hàm xử lý được minh họa trong phần Mã nguồn & Bản vá."}
                       </p>
                     </div>
@@ -768,59 +906,62 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
                     <div className="p-3 rounded-lg bg-[#FAF9F6] dark:bg-[#0B0E14] border border-emerald-200 dark:border-emerald-500/30 text-xs space-y-1 font-sans">
                       <div className="font-mono-tech font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5 text-[11px]">
                         <Target className="w-3.5 h-3.5" />
-                        <span>GỢI Ý MỨC 3: PHÂN TÍCH LỜI GIẢI</span>
+                        <span>GỢI Ý MỨC 3: NGUYÊN LÝ PHÒNG THỦ</span>
                       </div>
                       <p className="text-[#475569] dark:text-[#94A3B8]">
-                        {lesson.quiz.hints?.[2]?.text ||
-                          `Đáp án chính xác là phương án ${String.fromCharCode(
-                            65 + lesson.quiz.correct
-                          )} dựa trên nguyên lý phòng thủ chiều sâu.`}
+                        {lesson.quiz?.hints?.[2]?.text ||
+                          "Áp dụng nguyên lý Least Privilege, tách biệt dữ liệu với mã lệnh và kiểm soát chặt chẽ đầu vào ở phía server."}
                       </p>
                     </div>
                   )}
                 </div>
 
                 {/* Quiz Feedback After Submission */}
-                {quizSubmitted && (
+                {quizSubmitted && lastAttemptResult && (
                   <div className="mt-4 p-4 rounded-xl bg-[#FAF9F6] dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.08] text-xs space-y-3">
                     <div className="flex items-center justify-between font-mono-tech pb-2.5 border-b border-[#E5E2DC] dark:border-white/[0.08] flex-wrap gap-2">
                       <div className="flex items-center gap-2 font-semibold">
-                        {selectedOption === lesson.quiz.correct ? (
+                        {lastAttemptResult.lastScore >= 80 ? (
                           <>
                             <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                             <span className="text-emerald-700 dark:text-emerald-400">
-                              CHÍNH XÁC! PHÂN TÍCH ĐẠT CHUẨN (+50 XP)
+                              ĐẠT CHUẨN: {lastAttemptResult.lastScore}/100 ({lastAttemptResult.correctCount}/{lastAttemptResult.totalQuestions} câu đúng)
                             </span>
                           </>
                         ) : (
                           <>
                             <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400" />
                             <span className="text-rose-700 dark:text-rose-400">
-                              CHƯA ĐÚNG: BẠN CHỌN [{String.fromCharCode(65 + selectedOption)}] · ĐÁP ÁN ĐÚNG LÀ [
-                              {String.fromCharCode(65 + lesson.quiz.correct)}]
+                              CHƯA ĐẠT: {lastAttemptResult.lastScore}/100 ({lastAttemptResult.correctCount}/{lastAttemptResult.totalQuestions} câu đúng · Cần &gt;= 80/100)
                             </span>
                           </>
                         )}
                       </div>
-                      <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
-                          selectedOption === lesson.quiz.correct
-                            ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30"
-                            : "bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30"
-                        }`}
-                      >
-                        {selectedOption === lesson.quiz.correct ? "ĐẠT CHUẨN" : "CẦN ÔN LẠI"}
-                      </span>
+
+                      <div className="flex items-center gap-2">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold border bg-blue-50 dark:bg-blue-500/15 text-[#1D4ED8] dark:text-[#93C5FD] border-blue-200 dark:border-blue-500/30">
+                          CAO NHẤT: {lastAttemptResult.bestScore}/100
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
+                            lastAttemptResult.bestScore >= 80
+                              ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30"
+                              : "bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30"
+                          }`}
+                        >
+                          {lastAttemptResult.bestScore >= 80 ? "ĐẠT (>= 80)" : "CHƯA ĐẠT (< 80)"}
+                        </span>
+                      </div>
                     </div>
 
-                    {selectedOption !== lesson.quiz.correct && (
+                    {lastAttemptResult.lastScore < 80 && (
                       <div className="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-500/30 space-y-2">
                         <div className="flex items-center gap-2 font-mono-tech font-semibold text-amber-800 dark:text-amber-300 text-[11px]">
                           <BookOpen className="w-4 h-4" />
-                          <span>ÔN TẬP TRỌNG TÂM THEO LỖI GẶP PHẢI</span>
+                          <span>ÔN TẬP TRỌNG TÂM ĐỂ NÂNG ĐIỂM &gt;= 80/100</span>
                         </div>
                         <p className="text-[11px] leading-relaxed text-amber-900 dark:text-amber-200/90 font-sans">
-                          Bạn đã chọn phương án <strong>[{String.fromCharCode(65 + selectedOption)}]</strong>. Hãy đối chiếu lại phần lý thuyết, mô phỏng cơ chế và bản vá mã nguồn của bài <strong>{lesson.title}</strong>:
+                          Điểm lần này là <strong>{lastAttemptResult.lastScore}/100</strong>. Hãy xem lại giải thích từng câu ở trên hoặc đối chiếu phần lý thuyết, mô phỏng và bản vá của bài <strong>{lesson.title}</strong> rồi làm lại để đạt điểm cao nhất mới:
                         </p>
                         <div className="flex flex-wrap gap-2 pt-1 font-mono-tech text-[11px]">
                           <button
@@ -851,23 +992,6 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
                       </div>
                     )}
 
-                    <div className="p-3 rounded-lg bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] text-[#0F172A] dark:text-[#E2E8F0] leading-relaxed font-sans">
-                      <strong className="block mb-1 font-mono-tech text-[11px] uppercase tracking-wide text-[#1D4ED8] dark:text-[#38BDF8]">
-                        Phân tích học thuật:
-                      </strong>
-                      {lesson.quiz.explanation}
-                    </div>
-
-                    <div className="p-3 rounded-lg bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-500/25 space-y-1">
-                      <div className="flex items-center gap-2 font-mono-tech font-semibold text-emerald-700 dark:text-emerald-300 text-[11px]">
-                        <ShieldCheck className="w-4 h-4" />
-                        <span>HƯỚNG DẪN REMEDIATION &amp; PHÒNG NGỰ CHIỀU SÂU</span>
-                      </div>
-                      <p className="text-[11px] leading-relaxed text-[#475569] dark:text-[#94A3B8]">
-                        Áp dụng nguyên tắc Đặc quyền Tối thiểu (Least Privilege), kiểm soát nghiêm ngặt tại ranh giới tin cậy và tách biệt dữ liệu người dùng khỏi trình phân tích cú pháp.
-                      </p>
-                    </div>
-
                     <div className="p-2.5 rounded-lg bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] flex items-center justify-between text-[11px] font-mono-tech flex-wrap gap-2">
                       <span className="text-amber-700 dark:text-amber-300">
                         MITRE: <strong>{lesson.mitre}</strong>
@@ -884,14 +1008,18 @@ const secureResult = await enforceSecurityGuardrail(userInput, {
                       </button>
                     </div>
 
-                    <div className="pt-1">
+                    <div className="pt-1 flex items-center justify-between gap-2 flex-wrap">
                       <button
                         type="button"
                         onClick={handleResetQuiz}
-                        className="text-xs text-[#1D4ED8] dark:text-[#38BDF8] hover:underline font-mono-tech cursor-pointer"
+                        className="px-4 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] text-white font-semibold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                       >
-                        ← Làm lại câu hỏi
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        <span>Làm lại quiz (lấy điểm cao nhất)</span>
                       </button>
+                      <span className="text-[11px] font-mono-tech text-[#64748B] dark:text-[#94A3B8]">
+                        Cần đạt trung bình cả khóa &gt;= 95/100 để nhận chứng chỉ mới
+                      </span>
                     </div>
                   </div>
                 )}
@@ -958,6 +1086,7 @@ export function InteractiveLessonModal() {
     completedLessons,
     launchLessonLab,
     submitQuizAttempt,
+    quizResults,
   } = useLearningStore()
 
   const [searchParams] = useSearchParams()
@@ -999,6 +1128,7 @@ export function InteractiveLessonModal() {
         completedLessons={completedLessons}
         launchLessonLab={launchLessonLab}
         submitQuizAttempt={submitQuizAttempt}
+        quizResults={quizResults}
       />
     </div>,
     document.body

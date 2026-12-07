@@ -96,6 +96,44 @@ export const adminService = {
       return { success: false, error: parseApiError(err), statusCode: err.response?.status }
     }
   },
+
+  /**
+   * Get pending capstone submissions awaiting admin review
+   */
+  async getPendingCapstones() {
+    try {
+      const response = await api.get("/courses/capstone/pending")
+      return { success: true, data: response.data }
+    } catch (err) {
+      return { success: false, error: parseApiError(err), statusCode: err.response?.status }
+    }
+  },
+
+  /**
+   * Get capstone submissions, optionally filtered by status
+   */
+  async getCapstoneSubmissions(status) {
+    try {
+      const params =
+        status && status !== "ALL" && status !== "all" ? { status } : {}
+      const response = await api.get("/courses/capstone/submissions", { params })
+      return { success: true, data: response.data }
+    } catch (err) {
+      return { success: false, error: parseApiError(err), statusCode: err.response?.status }
+    }
+  },
+
+  /**
+   * Evaluate a capstone submission using the 4-criteria NIST Rubric
+   */
+  async evaluateCapstone(submissionId, payload) {
+    try {
+      const response = await api.post(`/courses/capstone/${submissionId}/evaluate`, payload)
+      return { success: true, data: response.data }
+    } catch (err) {
+      return { success: false, error: parseApiError(err), statusCode: err.response?.status }
+    }
+  },
 }
 
 export default adminService

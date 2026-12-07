@@ -83,6 +83,7 @@ const NAVIGATION_GROUPS = [
       { label: "Quản lý người dùng", icon: RiUserSettingsLine, path: "/admin/users" },
       { label: "Quản trị phòng Lab", icon: RiServerLine, path: "/admin/labs" },
       { label: "Quản trị khóa học", icon: RiFolderShield2Line, path: "/admin/courses" },
+      { label: "Đồ án chờ duyệt", icon: RiVerifiedBadgeLine, path: "/admin/capstones" },
       { label: "Nhật ký kiểm toán", icon: RiFileHistoryLine, path: "/admin/audit-logs" },
       { label: "Cấu hình quản trị", icon: RiSettings4Line, path: "/admin/settings" },
     ],
