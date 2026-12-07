@@ -30,9 +30,11 @@ function Workspace({ user, courseId }) {
       ])
       return { course, lessons, progress, enrolled }
     }
-    setError("")
     load().then(result => {
-      if (!controller.signal.aborted) setData(result)
+      if (!controller.signal.aborted) {
+        setError("")
+        setData(result)
+      }
     }).catch(err => {
       if (!controller.signal.aborted) setError(parseApiError(err))
     }).finally(() => {
