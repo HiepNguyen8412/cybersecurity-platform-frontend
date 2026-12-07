@@ -92,8 +92,12 @@ export function Register() {
       })
 
       if (result.success) {
-        const session = await login(cleanEmail, password, true)
-        navigate(session.success ? "/learning" : "/login", { replace: true })
+        try {
+          await login(cleanEmail, password, true)
+        } catch {
+          // Continue redirect even if auto-login threw
+        }
+        navigate("/", { replace: true })
       } else {
         setFormError(result.error || "Không thể hoàn tất đăng ký. Vui lòng kiểm tra lại thông tin.")
       }

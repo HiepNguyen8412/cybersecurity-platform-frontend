@@ -2,53 +2,58 @@ import { useState } from "react"
 import { Link } from "react-router-dom"
 import {
   Compass,
-  Shield,
   Globe,
   Lock,
   Key,
   ChevronRight,
   ArrowRight,
+  Terminal,
+  UserCheck,
+  Award,
+  BookOpen,
 } from "lucide-react"
-import { Badge } from "../../components/common"
+import { LearningPathTimeline } from "./components/LearningPathTimeline"
 
 const TRACKS_DATA = [
   {
     id: "soc-analyst",
-    title: "SOC Security Analyst Track",
-    role: "Defensive Security & Blue Team",
-    icon: Shield,
-    level: "Entry to Intermediate",
-    duration: "42 Hours Hands-on",
+    title: "Chuyên Viên Phân Tích SOC (Blue Team)",
+    role: "Phòng Thủ & Tác Chiến SOC",
+    nistRole: "NIST NICE: PR-CDA-001",
+    icon: UserCheck,
+    level: "Nhập Môn – Trung Cấp",
+    duration: "42 Giờ Thực Hành",
     labsCount: 24,
-    enrolledCount: "1,240 Analysts",
+    enrolledCount: "1,240 Nghiên Cứu Viên",
     certifications: ["CompTIA Security+", "CySA+", "BTL1"],
-    summary: "Master real-time threat detection, packet analysis, and enterprise incident triage in modern Security Operations Centers.",
+    summary:
+      "Làm chủ kỹ thuật phát hiện mối đe dọa thời gian thực, phân tích gói tin mạng, chuẩn hóa Syslog (RFC 5424) và ứng phó sự cố theo NIST SP 800-61.",
     stages: [
       {
         number: "01",
-        title: "Network Fundamentals & Traffic Forensics",
-        skills: ["TCP/IP", "Wireshark", "Packet Decoding", "ARP Spoofing"],
+        title: "Nền Tảng Mạng & Pháp Chứng Lưu Lượng",
+        skills: ["TCP/IP", "Wireshark", "Giải Mã Gói Tin", "Phòng Chống ARP Spoofing"],
         status: "completed",
         labs: 6,
       },
       {
         number: "02",
-        title: "Endpoint Telemetry & Sysmon Auditing",
-        skills: ["Windows Event Logs", "Linux Auth Logs", "Process Trees", "Volatility"],
+        title: "Thu Thập Telemetry Điểm Cuối & Kiểm Toán Sysmon",
+        skills: ["Windows Event Logs", "Linux Auth Logs", "Cây Tiến Trình", "Volatility 3"],
         status: "in-progress",
         labs: 7,
       },
       {
         number: "03",
-        title: "SIEM Operations & Suricata Rule Engineering",
-        skills: ["Splunk Query Language", "Suricata IDS", "Snort Signatures", "Alert Tuning"],
+        title: "Vận Hành SIEM & Kỹ Thuật Viết Luật Suricata / Sigma",
+        skills: ["Elastic / Splunk SPL", "Suricata IDS", "Chuẩn Sigma", "Tinh Chỉnh Cảnh Báo"],
         status: "locked",
         labs: 6,
       },
       {
         number: "04",
-        title: "Active Adversary Incident Response Capstone",
-        skills: ["MITRE ATT&CK Mapping", "Ransomware Triage", "Forensic Reporting"],
+        title: "Đồ Án Capstone: Ứng Cứu Sự Cố Tấn Công Thực Địa",
+        skills: ["Ánh Xạ MITRE ATT&CK", "Cách Ly Ransomware", "Báo Cáo Pháp Chứng"],
         status: "locked",
         labs: 5,
       },
@@ -56,41 +61,43 @@ const TRACKS_DATA = [
   },
   {
     id: "web-pentester",
-    title: "Web Penetration Tester Track",
-    role: "Offensive Security & Red Team",
+    title: "Chuyên Gia Đánh Giá & Kiểm Thử Xâm Nhập Web",
+    role: "Tấn Công & Đánh Giá Red Team",
+    nistRole: "NIST NICE: SP-TST-001",
     icon: Globe,
-    level: "Intermediate to Advanced",
-    duration: "38 Hours Hands-on",
+    level: "Trung Cấp – Nâng Cao",
+    duration: "38 Giờ Thực Hành",
     labsCount: 22,
-    enrolledCount: "980 Pentesters",
-    certifications: ["eJPT", "OSCP", "Burp Suite Certified"],
-    summary: "Learn to systematically discover, exploit, and remediate high-severity web vulnerabilities across modern distributed architectures.",
+    enrolledCount: "980 Kiểm Thử Viên",
+    certifications: ["eJPT", "OSCP", "OWASP ASVS"],
+    summary:
+      "Phương pháp luận chuẩn quốc tế để phát hiện, giải phẫu nguyên nhân gốc rễ và vá triệt để các lỗ hổng nghiêm trọng trên ứng dụng web và API phân tán.",
     stages: [
       {
         number: "01",
-        title: "Web Architecture & Reconnaissance",
-        skills: ["HTTP/2 & HTTP/3", "Burp Suite Pro", "Directory Bruteforcing", "Subdomain Takeover"],
+        title: "Kiến Trúc HTTP (RFC 9110) & Trinh Sát Bề Mặt",
+        skills: ["HTTP/2 & CORS", "Burp Suite Pro", "Quét Endpoint", "Subdomain Audit"],
         status: "completed",
         labs: 5,
       },
       {
         number: "02",
-        title: "OWASP Top 10 Core Exploitation",
-        skills: ["SQL Injection", "Stored/DOM XSS", "SSRF", "CSRF", "File Upload Bypass"],
+        title: "Khai Thác & Vá Lỗi Cốt Lõi OWASP Top 10",
+        skills: ["SQL Injection AST", "Stored/DOM XSS", "SSRF IMDS", "PreparedStatement"],
         status: "in-progress",
         labs: 8,
       },
       {
         number: "03",
-        title: "Authentication Flaws & Cryptographic Breaks",
-        skills: ["JWT Algorithm Confusion", "OAuth 2.0 Hijacking", "SAML Flaws", "IDOR"],
+        title: "Lỗ Hổng Xác Thực & Kiểm Toán Phân Quyền API",
+        skills: ["JWT Key Confusion", "OAuth 2.0", "SAML", "BOLA / IDOR"],
         status: "locked",
         labs: 5,
       },
       {
         number: "04",
-        title: "Real Enterprise Application Pentest Exam",
-        skills: ["Multi-Stage Exploitation", "Chained Zero-Days", "Executive Remediation Report"],
+        title: "Đồ Án Capstone: Đánh Giá Pentest Doanh Nghiệp",
+        skills: ["Chuỗi Khai Thác Đa Tầng", "Bản Vá Mã Nguồn", "Báo Cáo NIST Rubric"],
         status: "locked",
         labs: 4,
       },
@@ -98,41 +105,43 @@ const TRACKS_DATA = [
   },
   {
     id: "cloud-security",
-    title: "Cloud & DevSecOps Security Engineer",
-    role: "Infrastructure & Identity Defense",
+    title: "Kỹ Sư An Ninh Đám Mây & DevSecOps",
+    role: "Bảo Vệ Hạ Tầng & Danh Tính",
+    nistRole: "NIST NICE: DD-WDS-001",
     icon: Lock,
-    level: "Advanced",
-    duration: "35 Hours Hands-on",
+    level: "Nâng Cao",
+    duration: "35 Giờ Thực Hành",
     labsCount: 18,
-    enrolledCount: "640 Engineers",
+    enrolledCount: "640 Kỹ Sư",
     certifications: ["AWS Certified Security", "CCSP", "CKS"],
-    summary: "Harden multi-tenant cloud accounts, enforce zero-trust identity architectures, and secure containerized Kubernetes microservices.",
+    summary:
+      "Gia cố danh tính Cloud đa tài khoản, thiết lập kiến trúc Zero-Trust (NIST SP 800-207) và bảo mật cụm container Kubernetes khỏi kỹ thuật thoát cô lập.",
     stages: [
       {
         number: "01",
-        title: "Cloud IAM & Least-Privilege Governance",
-        skills: ["AWS STS", "IAM Boundary Auditing", "Metadata IMDSv2", "Policy Enforcement"],
+        title: "Quản Trị IAM Cloud & Nguyên Tắc Đặc Quyền Tối Thiểu",
+        skills: ["AWS STS", "IAM Permission Boundary", "IMDSv2", "SCP Policies"],
         status: "locked",
         labs: 5,
       },
       {
         number: "02",
-        title: "Kubernetes & Microservice Hardening",
-        skills: ["Pod Security Standards", "NetworkPolicies", "Falco Runtime", "Trivy Scanning"],
+        title: "Gia Cố Cụm Kubernetes & Vi Dịch Vụ",
+        skills: ["Pod Security Standards", "NetworkPolicies", "Falco Runtime", "Trivy Audit"],
         status: "locked",
         labs: 5,
       },
       {
         number: "03",
-        title: "Automated DevSecOps Pipeline CI/CD",
-        skills: ["SAST/DAST", "Secret Scanning", "OPA Gatekeeper", "Cosign Signature Verification"],
+        title: "Tự Động Hóa Pipeline DevSecOps CI/CD",
+        skills: ["SAST / DAST", "Secret Scanning", "OPA Gatekeeper", "Cosign Verification"],
         status: "locked",
         labs: 4,
       },
       {
         number: "04",
-        title: "Cloud Breach Simulation & Recovery",
-        skills: ["S3 Ransomware Response", "CloudTrail Forensics", "GuardDuty Automation"],
+        title: "Đồ Án Capstone: Điều Tra CloudTrail & Khôi Phục Cụm",
+        skills: ["Ứng Phó S3 Leak", "Pháp Chứng CloudTrail", "GuardDuty Automation"],
         status: "locked",
         labs: 4,
       },
@@ -140,41 +149,43 @@ const TRACKS_DATA = [
   },
   {
     id: "cryptography",
-    title: "Applied Cryptography & Protocol Defense",
-    role: "Cryptographic Engineering",
+    title: "Mật Mã Ứng Dụng & Phòng Thủ Giao Thức",
+    role: "Kỹ Thuật Mật Mã Học",
+    nistRole: "NIST NICE: SP-ARC-002",
     icon: Key,
-    level: "Foundation to Advanced",
-    duration: "26 Hours Hands-on",
+    level: "Cơ Bản – Chuyên Sâu",
+    duration: "26 Giờ Thực Hành",
     labsCount: 14,
-    enrolledCount: "420 Researchers",
-    certifications: ["GIAC Defending Cryptography", "NIST Standards"],
-    summary: "Implement and audit modern cryptographic primitives, inspect protocol handshakes, and prevent timing and side-channel leaks.",
+    enrolledCount: "420 Nhà Nghiên Cứu",
+    certifications: ["RFC 8446 TLS 1.3", "NIST FIPS 197", "PKI X.509"],
+    summary:
+      "Triển khai và kiểm toán các thuật toán mật mã hiện đại (AES-GCM, Argon2id, Ed25519), giải phẫu bắt tay TLS 1.3 và phòng chống tấn công kênh phụ.",
     stages: [
       {
         number: "01",
-        title: "Symmetric Ciphers & Block Modes",
-        skills: ["AES-GCM", "ChaCha20-Poly1305", "Padding Oracles", "IV Replay Flaws"],
+        title: "Mật Mã Đối Xứng & Chế Độ Mã Hóa Xác Thực AEAD",
+        skills: ["AES-256-GCM", "ChaCha20-Poly1305", "Padding Oracle", "Quản Lý IV/Nonce"],
         status: "locked",
         labs: 4,
       },
       {
         number: "02",
-        title: "Asymmetric Key Exchange & Signatures",
-        skills: ["RSA Parameter Hardening", "ECDH & Ed25519", "Certificates & X.509"],
+        title: "Mật Mã Bất Đối Xứng, Băm Argon2id & Chữ Ký Số",
+        skills: ["RSA PSS", "ECDH X25519 & Ed25519", "Chứng Thư X.509", "HMAC-SHA256"],
         status: "locked",
         labs: 4,
       },
       {
         number: "03",
-        title: "TLS 1.3 Protocol Analysis",
-        skills: ["Forward Secrecy", "Zero-RTT Replay Defense", "SNI Encrypted Client Hello"],
+        title: "Giải Phẫu Chuyên Sâu Giao Thức TLS 1.3 (RFC 8446)",
+        skills: ["Forward Secrecy", "HKDF Key Schedule", "Chống Replay 0-RTT", "ECH"],
         status: "locked",
         labs: 3,
       },
       {
         number: "04",
-        title: "Post-Quantum Cryptography Primitives",
-        skills: ["Kyber Lattice Key Exchange", "Dilithium Digital Signatures", "Quantum Resistance"],
+        title: "Đồ Án Capstone: Mật Mã Học Kháng Lượng Tử (PQC)",
+        skills: ["ML-KEM (Kyber)", "ML-DSA (Dilithium)", "Kiểm Toán PKI"],
         status: "locked",
         labs: 3,
       },
@@ -187,135 +198,173 @@ export function LearningPaths() {
   const activeTrack = TRACKS_DATA.find((t) => t.id === selectedTrackId) || TRACKS_DATA[0]
 
   return (
-    <div className="max-w-[1240px] mx-auto px-4 sm:px-6 pt-8 sm:pt-10 pb-8 sm:pb-10 space-y-10 animate-fade-in-up">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-10 animate-fade-in-up">
       {/* ====================================================================
-          1. HEADER & CAREER ROADMAP BRIEFING
+          §01. ACADEMIC ROADMAP MONOGRAPH HEADER
          ==================================================================== */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-slate-200/80">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-mono-tech font-bold">
-            <Compass className="h-3.5 w-3.5 text-blue-600" />
-            <span>STRUCTURED CAREER ROADMAPS</span>
+      <section className="rounded-2xl bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] p-6 sm:p-8 shadow-xs">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-3.5 max-w-2xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] text-[#475569] dark:text-[#94A3B8] text-[11px] font-mono-tech font-semibold uppercase tracking-[0.08em]">
+              <Compass className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-[#38BDF8]" />
+              <span>§01 // LỘ TRÌNH HỌC THUẬT &amp; KHUNG NĂNG LỰC NIST NICE</span>
+            </div>
+
+            <h1 className="font-serif-editorial text-3xl sm:text-4xl lg:text-[2.65rem] font-medium tracking-[-0.02em] leading-[1.15] text-[#0F172A] dark:text-[#F1F5F9]">
+              Lộ Trình Đào Tạo Chuyên Sâu &amp;{" "}
+              <em className="italic font-normal text-[#1D4ED8] dark:text-[#38BDF8]">
+                Chuẩn Hóa Nghề Nghiệp
+              </em>
+            </h1>
+
+            <p className="text-sm sm:text-[15px] text-[#475569] dark:text-[#94A3B8] leading-[1.7] font-sans">
+              Mỗi lộ trình được thiết kế theo thang năng lực Bloom và khung chuẩn NIST NICE, gắn kết trực tiếp với hệ thống giáo trình lý thuyết, phòng thí nghiệm Sandbox và đồ án bảo vệ Capstone.
+            </p>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 leading-tight">
-            Cybersecurity Learning Pathways
-          </h1>
+          {/* Academic Summary Strip */}
+          <div className="grid grid-cols-3 gap-3 p-4 rounded-xl bg-[#FAF9F6] dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.08] self-start lg:self-auto shrink-0 font-mono-tech">
+            <div className="px-2">
+              <span className="text-[#1D4ED8] dark:text-[#38BDF8] font-bold text-base block">
+                4 LỘ TRÌNH
+              </span>
+              <span className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
+                CHUYÊN NGÀNH
+              </span>
+            </div>
+            <div className="px-2 border-l border-[#E5E2DC] dark:border-white/[0.08]">
+              <span className="text-[#0F172A] dark:text-[#F1F5F9] font-bold text-base block">
+                78 LABS
+              </span>
+              <span className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
+                THỰC NGHIỆM
+              </span>
+            </div>
+            <div className="px-2 border-l border-[#E5E2DC] dark:border-white/[0.08]">
+              <span className="text-emerald-700 dark:text-emerald-400 font-bold text-base block">
+                NIST 80+
+              </span>
+              <span className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
+                CHUẨN CAPSTONE
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
 
-          <p className="text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">
-            Curated progressive tracks engineered to guide you from foundational principles to industry-recognized security roles.
-          </p>
+      {/* ====================================================================
+          §02. CAREER TRACK SELECTOR CARDS
+         ==================================================================== */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <span className="text-xs font-mono-tech font-semibold uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]">
+            §02 // CHỌN CHUYÊN NGÀNH NGHIÊN CỨU
+          </span>
+          <span className="text-xs font-mono-tech text-[#64748B] dark:text-[#94A3B8]">
+            Bấm vào từng thẻ để khảo sát chi tiết 4 chặng đào tạo
+          </span>
         </div>
 
-        {/* Career Stats Pill */}
-        <div className="flex items-center gap-4 font-mono-tech text-xs text-slate-600 p-3.5 rounded-2xl cyber-card bg-white/95 self-start md:self-auto">
-          <div>
-            <span className="text-blue-600 font-extrabold text-base block">4 TRACKS</span>
-            <span className="text-[10px] text-slate-400">PRACTITIONER CURRICULUM</span>
-          </div>
-          <div className="h-7 w-px bg-slate-200" />
-          <div>
-            <span className="text-emerald-600 font-extrabold text-base block">100%</span>
-            <span className="text-[10px] text-slate-400">HANDS-ON LAB COVERAGE</span>
-          </div>
-        </div>
-      </div>
+        <div
+          role="tablist"
+          aria-label="Chọn lộ trình chuyên ngành"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+        >
+          {TRACKS_DATA.map((track) => {
+            const Icon = track.icon
+            const isSelected = selectedTrackId === track.id
 
-      {/* ====================================================================
-          2. CAREER TRACK SELECTOR CARDS (Top Horizontal Grid)
-         ==================================================================== */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {TRACKS_DATA.map((track) => {
-          const Icon = track.icon
-          const isSelected = selectedTrackId === track.id
+            return (
+              <button
+                key={track.id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => setSelectedTrackId(track.id)}
+                className={`text-left p-5 rounded-xl border transition-colors cursor-pointer flex flex-col justify-between ${
+                  isSelected
+                    ? "bg-blue-50/70 dark:bg-blue-500/10 border-[#1D4ED8] dark:border-[#3B82F6] shadow-xs"
+                    : "bg-white dark:bg-[#121722] hover:bg-[#F3F1EC] dark:hover:bg-[#161C2A] border-[#E5E2DC] dark:border-white/[0.08]"
+                }`}
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div
+                      className={`flex h-10 w-10 items-center justify-center rounded-lg border transition-colors ${
+                        isSelected
+                          ? "bg-[#1D4ED8] dark:bg-[#3B82F6] text-white border-[#1D4ED8] dark:border-[#3B82F6]"
+                          : "bg-[#F3F1EC] dark:bg-[#161C2A] text-[#1D4ED8] dark:text-[#38BDF8] border-[#E5E2DC] dark:border-white/[0.08]"
+                      }`}
+                    >
+                      <Icon className="h-5 w-5" strokeWidth={1.75} />
+                    </div>
 
-          return (
-            <button
-              key={track.id}
-              type="button"
-              onClick={() => setSelectedTrackId(track.id)}
-              className={`text-left p-5 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col justify-between ${
-                isSelected
-                  ? "bg-gradient-to-br from-blue-50/90 via-white to-blue-50/40 border-blue-400 shadow-md shadow-blue-500/10 ring-2 ring-blue-500/20"
-                  : "cyber-card hover:border-slate-300"
-              }`}
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <div
-                    className={`flex h-10 w-10 items-center justify-center rounded-xl transition-colors ${
-                      isSelected
-                        ? "bg-blue-600 text-white shadow-sm shadow-blue-500/30"
-                        : "bg-blue-50 text-blue-600 border border-blue-100"
-                    }`}
-                  >
-                    <Icon className="h-5 w-5 stroke-[2.2]" />
+                    <span className="text-[10px] font-mono-tech font-medium text-[#475569] dark:text-[#94A3B8] bg-[#FAF9F6] dark:bg-[#0B0E14] px-2 py-0.5 rounded border border-[#E5E2DC] dark:border-white/[0.08] whitespace-nowrap">
+                      {track.nistRole}
+                    </span>
                   </div>
 
-                  <span className="text-[10px] font-mono-tech font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
-                    {track.level.split(" ")[0]}
-                  </span>
+                  <div>
+                    <h2 className="font-serif-editorial text-base font-medium text-[#0F172A] dark:text-[#F1F5F9] leading-snug">
+                      {track.title}
+                    </h2>
+                    <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] font-mono-tech mt-1">
+                      {track.role}
+                    </p>
+                  </div>
                 </div>
 
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900 leading-snug">
-                    {track.title}
-                  </h3>
-                  <p className="text-[11px] text-slate-500 font-mono-tech mt-0.5">
-                    {track.role}
-                  </p>
+                <div className="mt-4 pt-3 border-t border-[#EFEDE7] dark:border-white/[0.06] flex items-center justify-between text-[11px] font-mono-tech text-[#475569] dark:text-[#94A3B8]">
+                  <span>{track.duration}</span>
+                  {isSelected && (
+                    <span className="text-[#1D4ED8] dark:text-[#38BDF8] font-semibold inline-flex items-center gap-0.5 whitespace-nowrap">
+                      <span>Đang xem</span>
+                      <ChevronRight className="h-3 w-3" />
+                    </span>
+                  )}
                 </div>
-              </div>
-
-              <div className="mt-4 pt-3 border-t border-slate-100/80 flex items-center justify-between text-[11px] font-mono-tech text-slate-400">
-                <span>{track.duration}</span>
-                {isSelected && (
-                  <span className="text-blue-600 font-bold flex items-center gap-0.5">
-                    <span>Active</span>
-                    <ChevronRight className="h-3 w-3" />
-                  </span>
-                )}
-              </div>
-            </button>
-          )
-        })}
-      </div>
+              </button>
+            )
+          })}
+        </div>
+      </section>
 
       {/* ====================================================================
-          3. ACTIVE TRACK DEEP-DIVE & PROGRESSION STAGES
+          §03. ACTIVE TRACK DEEP-DIVE & PROGRESSION STAGES
          ==================================================================== */}
-      <div className="cyber-card p-6 sm:p-8 rounded-3xl border border-blue-200 bg-white/95 shadow-xl space-y-8">
-        {/* Active Track Top Banner */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-slate-100">
-          <div className="space-y-2">
+      <section className="p-6 sm:p-8 rounded-2xl border border-[#E5E2DC] dark:border-white/[0.08] bg-white dark:bg-[#121722] shadow-xs space-y-8">
+        {/* Active Track Header */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-[#EFEDE7] dark:border-white/[0.06]">
+          <div className="space-y-2.5">
             <div className="flex items-center gap-2 flex-wrap">
-              <Badge variant="cyber" size="sm">
-                SELECTED ROADMAP
-              </Badge>
-              <span className="text-xs font-mono-tech text-slate-500">
-                {activeTrack.duration} &bull; {activeTrack.labsCount} Sandbox Labs
+              <span className="px-2.5 py-0.5 rounded font-mono-tech text-xs font-semibold bg-blue-50 dark:bg-blue-500/12 text-[#1D4ED8] dark:text-[#93C5FD] border border-blue-200 dark:border-blue-500/25">
+                §03 // LỘ TRÌNH ĐANG CHỌN
+              </span>
+              <span className="text-xs font-mono-tech text-[#475569] dark:text-[#94A3B8]">
+                {activeTrack.duration} · {activeTrack.labsCount} Phòng Lab · {activeTrack.level}
               </span>
             </div>
 
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+            <h2 className="font-serif-editorial text-2xl sm:text-3xl font-medium text-[#0F172A] dark:text-[#F1F5F9] tracking-tight">
               {activeTrack.title}
             </h2>
 
-            <p className="text-xs sm:text-sm text-slate-600 max-w-3xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] max-w-3xl leading-relaxed font-sans">
               {activeTrack.summary}
             </p>
           </div>
 
-          {/* Industry Certifications Mapped */}
-          <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200 space-y-2 shrink-0 font-mono-tech">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-              ALIGNED CERTIFICATIONS
+          {/* Target Certifications Mapped */}
+          <div className="p-4 rounded-xl bg-[#FAF9F6] dark:bg-[#0B0E14] border border-[#E5E2DC] dark:border-white/[0.08] space-y-2 shrink-0 font-mono-tech">
+            <span className="text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8] uppercase tracking-wider flex items-center gap-1.5">
+              <Award className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#38BDF8]" />
+              <span>Chứng Chỉ &amp; Chuẩn Tham Chiếu</span>
             </span>
             <div className="flex flex-wrap gap-1.5">
               {activeTrack.certifications.map((cert) => (
                 <span
                   key={cert}
-                  className="text-xs font-bold px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-blue-700 shadow-2xs"
+                  className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white dark:bg-[#121722] border border-[#E5E2DC] dark:border-white/[0.08] text-[#1D4ED8] dark:text-[#93C5FD] whitespace-nowrap"
                 >
                   {cert}
                 </span>
@@ -324,14 +373,18 @@ export function LearningPaths() {
           </div>
         </div>
 
-        {/* 4 Progressive Milestones */}
+        {/* Visual Timeline */}
+        <LearningPathTimeline path={activeTrack} />
+
+        {/* 4 Progressive Milestones Grid */}
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-slate-900 font-mono-tech uppercase tracking-wider">
-              CURRICULUM MILESTONES & STAGES
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <h3 className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8] font-mono-tech uppercase tracking-wider flex items-center gap-2">
+              <Compass className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8]" />
+              <span>CÁC CHẶNG ĐÀO TẠO &amp; CHUYÊN ĐỀ ({activeTrack.stages.length} CHẶNG)</span>
             </h3>
-            <span className="text-xs font-mono-tech text-slate-400">
-              Structured progressive advancement
+            <span className="text-xs font-mono-tech text-[#64748B] dark:text-[#94A3B8]">
+              Kiến thức lũy tiến gắn liền bài thực nghiệm
             </span>
           </div>
 
@@ -339,28 +392,32 @@ export function LearningPaths() {
             {activeTrack.stages.map((stage) => (
               <div
                 key={stage.number}
-                className="p-5 rounded-2xl border border-slate-200/90 bg-white/80 hover:border-blue-300 transition-all flex flex-col justify-between group space-y-4"
+                className="p-5 rounded-xl border border-[#E5E2DC] dark:border-white/[0.08] bg-[#FAF9F6] dark:bg-[#0B0E14] hover:border-[#D0CCC3] dark:hover:border-white/[0.16] transition-colors flex flex-col justify-between group space-y-4"
               >
                 <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xl font-black font-mono-tech text-blue-600">
-                      STAGE {stage.number}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-base font-bold font-mono-tech text-[#1D4ED8] dark:text-[#38BDF8]">
+                      CHẶNG {stage.number}
                     </span>
 
                     <span
-                      className={`text-[10px] font-mono-tech font-bold px-2 py-0.5 rounded ${
+                      className={`text-[10px] font-mono-tech font-semibold px-2 py-0.5 rounded border whitespace-nowrap ${
                         stage.status === "completed"
-                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                          ? "bg-emerald-50 dark:bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/25"
                           : stage.status === "in-progress"
-                          ? "bg-blue-50 text-blue-700 border border-blue-200"
-                          : "bg-slate-100 text-slate-500"
+                          ? "bg-blue-50 dark:bg-blue-500/12 text-[#1D4ED8] dark:text-[#93C5FD] border-blue-200 dark:border-blue-500/25"
+                          : "bg-white dark:bg-[#121722] text-[#64748B] dark:text-[#94A3B8] border-[#E5E2DC] dark:border-white/[0.08]"
                       }`}
                     >
-                      {stage.status.toUpperCase()}
+                      {stage.status === "completed"
+                        ? "ĐÃ HOÀN THÀNH"
+                        : stage.status === "in-progress"
+                        ? "ĐANG HỌC"
+                        : "CHƯA MỞ KHÓA"}
                     </span>
                   </div>
 
-                  <h4 className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
+                  <h4 className="font-serif-editorial text-base font-medium text-[#0F172A] dark:text-[#F1F5F9] group-hover:text-[#1D4ED8] dark:group-hover:text-[#38BDF8] transition-colors">
                     {stage.title}
                   </h4>
 
@@ -368,7 +425,7 @@ export function LearningPaths() {
                     {stage.skills.map((skill) => (
                       <span
                         key={skill}
-                        className="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-slate-50 text-slate-600 border border-slate-200/60"
+                        className="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-white dark:bg-[#121722] text-[#475569] dark:text-[#94A3B8] border border-[#E5E2DC] dark:border-white/[0.08]"
                       >
                         {skill}
                       </span>
@@ -376,13 +433,13 @@ export function LearningPaths() {
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-mono-tech text-slate-500">
-                  <span>{stage.labs} Hands-on Sandbox Labs</span>
+                <div className="pt-3 border-t border-[#E5E2DC] dark:border-white/[0.08] flex items-center justify-between text-xs font-mono-tech text-[#475569] dark:text-[#94A3B8]">
+                  <span>{stage.labs} Bài Lab Thực Hành</span>
                   <Link
-                    to="/labs"
-                    className="text-blue-600 font-bold hover:text-blue-700 inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform"
+                    to="/learning"
+                    className="text-[#1D4ED8] dark:text-[#38BDF8] font-semibold hover:underline inline-flex items-center gap-1"
                   >
-                    <span>Practice Stage</span>
+                    <span>Vào Học Chặng Này</span>
                     <ArrowRight className="h-3 w-3" />
                   </Link>
                 </div>
@@ -391,25 +448,36 @@ export function LearningPaths() {
           </div>
         </div>
 
-        {/* Bottom Track CTA Bar */}
-        <div className="p-6 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-700 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-md">
+        {/* Bottom Track CTA Bar (Cleanly adapted for Editorial Light & Obsidian Dark) */}
+        <div className="p-6 rounded-xl bg-[#F3F1EC] dark:bg-[#161C2A] border border-[#E5E2DC] dark:border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <h4 className="text-base font-bold">
-              Ready to pursue the {activeTrack.title}?
+            <h4 className="font-serif-editorial text-lg font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+              Bắt đầu lộ trình {activeTrack.title}
             </h4>
-            <p className="text-xs text-blue-100">
-              Enroll into the guided roadmap to unlock automated checkpoint validation and milestone badges.
+            <p className="text-xs text-[#475569] dark:text-[#94A3B8] font-sans leading-relaxed">
+              Mở giáo trình chi tiết để tiếp cận bài giảng lý thuyết, mô phỏng cơ chế và bảo vệ đồ án Capstone.
             </p>
           </div>
 
-          <Link
-            to="/dashboard"
-            className="btn-cyber-interactive px-5 py-2.5 rounded-xl bg-white text-blue-700 font-bold text-xs shrink-0 cursor-pointer shadow-md hover:bg-blue-50"
-          >
-            Start Track Now
-          </Link>
+          <div className="flex items-center gap-2.5 flex-wrap shrink-0">
+            <Link
+              to="/labs"
+              className="px-4 py-2.5 rounded-lg bg-white hover:bg-[#FAF9F6] dark:bg-[#121722] dark:hover:bg-[#1B2335] text-[#0F172A] dark:text-[#F1F5F9] font-mono-tech font-medium text-xs border border-[#E5E2DC] dark:border-white/[0.08] transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <Terminal className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#38BDF8]" />
+              <span>Phòng Thí Nghiệm</span>
+            </Link>
+
+            <Link
+              to="/learning"
+              className="px-4 py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] text-white font-semibold text-xs transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>Mở Giáo Trình Học Phần</span>
+            </Link>
+          </div>
         </div>
-      </div>
+      </section>
     </div>
   )
 }
