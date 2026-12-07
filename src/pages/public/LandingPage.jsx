@@ -1,4 +1,5 @@
 import { certificateVerificationPath } from "../../utils/certificateUrl"
+import { SAMPLE_CERT_CODES } from "../../data/sampleCertificateCodes"
 import { useState, useMemo, useEffect, useRef } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import {
@@ -377,11 +378,6 @@ const STACK_SLOTS = [
     overflowVal: "0x4141414141414141",
     role: "Địa chỉ lệnh kế tiếp khi hàm kết thúc thực thi",
   },
-]
-
-const SAMPLE_CERT_CODES = [
-  "CP-2026-WEB-8F4C3E19",
-  "CP-2026-SOC-4A91D20B",
 ]
 
 export function LandingPage() {

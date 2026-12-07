@@ -30,6 +30,7 @@ jobs:
       - name: Build for the Pages URL
         env:
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          LEGACY_CERTIFICATE_CODES: ${{ vars.LEGACY_CERTIFICATE_CODES }}
           VITE_API_URL: ${{ vars.VITE_API_URL }}
           VITE_USE_MOCK: 'false'
         run: |

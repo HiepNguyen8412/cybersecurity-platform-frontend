@@ -9,6 +9,8 @@
 
 Trang mặc định của repo là `https://hiepnguyen8412.github.io/cybersecurity-platform-frontend/`. Workflow tạo tệp HTML cho các đường dẫn cố định trong `AppRoutes.jsx` để các link như `/login` và `/reset-password?token=…` trả HTTP 200 khi mở trực tiếp. Link chia sẻ chứng chỉ dùng `/verify?code=…`. Các đường dẫn khác được xử lý qua `404.html`.
 
+Để giữ link cũ `/verify/<mã>`, bản build xuất một tệp HTML cho mỗi mã mẫu công khai và mỗi mã trong repository variable `LEGACY_CERTIFICATE_CODES`. Khi bổ sung mã đã chia sẻ, phân cách các mã bằng dấu phẩy hoặc xuống dòng rồi chạy lại workflow Pages. Cả hai dạng link đều tra cứu qua API tại thời điểm mở.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

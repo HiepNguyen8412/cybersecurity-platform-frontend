@@ -1,0 +1,4 @@
+export const SAMPLE_CERT_CODES = [
+  "CP-2026-WEB-8F4C3E19",
+  "CP-2026-SOC-4A91D20B",
+]
