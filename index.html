@@ -3,20 +3,21 @@
 
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+  <link rel="stylesheet" href="%BASE_URL%ui/fonts.css" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="description"
     content="CyberPath — Học viện nghiên cứu an ninh mạng học thuật và phòng thí nghiệm thực hành cô lập." />
-  <meta name="theme-color" content="#FAF9F6" />
+  <meta name="theme-color" content="#1a1c23" />
   <title>CyberPath — Học Viện An Ninh Mạng &amp; Phòng Thí Nghiệm Thực Hành</title>
 
-  <!-- Instant 2-Theme Resolver: Editorial Light (default) & Deep Obsidian Dark -->
+  <!-- Instant 2-Theme Resolver: Pentest_security Dark (default) & Light -->
   <script>
     (function () {
       try {
         var rawTheme = localStorage.getItem("cyber_theme");
-        var savedTheme = rawTheme === "dark" || rawTheme === "cyberpunk" ? "dark" : "light";
+        var savedTheme = rawTheme === "light" ? "light" : "dark";
         if (rawTheme === "cyberpunk") {
           localStorage.setItem("cyber_theme", "dark");
         }
@@ -33,7 +34,7 @@
         }
         var themeColorMeta = document.querySelector('meta[name="theme-color"]');
         if (themeColorMeta) {
-          themeColorMeta.setAttribute("content", savedTheme === "dark" ? "#0B0E14" : "#FAF9F6");
+          themeColorMeta.setAttribute("content", savedTheme === "dark" ? "#1a1c23" : "#ffffff");
         }
       } catch (e) { }
     })();
@@ -41,24 +42,24 @@
 
   <style>
     /* ==========================================================================
-       Academic Research Atelier Preloader (Editorial Light & Deep Obsidian Dark)
+       Preloader aligned with Pentest_security (Light #ffffff & Dark #1a1c23)
        ========================================================================== */
     body {
-      background-color: #FAF9F6;
-      color: #0F172A;
+      background-color: #ffffff;
+      color: #21232c;
     }
 
     .dark body,
     [data-theme="dark"] body {
-      background-color: #0B0E14;
-      color: #F1F5F9;
+      background-color: #1a1c23;
+      color: #dcdfe8;
     }
 
     .app-preloader-overlay {
       position: fixed;
       inset: 0;
-      background: #FAF9F6;
-      color: #0F172A;
+      background: #ffffff;
+      color: #21232c;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -73,8 +74,8 @@
 
     .dark .app-preloader-overlay,
     [data-theme="dark"] .app-preloader-overlay {
-      background: #0B0E14;
-      color: #F1F5F9;
+      background: #1a1c23;
+      color: #dcdfe8;
     }
 
     .app-preloader-overlay.is-exiting {
@@ -102,13 +103,13 @@
     .app-preloader-bar-fill {
       height: 100%;
       width: 0%;
-      background: #1D4ED8;
+      background: #0066ff;
       transition: width 0.18s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .dark .app-preloader-bar-fill,
     [data-theme="dark"] .app-preloader-bar-fill {
-      background: #3B82F6;
+      background: #4d94ff;
     }
 
     .app-preloader-content {
@@ -125,9 +126,9 @@
       width: 44px;
       height: 44px;
       border-radius: 12px;
-      background: #FFFFFF;
-      border: 1px solid #E5E2DC;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      background: #ffffff;
+      border: 1px solid rgba(13, 14, 18, 0.12);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -136,15 +137,15 @@
 
     .dark .app-preloader-icon-box,
     [data-theme="dark"] .app-preloader-icon-box {
-      background: #121722;
-      border-color: rgba(255, 255, 255, 0.09);
+      background: #1e2029;
+      border-color: #2a2d39;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
     }
 
     .app-preloader-icon {
       width: 20px;
       height: 20px;
-      stroke: #1D4ED8;
+      stroke: #0066ff;
       fill: none;
       stroke-width: 1.6;
       stroke-linecap: round;
@@ -153,37 +154,37 @@
 
     .dark .app-preloader-icon,
     [data-theme="dark"] .app-preloader-icon {
-      stroke: #3B82F6;
+      stroke: #4d94ff;
     }
 
     .app-preloader-title {
-      font-family: var(--font-serif, Georgia, serif);
+      font-family: var(--font-sans, "Inter", system-ui, sans-serif);
       font-size: 1.25rem;
-      font-weight: 600;
-      color: #0F172A;
-      letter-spacing: -0.01em;
+      font-weight: 700;
+      color: #21232c;
+      letter-spacing: -0.025em;
       margin-bottom: 0.25rem;
     }
 
     .dark .app-preloader-title,
     [data-theme="dark"] .app-preloader-title {
-      color: #F1F5F9;
+      color: #dcdfe8;
     }
 
     .app-preloader-status {
       font-size: 0.75rem;
-      color: #64748B;
+      color: #68708f;
       letter-spacing: 0.01em;
     }
 
     .dark .app-preloader-status,
     [data-theme="dark"] .app-preloader-status {
-      color: #94A3B8;
+      color: #8a8fa8;
     }
   </style>
 </head>
 
-<body class="bg-[#FAF9F6] text-[#0F172A] dark:bg-[#0B0E14] dark:text-[#F1F5F9] antialiased selection:bg-blue-600/15 selection:text-blue-700 dark:selection:bg-blue-500/25 dark:selection:text-blue-300">
+<body class="bg-[#ffffff] text-[#21232c] dark:bg-[#1a1c23] dark:text-[#dcdfe8] antialiased selection:bg-[#0066ff]/15 selection:text-[#0066ff] dark:selection:bg-[#4d94ff]/25 dark:selection:text-[#4d94ff]">
   <!-- Minimalist Initial Preloader -->
   <div id="cyber-app-preloader" class="app-preloader-overlay" aria-live="polite">
     <div class="app-preloader-bar">

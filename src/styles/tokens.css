@@ -1,148 +1,237 @@
 /**
- * Design Tokens - CyberPath v2 ("Academic Research Atelier")
+ * Design Tokens - Aligned 1:1 with Pentest_security Theme System
  *
- * 2-THEME ARCHITECTURE ONLY:
- * 1. :root / .light / [data-theme="light"] -> Editorial Light (Warm Archival Paper #FAF9F6, Cobalt #1D4ED8)
- * 2. .dark / [data-theme="dark"]          -> Deep Obsidian Lab Dark (#0B0E14, Surface #121722, Azure #3B82F6)
+ * 2-THEME ARCHITECTURE:
+ * 1. :root / .light / [data-theme="light"] -> Crisp Light (#ffffff, Border #0d0e121f, Text #21232c, Accent #0066ff)
+ * 2. .dark / [data-theme="dark"]          -> Obsidian Dark (#1a1c23, Surface #1e2029, Surface-2 #23252f, Border #2a2d39, Text #dcdfe8, Accent #4d94ff)
  */
 
 :root,
 .light,
 [data-theme="light"] {
-  /* ==========================================================================
-     LIGHT MODE: Editorial Light (Warm Archival Paper & Deep Slate Ink)
-     ========================================================================== */
-  --bg-canvas: #FAF9F6;
-  --bg-surface: #FFFFFF;
-  --bg-surface-hover: #F3F1EC;
-  --bg-surface-active: #ECE9E2;
-  --bg-subtle: #F3F1EC;
-  --bg-muted: #ECE9E2;
+  color-scheme: light;
 
-  /* Borders: Hairline Warm Archival Slate */
-  --border-subtle: #EFEDE7;
-  --border-default: #E5E2DC;
-  --border-strong: #D0CCC3;
-  --border-focus: #1D4ED8;
+  /* Native Pentest_security Tokens (--t-*) */
+  --t-bg: #ffffff;
+  --t-surface: #ffffff;
+  --t-surface-1: #ffffff;
+  --t-surface-2: #f6f7f8;
+  --t-surface-3: #f6f7f8;
+  --t-hover: rgba(108, 115, 147, 0.08);
+  --t-selected: #e0edff;
+  --t-border: rgba(13, 14, 18, 0.12);
+  --t-border-strong: #c4c7d4;
+  --t-text: #21232c;
+  --t-text-1: #21232c;
+  --t-text-2: #21232c;
+  --t-text-3: #68708f;
+  --t-accent: #0066ff;
+  --t-accent-hover: #005ce6;
+  --t-accent-bg: #edf3ff;
+  --t-chip: #dce7ff;
+  --t-crit: #c91a03;
+  --t-crit-fill: #fc4d36;
+  --t-warn: #9a6200;
+  --t-warn-fill: #ffa100;
+  --t-ok: #367d1c;
+  --t-ok-fill: #50bc29;
+  --t-purple: #9524db;
+  --t-checking: #14b8a6;
+  --t-info: #0066ff;
+  --t-on-accent: #ffffff;
+  --t-info-bg: color-mix(in srgb, var(--t-info) 12%, transparent);
+  --t-ok-bg: color-mix(in srgb, var(--t-ok) 15%, transparent);
+  --t-warn-bg: color-mix(in srgb, var(--t-warn) 15%, transparent);
+  --t-crit-bg: color-mix(in srgb, var(--t-crit) 12%, transparent);
+  --t-purple-bg: color-mix(in srgb, var(--t-purple) 15%, transparent);
+  --t-chart-1: #3b82f6;
+  --t-chart-2: #1d4ed8;
+  --t-chart-3: #10b981;
+  --t-chart-4: #047857;
+  --t-overlay: rgba(0, 0, 0, 0.6);
+  --t-overlay-strong: rgba(0, 0, 0, 0.55);
+  --t-shadow: rgba(0, 0, 0, 0.04);
+  --t-terminal-bg: #f6f7f8;
+  --t-terminal-text: #21232c;
+  --t-terminal-cursor: #0066ff;
+  --t-terminal-selection: #e0edff;
+  --t-log-bg: #f6f7f8;
+  --t-log-text: #21232c;
+  --t-log-muted: #6c7393;
 
-  /* Typography: Crisp Deep Ink with Scholarly Readability */
-  --text-primary: #0F172A;
-  --text-secondary: #475569;
-  --text-muted: #64748B;
-  --text-disabled: #94A3B8;
-  --text-inverse: #FFFFFF;
+  /* Mapped Semantic Tokens */
+  --bg-canvas: var(--t-bg);
+  --bg-surface: var(--t-surface);
+  --bg-surface-hover: var(--t-hover);
+  --bg-surface-active: var(--t-selected);
+  --bg-subtle: var(--t-surface-2);
+  --bg-muted: var(--t-surface-2);
 
-  /* Primary Brand: Academic Cobalt */
-  --primary-50: #EFF6FF;
-  --primary-100: #DBEAFE;
-  --primary-200: #BFDBFE;
-  --primary-500: #2563EB;
-  --primary-600: #1D4ED8;
-  --primary-700: #1E40AF;
-  --primary-surface: #EFF6FF;
-  --primary-border: #BFDBFE;
-  --primary-text: #1D4ED8;
+  --border-subtle: rgba(13, 14, 18, 0.07);
+  --border-default: var(--t-border);
+  --border-strong: var(--t-border-strong);
+  --border-focus: var(--t-accent);
 
-  /* Semantic Status Signals */
-  --success-50: #ECFDF5;
-  --success-500: #10B981;
-  --success-600: #059669;
-  --warning-50: #FFFBEB;
-  --warning-500: #F59E0B;
-  --danger-50: #FFF1F2;
-  --danger-500: #E11D48;
-  --info-50: #F0F9FF;
-  --info-500: #0284C7;
+  --text-primary: var(--t-text);
+  --text-secondary: var(--t-text-2);
+  --text-muted: var(--t-text-3);
+  --text-disabled: #9ca3af;
+  --text-inverse: #ffffff;
 
-  /* Elevation Shadows (Restrained Paper Layering) */
-  --shadow-xs: 0 1px 2px 0 rgb(15 23 42 / 0.03);
-  --shadow-sm: 0 1px 3px 0 rgb(15 23 42 / 0.05), 0 1px 2px -1px rgb(15 23 42 / 0.03);
-  --shadow-md: 0 4px 12px -2px rgb(15 23 42 / 0.06), 0 2px 4px -2px rgb(15 23 42 / 0.03);
-  --shadow-lg: 0 10px 24px -4px rgb(15 23 42 / 0.08), 0 4px 6px -4px rgb(15 23 42 / 0.03);
-  --shadow-xl: 0 20px 36px -6px rgb(15 23 42 / 0.1), 0 6px 12px -4px rgb(15 23 42 / 0.04);
-  --shadow-dropdown: 0 12px 28px -4px rgb(15 23 42 / 0.1), 0 4px 8px -2px rgb(15 23 42 / 0.04);
-  --shadow-modal: 0 24px 48px -12px rgb(15 23 42 / 0.18);
-  --card-elevated-shadow: 0 6px 20px -4px rgba(15, 23, 42, 0.06);
+  --primary-50: #edf3ff;
+  --primary-100: #dce7ff;
+  --primary-200: #bfdbfe;
+  --primary-500: #0066ff;
+  --primary-600: #0066ff;
+  --primary-700: #005ce6;
+  --primary-surface: var(--t-accent-bg);
+  --primary-border: #bfd6ff;
+  --primary-text: var(--t-accent);
+
+  --success-50: #ecfdf5;
+  --success-500: #50bc29;
+  --success-600: #367d1c;
+  --warning-50: #fffbeb;
+  --warning-500: #ffa100;
+  --danger-50: #fff1f2;
+  --danger-500: #c91a03;
+  --info-50: #edf3ff;
+  --info-500: #0066ff;
+
+  /* Elevation Shadows */
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.03);
+  --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.06), 0 2px 4px -2px rgba(0, 0, 0, 0.03);
+  --shadow-lg: 0 10px 24px -4px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.03);
+  --shadow-xl: 0 20px 36px -6px rgba(0, 0, 0, 0.1), 0 6px 12px -4px rgba(0, 0, 0, 0.04);
+  --shadow-dropdown: 0 12px 28px -4px rgba(0, 0, 0, 0.1), 0 4px 8px -2px rgba(0, 0, 0, 0.04);
+  --shadow-modal: 0 24px 48px -12px rgba(0, 0, 0, 0.18);
+  --card-elevated-shadow: 0 6px 20px -4px rgba(0, 0, 0, 0.06);
   --specular-top-rim: inset 0 1px 0 0 rgba(255, 255, 255, 0.85);
 
   /* Border Radii */
-  --radius-xs: 0.25rem;
-  --radius-sm: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
-  --radius-2xl: 1.25rem;
+  --radius-xs: 0.125rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
   --radius-full: 9999px;
 
-  /* Typography Families */
-  --font-serif: 'Lora Variable', Georgia, serif;
-  --font-heading: var(--font-serif);
-  --font-sans: 'Source Sans 3 Variable', 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', Consolas, Menlo, monospace;
+  /* Typography Families (Exact Pentest_security: Inter + JetBrains Mono) */
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: var(--font-sans);
+  --font-heading: var(--font-sans);
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
-  /* Accent Aliases */
-  --cyber-blue-primary: #1D4ED8;
-  --cyber-cyan: #0284C7;
-  --cyber-emerald: #059669;
+  --cyber-blue-primary: #0066ff;
+  --cyber-cyan: #14b8a6;
+  --cyber-emerald: #367d1c;
 }
 
-/* ==========================================================================
-   DARK MODE: Deep Obsidian Lab Dark
-   Optical Depth: Void #0B0E14, Surface #121722, Subtle #161C2A, Muted #1B2335
-   ========================================================================== */
 .dark,
 [data-theme="dark"] {
-  --bg-canvas: #0B0E14;
-  --bg-surface: #121722;
-  --bg-surface-hover: #161C2A;
-  --bg-surface-active: #1B2335;
-  --bg-subtle: #161C2A;
-  --bg-muted: #1B2335;
+  color-scheme: dark;
 
-  --border-subtle: rgba(255, 255, 255, 0.06);
-  --border-default: rgba(255, 255, 255, 0.09);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --border-focus: #3B82F6;
+  /* Native Pentest_security Dark Tokens (--t-*) */
+  --t-bg: #1a1c23;
+  --t-surface: #1e2029;
+  --t-surface-1: #1e2029;
+  --t-surface-2: #23252f;
+  --t-surface-3: #23252f;
+  --t-hover: rgba(108, 115, 147, 0.16);
+  --t-selected: #001f4d;
+  --t-border: #2a2d39;
+  --t-border-strong: #303341;
+  --t-text: #dcdfe8;
+  --t-text-1: #dcdfe8;
+  --t-text-2: #c4c7d4;
+  --t-text-3: #8a8fa8;
+  --t-accent: #4d94ff;
+  --t-accent-hover: #0f66ee;
+  --t-accent-bg: #001f4d;
+  --t-chip: #00317a;
+  --t-crit: #e8705c;
+  --t-crit-fill: #e8705c;
+  --t-warn: #e0a95e;
+  --t-warn-fill: #e0a95e;
+  --t-ok: #50bc29;
+  --t-ok-fill: #50bc29;
+  --t-purple: #b270db;
+  --t-checking: #2dd4bf;
+  --t-info: #4d94ff;
+  --t-on-accent: #ffffff;
+  --t-info-bg: color-mix(in srgb, var(--t-info) 15%, transparent);
+  --t-ok-bg: color-mix(in srgb, var(--t-ok) 15%, transparent);
+  --t-warn-bg: color-mix(in srgb, var(--t-warn) 15%, transparent);
+  --t-crit-bg: color-mix(in srgb, var(--t-crit) 15%, transparent);
+  --t-purple-bg: color-mix(in srgb, var(--t-purple) 15%, transparent);
+  --t-chart-1: #60a5fa;
+  --t-chart-2: #1d4ed8;
+  --t-chart-3: #34d399;
+  --t-chart-4: #047857;
+  --t-overlay: rgba(0, 0, 0, 0.72);
+  --t-overlay-strong: rgba(0, 0, 0, 0.55);
+  --t-shadow: rgba(0, 0, 0, 0.25);
+  --t-terminal-bg: #1a1c23;
+  --t-terminal-text: #dcdfe8;
+  --t-terminal-cursor: #4d94ff;
+  --t-terminal-selection: #001f4d;
+  --t-log-bg: #0b0d12;
+  --t-log-text: #e6e8ee;
+  --t-log-muted: #8b93a7;
 
-  --text-primary: #F1F5F9;
-  --text-secondary: #94A3B8;
-  --text-muted: #64748B;
-  --text-disabled: #475569;
-  --text-inverse: #0B0E14;
+  /* Mapped Semantic Tokens */
+  --bg-canvas: var(--t-bg);
+  --bg-surface: var(--t-surface);
+  --bg-surface-hover: var(--t-hover);
+  --bg-surface-active: var(--t-selected);
+  --bg-subtle: var(--t-surface-2);
+  --bg-muted: var(--t-surface-2);
 
-  --primary-50: rgba(59, 130, 246, 0.12);
-  --primary-100: rgba(59, 130, 246, 0.18);
-  --primary-200: rgba(59, 130, 246, 0.28);
-  --primary-500: #3B82F6;
-  --primary-600: #2563EB;
-  --primary-700: #1D4ED8;
-  --primary-surface: rgba(59, 130, 246, 0.14);
-  --primary-border: rgba(59, 130, 246, 0.32);
-  --primary-text: #93C5FD;
+  --border-subtle: rgba(42, 45, 57, 0.6);
+  --border-default: var(--t-border);
+  --border-strong: var(--t-border-strong);
+  --border-focus: var(--t-accent);
 
-  /* Semantic Status Signals */
-  --success-50: rgba(16, 185, 129, 0.14);
-  --success-500: #10B981;
-  --success-600: #059669;
-  --warning-50: rgba(245, 158, 11, 0.14);
-  --warning-500: #F59E0B;
-  --danger-50: rgba(244, 63, 94, 0.14);
-  --danger-500: #F43F5E;
-  --info-50: rgba(56, 189, 248, 0.14);
-  --info-500: #38BDF8;
+  --text-primary: var(--t-text);
+  --text-secondary: var(--t-text-2);
+  --text-muted: var(--t-text-3);
+  --text-disabled: #5e6378;
+  --text-inverse: #1a1c23;
 
-  /* Optical Obsidian Elevation Shadows */
-  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.35);
-  --shadow-sm: 0 2px 6px 0 rgb(0 0 0 / 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  --shadow-md: 0 6px 18px -2px rgb(0 0 0 / 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  --shadow-lg: 0 14px 32px -4px rgb(0 0 0 / 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --shadow-xl: 0 22px 44px -6px rgb(0 0 0 / 0.75);
-  --shadow-dropdown: 0 16px 36px -4px rgb(0 0 0 / 0.65);
-  --shadow-modal: 0 28px 56px -12px rgb(0 0 0 / 0.8);
-  --card-elevated-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.55);
-  --specular-top-rim: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+  --primary-50: rgba(77, 148, 255, 0.12);
+  --primary-100: rgba(77, 148, 255, 0.18);
+  --primary-200: rgba(77, 148, 255, 0.28);
+  --primary-500: #4d94ff;
+  --primary-600: #4d94ff;
+  --primary-700: #0f66ee;
+  --primary-surface: var(--t-accent-bg);
+  --primary-border: rgba(77, 148, 255, 0.35);
+  --primary-text: #8ab8ff;
 
-  --cyber-blue-primary: #3B82F6;
-  --cyber-cyan: #38BDF8;
-  --cyber-emerald: #10B981;
+  --success-50: rgba(80, 188, 41, 0.15);
+  --success-500: #50bc29;
+  --success-600: #50bc29;
+  --warning-50: rgba(224, 169, 94, 0.15);
+  --warning-500: #e0a95e;
+  --danger-50: rgba(232, 112, 92, 0.15);
+  --danger-500: #e8705c;
+  --info-50: rgba(77, 148, 255, 0.15);
+  --info-500: #4d94ff;
+
+  /* Elevation Shadows */
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 2px 6px 0 rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 6px 18px -2px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 14px 32px -4px rgba(0, 0, 0, 0.5);
+  --shadow-xl: 0 22px 44px -6px rgba(0, 0, 0, 0.65);
+  --shadow-dropdown: 0 16px 36px -4px rgba(0, 0, 0, 0.55);
+  --shadow-modal: 0 28px 56px -12px rgba(0, 0, 0, 0.72);
+  --card-elevated-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.45);
+  --specular-top-rim: inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+
+  --cyber-blue-primary: #4d94ff;
+  --cyber-cyan: #2dd4bf;
+  --cyber-emerald: #50bc29;
 }

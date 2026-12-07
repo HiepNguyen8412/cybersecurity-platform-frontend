@@ -1,8 +1,5 @@
 @import "tailwindcss";
-@import "@fontsource-variable/source-sans-3";
-@import "@fontsource-variable/lora";
-@import "@fontsource-variable/lora/wght-italic.css";
-@import "@fontsource-variable/jetbrains-mono";
+@import "./styles/tokens.css";
 
 /* --------------------------------------------------------------------------
    Industry-Standard Design System Color Library: Radix Colors (@radix-ui/colors)
@@ -33,8 +30,6 @@
 @import "@radix-ui/colors/black-alpha.css";
 @import "@radix-ui/colors/white-alpha.css";
 
-@import "./styles/tokens.css";
-
 /* Tailwind v4 class-based dark mode selector */
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -61,16 +56,22 @@
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-sans);
-    letter-spacing: -0.015em;
+    letter-spacing: -0.025em;
     color: var(--text-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--t-accent);
+    outline-offset: 2px;
   }
 }
 
 /* ==========================================================================
-   Typography Helpers (Academic Research Atelier)
+   Typography Helpers (Pentest_security: Inter + JetBrains Mono)
    ========================================================================== */
 .font-serif-editorial {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
+  letter-spacing: -0.025em;
 }
 
 .font-mono-tech {
@@ -156,10 +157,10 @@
    ========================================================================== */
 .cyber-card {
   position: relative;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-default);
-  border-radius: 14px;
-  box-shadow: var(--shadow-sm);
+  background: var(--t-surface);
+  border: 1px solid var(--t-border);
+  border-radius: 0.75rem;
+  box-shadow: var(--shadow-xs);
   transition:
     transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 0.2s ease,
@@ -168,52 +169,52 @@
 }
 
 .cyber-card:hover {
-  border-color: var(--border-strong);
+  border-color: var(--t-border-strong);
   box-shadow: var(--shadow-md);
   transform: translateY(-1px);
 }
 
 .dark .cyber-card,
 [data-theme="dark"] .cyber-card {
-  background: var(--bg-surface);
-  border-color: var(--border-default);
+  background: var(--t-surface);
+  border-color: var(--t-border);
   box-shadow: var(--shadow-sm);
 }
 
 .dark .cyber-card:hover,
 [data-theme="dark"] .cyber-card:hover {
-  border-color: var(--border-strong);
+  border-color: var(--t-border-strong);
   box-shadow: var(--shadow-md);
 }
 
 .cyber-card-focal {
   position: relative;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-default);
-  border-radius: 14px;
+  background: var(--t-surface);
+  border: 1px solid var(--t-border);
+  border-radius: 0.75rem;
   box-shadow: var(--shadow-md);
 }
 
 .dark .cyber-card-focal,
 [data-theme="dark"] .cyber-card-focal {
-  background: var(--bg-surface);
-  border-color: rgba(59, 130, 246, 0.24);
+  background: var(--t-surface);
+  border-color: rgba(77, 148, 255, 0.28);
   box-shadow: var(--shadow-md);
 }
 
 .cyber-terminal {
-  background-color: #0F172A;
-  color: #F1F5F9;
-  border: 1px solid #1E293B;
+  background-color: #0d1119;
+  color: #c9d2e3;
+  border: 1px solid #2c3343;
   font-family: var(--font-mono);
   box-shadow: var(--shadow-md);
 }
 
 .dark .cyber-terminal,
 [data-theme="dark"] .cyber-terminal {
-  background-color: #080B10;
-  color: #F1F5F9;
-  border-color: rgba(255, 255, 255, 0.09);
+  background-color: #0d1119;
+  color: #c9d2e3;
+  border-color: #2c3343;
   box-shadow: var(--shadow-lg);
 }
 
@@ -221,10 +222,10 @@
    3. Interactive Primary Button (.cyber-btn-primary)
    ========================================================================== */
 .cyber-btn-primary {
-  background-color: #1D4ED8;
-  color: #FFFFFF;
-  border: 1px solid rgba(29, 78, 216, 0.9);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  background-color: var(--t-accent);
+  color: var(--t-on-accent);
+  border: 1px solid var(--t-accent);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
   transition:
     background-color 0.15s ease,
     border-color 0.15s ease,
@@ -233,9 +234,9 @@
 }
 
 .cyber-btn-primary:hover {
-  background-color: #1E40AF;
-  border-color: #1E40AF;
-  box-shadow: 0 4px 12px rgba(29, 78, 216, 0.22);
+  background-color: var(--t-accent-hover);
+  border-color: var(--t-accent-hover);
+  box-shadow: 0 4px 12px rgba(0, 102, 255, 0.24);
   transform: translateY(-1px);
 }
 
@@ -245,16 +246,16 @@
 
 .dark .cyber-btn-primary,
 [data-theme="dark"] .cyber-btn-primary {
-  background-color: var(--primary-600);
-  border-color: rgba(59, 130, 246, 0.45);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  background-color: var(--t-accent);
+  border-color: var(--t-accent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
 .dark .cyber-btn-primary:hover,
 [data-theme="dark"] .cyber-btn-primary:hover {
-  background-color: var(--primary-700);
-  border-color: rgba(96, 165, 250, 0.55);
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.32);
+  background-color: var(--t-accent-hover);
+  border-color: var(--t-accent-hover);
+  box-shadow: 0 4px 14px rgba(77, 148, 255, 0.32);
 }
 
 /* Apply the same contrast to solid blue controls built with inline utilities. */

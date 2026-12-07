@@ -3,16 +3,16 @@ import { create } from "zustand"
 const THEME_STORAGE_KEY = "cyber_theme"
 
 function normalizeTheme(value) {
-  if (value === "dark" || value === "cyberpunk") return "dark"
-  return "light"
+  if (value === "light") return "light"
+  return "dark"
 }
 
 function readStoredTheme() {
-  if (typeof window === "undefined") return "light"
+  if (typeof window === "undefined") return "dark"
   try {
     return normalizeTheme(localStorage.getItem(THEME_STORAGE_KEY))
   } catch {
-    return "light"
+    return "dark"
   }
 }
 
@@ -51,7 +51,7 @@ export const useThemeStore = create((set, get) => ({
       if (themeColorMeta) {
         themeColorMeta.setAttribute(
           "content",
-          resolvedTheme === "dark" ? "#0B0E14" : "#FAF9F6"
+          resolvedTheme === "dark" ? "#1a1c23" : "#ffffff"
         )
       }
     }
