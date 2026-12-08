@@ -4,7 +4,7 @@ import useLabStore from "./useLabStore"
 import courseService from "../services/courseService"
 import progressService from "../services/progressService"
 import certificationService from "../services/certificationService"
-import api from "../services/api"
+import { parseApiError } from "../services/api"
 
 const RAW_INITIAL_COURSES = [
   {
@@ -2758,6 +2758,7 @@ const hasAuthToken = () => {
  */
 export const useLearningStore = create((set, get) => {
   let catalogRequest = 0
+  const courseDetailPromises = {}
   // Load saved state from localStorage if available (fast-render / offline fallback cache)
   const savedEnrolled = JSON.parse(
     localStorage.getItem("cyber_enrolled_courses") || '["mod-web201"]'
@@ -2771,7 +2772,6 @@ export const useLearningStore = create((set, get) => {
   const savedCapstoneSubmissions = JSON.parse(
     localStorage.getItem("cyber_capstone_submissions") || "{}"
   )
-  const savedXp = parseInt(localStorage.getItem("cyber_user_learning_xp") || "0", 10)
   const savedQuizResults = (() => {
     try {
       return JSON.parse(localStorage.getItem("cyber_quiz_results") || "{}")
@@ -2792,7 +2792,7 @@ export const useLearningStore = create((set, get) => {
     certificates: {}, // { [courseId]: certificateData }
     isClaimingCert: false,
     isSubmittingCapstone: false,
-    userXp: Number.isFinite(savedXp) ? savedXp : 0,
+    userXp: 0,
 
     // Synchronization state with Backend API ("idle" | "syncing" | "synced" | "local" | "error")
     syncStatus: "idle",
@@ -2828,9 +2828,28 @@ export const useLearningStore = create((set, get) => {
       return doneList.includes(prevLesson.id)
     },
 
-    // Submit Multi-Question Quiz Attempt (threshold >= 80/100, retake keeps bestScore)
-    submitQuizAttempt: async (courseIdOrLesson, lessonOrSelected, answersOrCorrect) => {
-      // Support both new signature (courseId, lesson, answersArray) and legacy (lesson, selectedOption, correctOption)
+    // Sync user XP and learning summary from Backend API (authenticated users only)
+    syncUserSummary: async () => {
+      if (!hasAuthToken()) {
+        set({ userXp: 0 })
+        return null
+      }
+      try {
+        const res = await progressService.getSummary()
+        if (res?.success && res.data) {
+          const serverXp = Number(res.data.totalXp)
+          const nextXp = Number.isFinite(serverXp) && serverXp >= 0 ? serverXp : 0
+          set({ userXp: nextXp })
+          return res.data
+        }
+      } catch {
+        // Keep current state on transient failure
+      }
+      return null
+    },
+
+    // Submit Multi-Question Quiz Attempt (server-side grading when authenticated; local practice-only for guests/unmapped)
+    submitQuizAttempt: async (courseIdOrLesson, lessonOrSelected, answersOrCorrect, options = {}) => {
       const isLegacy = typeof courseIdOrLesson === "object" && !Array.isArray(answersOrCorrect)
       const courseId = isLegacy ? get().activeLessonModal?.course?.id || "unknown" : courseIdOrLesson
       const lesson = isLegacy ? courseIdOrLesson : lessonOrSelected
@@ -2840,60 +2859,102 @@ export const useLearningStore = create((set, get) => {
         ? answersOrCorrect
         : []
 
+      const resultKey = `${courseId}:${lesson?.id}`
+      const prev = get().quizResults[resultKey]
+      const useServerQuiz =
+        hasAuthToken() &&
+        isNumericBackendId(lesson?.backendId) &&
+        !options.localPracticeOnly
+
+      if (useServerQuiz) {
+        try {
+          const serverAnswers = answers.map((a) => ({
+            questionId: a.questionId,
+            selectedOption: a.selectedOption,
+          }))
+          const data = await certificationService.submitQuiz(lesson.backendId, serverAnswers)
+          const lastScore =
+            typeof data?.lastScore === "number"
+              ? data.lastScore
+              : typeof data?.score === "number"
+              ? data.score
+              : 0
+          const prevServerBest = prev && !prev.practiceOnly ? (prev.bestScore ?? 0) : 0
+          const bestScore =
+            typeof data?.score === "number"
+              ? data.score
+              : Math.max(prevServerBest, lastScore)
+          const passed = Boolean(data?.passed ?? bestScore >= 80)
+          const attemptCount =
+            typeof data?.attemptCount === "number"
+              ? data.attemptCount
+              : (prev?.attemptCount ?? 0) + 1
+          const correctCount = typeof data?.correctCount === "number" ? data.correctCount : 0
+          const totalQuestions =
+            typeof data?.totalQuestions === "number" ? data.totalQuestions : serverAnswers.length
+          const results = Array.isArray(data?.results) ? data.results : []
+
+          const nextResult = {
+            success: true,
+            bestScore,
+            lastScore,
+            passed,
+            attemptCount,
+            correctCount,
+            totalQuestions,
+            results,
+            syncedToBackend: true,
+            practiceOnly: false,
+            updatedAt: data?.updatedAt || new Date().toISOString(),
+          }
+
+          set((state) => {
+            const nextQuizResults = { ...state.quizResults, [resultKey]: nextResult }
+            try {
+              localStorage.setItem("cyber_quiz_results", JSON.stringify(nextQuizResults))
+            } catch {
+              // ignore storage quota errors
+            }
+            return { quizResults: nextQuizResults }
+          })
+
+          const course = get().courses.find((c) => c.id === courseId)
+          if (isNumericBackendId(course?.backendId)) {
+            await get().fetchQuizSummary(courseId, course.backendId)
+          }
+
+          return nextResult
+        } catch (err) {
+          return {
+            success: false,
+            error: parseApiError(err, "Không thể nộp bài kiểm tra lên máy chủ. Vui lòng thử lại."),
+          }
+        }
+      }
+
+      // Local practice-only mode (unauthenticated guests or lessons without DB quiz yet)
       const totalQuestions = answers.length
       const correctCount = answers.filter(
         (a) => a && a.selectedOption === a.correctOption
       ).length
       const lastScore =
         totalQuestions > 0 ? Math.round((correctCount * 100) / totalQuestions) : 0
-
-      const resultKey = `${courseId}:${lesson?.id}`
-      const prev = get().quizResults[resultKey]
-      const prevBest = prev?.bestScore ?? 0
-      let bestScore = Math.max(prevBest, lastScore)
-      let passed = bestScore >= 80
-      let attemptCount = (prev?.attemptCount ?? 0) + 1
-      let syncedToBackend = false
-
-      if (hasAuthToken() && isNumericBackendId(lesson?.backendId)) {
-        try {
-          const payload = {
-            answers: answers.map((a) => ({
-              selectedOption: a.selectedOption,
-              correctOption: a.correctOption,
-            })),
-            selectedOption: answers[0]?.selectedOption ?? 0,
-            correctOption: answers[0]?.correctOption ?? 0,
-          }
-          const res = await api.post(`/lessons/${lesson.backendId}/quiz`, payload)
-          const data = res?.data
-          if (data) {
-            syncedToBackend = true
-            if (typeof data.score === "number") {
-              bestScore = Math.max(bestScore, data.score)
-            }
-            if (typeof data.passed === "boolean") {
-              passed = data.passed || bestScore >= 80
-            } else {
-              passed = bestScore >= 80
-            }
-            if (typeof data.attemptCount === "number") {
-              attemptCount = data.attemptCount
-            }
-          }
-        } catch {
-          // Fallback silently if offline or unauthenticated
-        }
-      }
+      const prevBest = prev?.practiceOnly ? (prev?.bestScore ?? 0) : 0
+      const bestScore = Math.max(prevBest, lastScore)
+      const passed = bestScore >= 80
+      const attemptCount = (prev?.attemptCount ?? 0) + 1
 
       const nextResult = {
+        success: true,
         bestScore,
         lastScore,
         passed,
         attemptCount,
         correctCount,
         totalQuestions,
-        syncedToBackend,
+        results: [],
+        syncedToBackend: false,
+        practiceOnly: true,
         updatedAt: new Date().toISOString(),
       }
 
@@ -2906,13 +2967,6 @@ export const useLearningStore = create((set, get) => {
         }
         return { quizResults: nextQuizResults }
       })
-
-      if (syncedToBackend) {
-        const course = get().courses.find((c) => c.id === courseId)
-        if (isNumericBackendId(course?.backendId)) {
-          await get().fetchQuizSummary(courseId, course.backendId)
-        }
-      }
 
       return nextResult
     },
@@ -2931,7 +2985,7 @@ export const useLearningStore = create((set, get) => {
       if (course?.syllabus) {
         course.syllabus.forEach((lesson) => {
           const r = quizResults[`${courseId}:${lesson.id}`]
-          if (r && typeof r.bestScore === "number") {
+          if (r && !r.practiceOnly && typeof r.bestScore === "number") {
             localAttempted += 1
             localScoreSum += r.bestScore
             if (r.bestScore >= 80) {
@@ -3157,7 +3211,7 @@ export const useLearningStore = create((set, get) => {
     // Claim official verifiable digital certificate from backend
     claimOfficialCertificate: async (courseId, backendCourseId) => {
       if (!isNumericBackendId(backendCourseId) || !hasAuthToken()) {
-        const msg = "Cần kết nối máy chủ và đăng nhập để cấp chứng chỉ số SHA-256 / PGP chính thức."
+        const msg = "Cần kết nối máy chủ và đăng nhập để cấp chứng chỉ số Ed25519 / SHA-256 chính thức."
         useNotificationStore.getState().warning("Yêu Cầu Xác Thực Máy Chủ", msg)
         throw new Error(msg)
       }
@@ -3171,7 +3225,7 @@ export const useLearningStore = create((set, get) => {
         }))
         useNotificationStore.getState().success(
           "Cấp Chứng Chỉ Số Thành Công!",
-          `Mã chứng chỉ: ${cert.certificateCode}. Chữ ký số PGP đã được ghi nhận vào sổ đăng ký.`
+          `Mã chứng chỉ: ${cert.certificateCode}. Chữ ký số Ed25519 / SHA-256 đã được ghi nhận vào sổ đăng ký.`
         )
         return cert
       } catch (err) {
@@ -3179,7 +3233,7 @@ export const useLearningStore = create((set, get) => {
         const status = err?.response?.status
         const errMsg =
           !err?.response || status === 401
-            ? "Vui lòng đăng nhập và kết nối máy chủ để xuất chứng chỉ số có chữ ký PGP."
+            ? "Vui lòng đăng nhập và kết nối máy chủ để xuất chứng chỉ số có chữ ký Ed25519 / SHA-256."
             : err.response?.data?.message || err.message || "Không thể cấp chứng chỉ. Vui lòng kiểm tra lại điều kiện hoàn thành."
         useNotificationStore.getState().error("Cấp Chứng Chỉ Thất Bại", errMsg)
         throw err
@@ -3206,6 +3260,7 @@ export const useLearningStore = create((set, get) => {
     // Check if course meets all conditions to claim official digital certificate
     // New rule: all lessons completed, all lesson quizzes >= 80/100, course average >= 95/100, and capstone passed
     canClaimCertificate: (courseId) => {
+      if (!hasAuthToken()) return false
       const { courses, completedLessons, capstoneCompleted, syncStatus } = get()
       const course = courses.find((c) => c.id === courseId)
       if (!course || !course.syllabus || course.syllabus.length === 0) return false
@@ -3277,7 +3332,17 @@ export const useLearningStore = create((set, get) => {
     fetchCoursesFromApi: async (audience = get().catalogAudience ?? "guest") => {
       const request = ++catalogRequest
       if (get().catalogAudience !== audience) {
-        set({ courses: INITIAL_COURSES, catalogAudience: null, loadingCourseIds: {}, activeLessonModal: null })
+        set({
+          courses: INITIAL_COURSES,
+          catalogAudience: null,
+          loadingCourseIds: {},
+          activeLessonModal: null,
+          userXp: 0,
+          certificates: {},
+          quizSummaries: {},
+          syncStatus: "idle",
+          syncError: null,
+        })
       }
       set({ syncStatus: "syncing", syncError: null })
       try {
@@ -3340,102 +3405,167 @@ export const useLearningStore = create((set, get) => {
 
     // Lazy-load modules/lessons for a single course when user opens its drawer, syllabus, or lesson modal
     fetchCourseDetails: async (courseId) => {
-      const { courses, loadingCourseIds, catalogAudience } = get()
+      const { courses, catalogAudience } = get()
       const course = courses.find((c) => c.id === courseId)
       if (!course || !isNumericBackendId(course.backendId)) return course || null
-      if (course.lessonsLoaded || loadingCourseIds[courseId]) return course
+      if (course.lessonsLoaded) return course
+      if (courseDetailPromises[courseId]) {
+        return await courseDetailPromises[courseId]
+      }
 
       set((state) => ({
         loadingCourseIds: { ...state.loadingCourseIds, [courseId]: true },
       }))
 
-      try {
-        let realLessons = []
-        const lessonRes = await courseService.getLessonsByCourseId(course.backendId)
-        if (lessonRes.success && Array.isArray(lessonRes.data) && lessonRes.data.length > 0) {
-          realLessons = lessonRes.data
-        } else {
-          const modRes = await courseService.getModulesByCourseId(course.backendId)
-          if (modRes.success && Array.isArray(modRes.data)) {
-            for (const mod of modRes.data) {
-              const modLessonsRes = await courseService.getLessonsByModuleId(mod.id)
-              if (modLessonsRes.success && Array.isArray(modLessonsRes.data)) {
-                realLessons.push(...modLessonsRes.data)
+      const loadPromise = (async () => {
+        try {
+          let realLessons = []
+          const lessonRes = await courseService.getLessonsByCourseId(course.backendId)
+          if (lessonRes.success && Array.isArray(lessonRes.data) && lessonRes.data.length > 0) {
+            realLessons = lessonRes.data
+          } else {
+            const modRes = await courseService.getModulesByCourseId(course.backendId)
+            if (modRes.success && Array.isArray(modRes.data)) {
+              for (const mod of modRes.data) {
+                const modLessonsRes = await courseService.getLessonsByModuleId(mod.id)
+                if (modLessonsRes.success && Array.isArray(modLessonsRes.data)) {
+                  realLessons.push(...modLessonsRes.data)
+                }
               }
             }
           }
-        }
 
-        if (get().catalogAudience !== catalogAudience) return null
-        const mappedSyllabus = course.syllabus.map((s, sIdx) => {
-          const matchedReal =
-            realLessons.find(
+          if (get().catalogAudience !== catalogAudience) return null
+
+          const usedRealIds = new Set()
+          // Pass 1: exact slug match
+          const slugMatched = course.syllabus.map((s) => {
+            const exact = realLessons.find(
               (rl) =>
-                (s.slug && rl.slug === s.slug) ||
-                (rl.position && rl.position === sIdx + 1)
-            ) || realLessons[sIdx]
+                !usedRealIds.has(rl.id) &&
+                ((s.slug && rl.slug === s.slug) ||
+                  (s.backendSlug && rl.slug === s.backendSlug))
+            )
+            if (exact) usedRealIds.add(exact.id)
+            return exact || null
+          })
 
-          return {
-            ...s,
-            backendId: matchedReal ? matchedReal.id : null,
-            backendSlug: matchedReal?.slug || s.slug || null,
-            backendModuleId: matchedReal?.moduleId || null,
-            realTitle: matchedReal?.title || s.title,
-          }
-        })
-
-        const updatedCourse = {
-          ...course,
-          syllabus: mappedSyllabus,
-          lessonsLoaded: true,
-        }
-
-        set((state) => {
-          const nextCourses = state.courses.map((c) => (c.id === courseId ? updatedCourse : c))
-          const nextModal =
-            state.activeLessonModal?.course?.id === courseId
-              ? {
-                  ...state.activeLessonModal,
-                  course: updatedCourse,
-                  lesson:
-                    mappedSyllabus[state.activeLessonModal.lessonIndex] ||
-                    state.activeLessonModal.lesson,
+          // Pass 2: match remaining syllabus items by index or unique unclaimed position
+          const mappedSyllabus = course.syllabus.map((s, sIdx) => {
+            let matchedReal = slugMatched[sIdx]
+            if (!matchedReal) {
+              const byIndex = realLessons[sIdx]
+              if (byIndex && !usedRealIds.has(byIndex.id)) {
+                matchedReal = byIndex
+              } else {
+                const posMatches = realLessons.filter(
+                  (rl) => !usedRealIds.has(rl.id) && rl.position === sIdx + 1
+                )
+                if (posMatches.length === 1) {
+                  matchedReal = posMatches[0]
+                } else {
+                  matchedReal = realLessons.find((rl) => !usedRealIds.has(rl.id)) || null
                 }
-              : state.activeLessonModal
+              }
+              if (matchedReal) usedRealIds.add(matchedReal.id)
+            }
 
-          const nextLoading = { ...state.loadingCourseIds }
-          delete nextLoading[courseId]
+            return {
+              ...s,
+              backendId: matchedReal ? matchedReal.id : null,
+              backendSlug: matchedReal?.slug || s.backendSlug || s.slug || null,
+              backendModuleId: matchedReal?.moduleId || null,
+              realTitle: matchedReal?.title || s.title,
+            }
+          })
 
-          return {
-            courses: nextCourses,
-            activeLessonModal: nextModal,
-            loadingCourseIds: nextLoading,
+          // Pass 3: append any backend lessons not covered by the static template
+          const extraLessons = realLessons
+            .filter((rl) => !usedRealIds.has(rl.id))
+            .map((rl) => ({
+              id: rl.slug || `lesson-${rl.id}`,
+              slug: rl.slug || null,
+              backendId: rl.id,
+              backendSlug: rl.slug || null,
+              backendModuleId: rl.moduleId || null,
+              title: rl.title,
+              realTitle: rl.title,
+              duration: "30 phút",
+              objective: rl.title,
+              mitre: course.mitre || "OWASP",
+              cve: course.code || "CYBERPATH",
+              theory: rl.content || "Nội dung bài học được đồng bộ trực tiếp từ hệ thống CyberPath.",
+              codeSnippet: "",
+              codeLanguage: "text",
+              payloadExample: "",
+              secureSnippet: "",
+              quiz: null,
+              quizzes: [],
+            }))
+
+          const reconciledSyllabus = [...mappedSyllabus, ...extraLessons]
+          const updatedCourse = {
+            ...course,
+            syllabus: reconciledSyllabus,
+            lessonsCount: reconciledSyllabus.length,
+            lessonsLoaded: true,
           }
-        })
 
-        if (hasAuthToken() && get().enrolledCourses.includes(courseId)) {
-          await get().syncCourseProgress(updatedCourse.id, updatedCourse.backendId)
+          set((state) => {
+            const nextCourses = state.courses.map((c) => (c.id === courseId ? updatedCourse : c))
+            const nextModal =
+              state.activeLessonModal?.course?.id === courseId
+                ? {
+                    ...state.activeLessonModal,
+                    course: updatedCourse,
+                    lesson:
+                      reconciledSyllabus[state.activeLessonModal.lessonIndex] ||
+                      state.activeLessonModal.lesson,
+                  }
+                : state.activeLessonModal
+
+            const nextLoading = { ...state.loadingCourseIds }
+            delete nextLoading[courseId]
+
+            return {
+              courses: nextCourses,
+              activeLessonModal: nextModal,
+              loadingCourseIds: nextLoading,
+            }
+          })
+
+          if (hasAuthToken() && get().enrolledCourses.includes(courseId)) {
+            await get().syncCourseProgress(updatedCourse.id, updatedCourse.backendId)
+          }
+
+          return updatedCourse
+        } catch (e) {
+          if (get().catalogAudience !== catalogAudience) return null
+          console.warn(`Could not load real lessons for course ${course.backendId}:`, e)
+          set((state) => {
+            const nextLoading = { ...state.loadingCourseIds }
+            delete nextLoading[courseId]
+            return { loadingCourseIds: nextLoading }
+          })
+          return course
+        } finally {
+          delete courseDetailPromises[courseId]
         }
+      })()
 
-        return updatedCourse
-      } catch (e) {
-        if (get().catalogAudience !== catalogAudience) return null
-        console.warn(`Could not load real lessons for course ${course.backendId}:`, e)
-        set((state) => {
-          const nextLoading = { ...state.loadingCourseIds }
-          delete nextLoading[courseId]
-          return { loadingCourseIds: nextLoading }
-        })
-        return course
-      }
+      courseDetailPromises[courseId] = loadPromise
+      return await loadPromise
     },
 
-    // Fetch user enrollments from Backend API (authenticated users only)
+    // Fetch user enrollments and XP summary from Backend API (authenticated users only)
     fetchUserEnrollments: async () => {
       if (!hasAuthToken()) return
       const audience = get().catalogAudience
       try {
-        const res = await progressService.getMyEnrollments()
+        const [res] = await Promise.all([
+          progressService.getMyEnrollments(),
+          get().syncUserSummary(),
+        ])
         if (get().catalogAudience !== audience) return
         if (res.success && Array.isArray(res.data)) {
           const enrolledSlugs = res.data.map((e) => e.courseSlug || `course-${e.courseId}`)
@@ -3455,39 +3585,68 @@ export const useLearningStore = create((set, get) => {
       const { enrolledCourses, courses } = get()
       if (enrolledCourses.includes(courseId)) return true
 
+      const course = courses.find((c) => c.id === courseId)
+
+      if (hasAuthToken()) {
+        if (!isNumericBackendId(course?.backendId)) {
+          useNotificationStore
+            .getState()
+            .error(
+              "Không thể kích hoạt học phần",
+              "Khóa học chưa được đồng bộ mã máy chủ. Vui lòng tải lại trang và thử lại."
+            )
+          return false
+        }
+
+        const res = await progressService.enrollCourse(course.backendId)
+        if (!res?.success) {
+          useNotificationStore
+            .getState()
+            .error(
+              "Không thể kích hoạt học phần",
+              res?.error || "Máy chủ không thể ghi danh khóa học. Vui lòng thử lại."
+            )
+          return false
+        }
+
+        const updated = [...get().enrolledCourses, courseId]
+        localStorage.setItem("cyber_enrolled_courses", JSON.stringify(updated))
+        set({ enrolledCourses: updated })
+        await get().syncCourseProgress(course.id, course.backendId)
+
+        useNotificationStore
+          .getState()
+          .success(
+            "Kích hoạt học phần thành công",
+            `Bạn đã ghi danh vào chuyên đề: ${course?.title || courseId}`
+          )
+        return true
+      }
+
+      // Unauthenticated guest local exploration
       const updated = [...enrolledCourses, courseId]
       localStorage.setItem("cyber_enrolled_courses", JSON.stringify(updated))
       set({ enrolledCourses: updated })
-
-      const course = courses.find((c) => c.id === courseId)
-      if (hasAuthToken() && isNumericBackendId(course?.backendId)) {
-        try {
-          await progressService.enrollCourse(course.backendId)
-          await get().syncCourseProgress(course.id, course.backendId)
-        } catch {
-          // Fallback smoothly
-        }
-      }
 
       useNotificationStore
         .getState()
         .success(
           "Kích hoạt học phần thành công",
-          `Bạn đã ghi danh vào chuyên đề: ${course?.title || courseId}`
+          `Bạn đã mở khóa xem thử chuyên đề: ${course?.title || courseId}`
         )
       return true
     },
 
-    // Toggle completed status of a lesson with prerequisite enforcement and graceful offline/guest fallback
+    // Toggle completed status of a lesson with strict backend sync when authenticated
     toggleLesson: async (courseId, lessonId) => {
-      const { completedLessons, userXp, courses, isLessonUnlocked } = get()
-      const course = courses.find((c) => c.id === courseId)
+      const { isLessonUnlocked } = get()
+      let course = get().courses.find((c) => c.id === courseId)
       if (!course) return false
 
-      const current = completedLessons[courseId] || []
-      const isCurrentlyDone = current.includes(lessonId)
-      const lessonIndex = course.syllabus?.findIndex((s) => s.id === lessonId) ?? -1
-      const lesson = course.syllabus?.[lessonIndex]
+      let current = get().completedLessons[courseId] || []
+      let isCurrentlyDone = current.includes(lessonId)
+      let lessonIndex = course.syllabus?.findIndex((s) => s.id === lessonId) ?? -1
+      let lesson = course.syllabus?.[lessonIndex]
       if (!lesson) return false
 
       if (!isCurrentlyDone && lessonIndex > 0) {
@@ -3502,29 +3661,78 @@ export const useLearningStore = create((set, get) => {
         }
       }
 
-      const applyLocalProgress = (modeLabel) => {
-        const updatedList = isCurrentlyDone
-          ? current.filter((id) => id !== lessonId)
-          : [...current, lessonId]
-        const newXp = isCurrentlyDone ? Math.max(0, userXp - 100) : userXp + 100
-        const newCompleted = { ...completedLessons, [courseId]: updatedList }
+      if (hasAuthToken()) {
+        if (!isNumericBackendId(lesson?.backendId)) {
+          await get().fetchCourseDetails(courseId)
+          course = get().courses.find((c) => c.id === courseId)
+          if (!course) return false
+          lessonIndex = course.syllabus?.findIndex((s) => s.id === lessonId) ?? -1
+          lesson = course.syllabus?.[lessonIndex]
+          current = get().completedLessons[courseId] || []
+          isCurrentlyDone = current.includes(lessonId)
+        }
 
+        const targetBackendLessonId = lesson?.backendId
+        if (!isNumericBackendId(targetBackendLessonId)) {
+          set({
+            syncStatus: "error",
+            syncError: "Bài học chưa có mã đồng bộ trên máy chủ.",
+          })
+          useNotificationStore.getState().error(
+            "Không thể đồng bộ tiến độ",
+            "Bài học này chưa được ánh xạ với dữ liệu máy chủ. Vui lòng thử lại sau."
+          )
+          return false
+        }
+
+        set({ syncStatus: "syncing", syncError: null })
+
+        if (isNumericBackendId(course.backendId) && !get().enrolledCourses.includes(courseId)) {
+          const enrollRes = await progressService.enrollCourse(course.backendId)
+          if (enrollRes?.success) {
+            const updatedEnrolled = [...get().enrolledCourses, courseId]
+            localStorage.setItem("cyber_enrolled_courses", JSON.stringify(updatedEnrolled))
+            set({ enrolledCourses: updatedEnrolled })
+          }
+        }
+
+        const res = !isCurrentlyDone
+          ? await progressService.completeLesson(targetBackendLessonId)
+          : await progressService.resetLesson(targetBackendLessonId)
+
+        if (!res || res.success !== true) {
+          set({
+            syncStatus: "error",
+            syncError: res?.error || "Không thể cập nhật tiến độ bài học trên máy chủ.",
+          })
+          useNotificationStore.getState().error(
+            "Đồng bộ tiến độ thất bại",
+            res?.error || "Máy chủ không xác nhận hoàn thành bài học. Vui lòng thử lại."
+          )
+          return false
+        }
+
+        const latestCompleted = get().completedLessons[courseId] || []
+        const updatedList = isCurrentlyDone
+          ? latestCompleted.filter((id) => id !== lessonId)
+          : latestCompleted.includes(lessonId)
+          ? latestCompleted
+          : [...latestCompleted, lessonId]
+        const newCompleted = { ...get().completedLessons, [courseId]: updatedList }
         localStorage.setItem("cyber_completed_lessons", JSON.stringify(newCompleted))
-        localStorage.setItem("cyber_user_learning_xp", newXp.toString())
 
         set({
           completedLessons: newCompleted,
-          userXp: newXp,
-          syncStatus: modeLabel === "synced" ? "synced" : "local",
+          syncStatus: "synced",
           syncError: null,
         })
+
+        await get().syncUserSummary()
 
         if (!isCurrentlyDone) {
           useNotificationStore.getState().success(
             "Hoàn Thành Bài Học",
-            modeLabel === "synced"
-              ? `+100 XP. Tiến độ bài học "${lesson.title}" đã được lưu trên máy chủ.`
-              : `+100 XP. Tiến độ "${lesson.title}" đã lưu cục bộ (đăng nhập để đồng bộ máy chủ).`
+            `Tiến độ bài học "${lesson.title}" đã được lưu trên máy chủ.`
           )
         } else {
           useNotificationStore.getState().info(
@@ -3535,37 +3743,35 @@ export const useLearningStore = create((set, get) => {
         return true
       }
 
-      const targetBackendLessonId = lesson?.backendId
+      // Unauthenticated guest local exploration
+      const { userXp, completedLessons } = get()
+      const updatedList = isCurrentlyDone
+        ? current.filter((id) => id !== lessonId)
+        : [...current, lessonId]
+      const newXp = isCurrentlyDone ? Math.max(0, userXp - 100) : userXp + 100
+      const newCompleted = { ...completedLessons, [courseId]: updatedList }
 
-      if (!isNumericBackendId(targetBackendLessonId) || !hasAuthToken()) {
-        return applyLocalProgress("local")
+      localStorage.setItem("cyber_completed_lessons", JSON.stringify(newCompleted))
+
+      set({
+        completedLessons: newCompleted,
+        userXp: newXp,
+        syncStatus: "local",
+        syncError: null,
+      })
+
+      if (!isCurrentlyDone) {
+        useNotificationStore.getState().success(
+          "Hoàn Thành Bài Học (Chế độ Khách)",
+          `Tiến độ "${lesson.title}" đã lưu cục bộ trên trình duyệt (đăng nhập để đồng bộ máy chủ).`
+        )
+      } else {
+        useNotificationStore.getState().info(
+          "Đã Đặt Lại Bài Học",
+          `Tiến độ bài học "${lesson.title}" đã được đặt lại.`
+        )
       }
-
-      set({ syncStatus: "syncing", syncError: null })
-
-      if (isNumericBackendId(course.backendId) && !get().enrolledCourses.includes(courseId)) {
-        try {
-          await progressService.enrollCourse(course.backendId)
-          set((state) => ({ enrolledCourses: [...state.enrolledCourses, courseId] }))
-        } catch {
-          // ignore if already enrolled
-        }
-      }
-
-      try {
-        const res = !isCurrentlyDone
-          ? await progressService.completeLesson(targetBackendLessonId)
-          : await progressService.resetLesson(targetBackendLessonId)
-
-        if (res.success) {
-          return applyLocalProgress("synced")
-        }
-
-        // If backend failed due to network/auth expiration, save locally and inform user clearly
-        return applyLocalProgress("local")
-      } catch {
-        return applyLocalProgress("local")
-      }
+      return true
     },
 
     // Open Interactive Lesson Modal
@@ -3688,7 +3894,6 @@ export const useLearningStore = create((set, get) => {
         title: lesson ? `Thao Trường: ${lesson.title}` : (course?.title || "Mục Tiêu Diễn Tập Sandbox"),
         targetIp: "10.10.14.89",
         targetPort: "8080",
-        flag: "FLAG{CYBER_RANGE_MISSION_SUCCESS}",
         points: 450,
         mitre: lesson?.mitre?.split(" - ")[0] || "T1190",
         tags: [lesson?.cve?.split(":")[0] || "CWE-89"],

@@ -17,14 +17,15 @@ import {
   Hash,
   Calendar,
   UserCheck,
-  Loader2,
   ArrowRight,
+  AlertCircle,
 } from "lucide-react"
 import { Card, Button, CountUp } from "../../components/common"
 import certificationService from "../../services/certificationService"
 import progressService from "../../services/progressService"
 import courseService from "../../services/courseService"
 import challengeService from "../../services/challengeService"
+import { parseApiError } from "../../services/api"
 import useAuth from "../../hooks/useAuth"
 
 const COMPETENCY_BADGES = [
@@ -122,13 +123,15 @@ export function Achievements() {
   const [courses, setCourses] = useState([])
   const [challenges, setChallenges] = useState([])
   const [totalXp, setTotalXp] = useState(0)
-  const [sourceMode, setSourceMode] = useState("loading") // "loading" | "official" | "official_empty"
+  const [sourceMode, setSourceMode] = useState("loading") // "loading" | "official" | "official_empty" | "error"
+  const [loadError, setLoadError] = useState("")
   const [expandedSigIds, setExpandedSigIds] = useState({})
   const [activeCategory, setActiveCategory] = useState("all")
   const [copiedId, setCopiedId] = useState(null)
 
   const fetchAchievementsData = useCallback(async () => {
     setSourceMode("loading")
+    setLoadError("")
     try {
       const [certRes, summaryRes, enrollRes, courseRes, challengeRes] = await Promise.allSettled([
         isAuthenticated ? certificationService.getMyCertificates() : Promise.resolve([]),
@@ -138,8 +141,35 @@ export function Achievements() {
         challengeService.getChallenges(),
       ])
 
+      const certFailed = isAuthenticated && certRes.status === "rejected"
+      const catalogFailed =
+        (courseRes.status === "rejected" || !courseRes.value?.success) &&
+        (challengeRes.status === "rejected" || !challengeRes.value?.success)
+
+      if (certFailed && catalogFailed) {
+        const errObj = certRes.reason || courseRes.reason || challengeRes.reason
+        setCertificates([])
+        setLoadError(
+          parseApiError(
+            errObj,
+            "Không thể đồng bộ dữ liệu chứng chỉ và huy hiệu từ máy chủ. Vui lòng thử lại."
+          )
+        )
+        setSourceMode("error")
+        return
+      }
+
       const certData = certRes.status === "fulfilled" ? certRes.value : []
-      if (Array.isArray(certData) && certData.length > 0) {
+      if (certFailed) {
+        setCertificates([])
+        setLoadError(
+          parseApiError(
+            certRes.reason,
+            "Không thể truy vấn sổ cái chứng chỉ số lúc này. Vui lòng thử lại."
+          )
+        )
+        setSourceMode("error")
+      } else if (Array.isArray(certData) && certData.length > 0) {
         setCertificates(certData)
         setSourceMode("official")
       } else {
@@ -166,9 +196,12 @@ export function Achievements() {
       if (challengeRes.status === "fulfilled" && challengeRes.value?.success) {
         setChallenges(unwrapList(challengeRes.value))
       }
-    } catch {
+    } catch (err) {
       setCertificates([])
-      setSourceMode("official_empty")
+      setLoadError(
+        parseApiError(err, "Đã xảy ra lỗi khi đồng bộ chứng chỉ từ máy chủ. Vui lòng thử lại.")
+      )
+      setSourceMode("error")
     }
   }, [isAuthenticated])
 
@@ -370,23 +403,60 @@ export function Achievements() {
           </div>
         </div>
 
-        {/* Khung trạng thái đang tải */}
+        {/* Khung trạng thái đang tải (Skeleton ổn định chiều cao) */}
         {sourceMode === "loading" && (
-          <div aria-busy="true" className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div
+            aria-busy="true"
+            aria-label="Đang tải danh sách chứng chỉ số"
+            className="grid grid-cols-1 md:grid-cols-2 gap-6"
+          >
             {[0, 1].map((idx) => (
               <div
                 key={idx}
-                className="rounded-xl bg-t-surface border border-t-border p-6 space-y-4"
+                className="rounded-xl bg-t-surface border border-t-border p-6 space-y-4 animate-pulse"
               >
-                <div className="flex items-center gap-2 font-mono-tech text-xs text-t-accent">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  <span>Đang truy vấn văn bằng từ sổ cái chính thức...</span>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="h-5 w-36 rounded bg-t-surface-2" />
+                  <div className="h-10 w-10 rounded-xl bg-t-surface-2" />
                 </div>
                 <div className="h-6 w-3/4 rounded bg-t-surface-2" />
-                <div className="h-14 rounded-lg bg-t-surface-2" />
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="h-12 rounded-lg bg-t-surface-2" />
+                  <div className="h-12 rounded-lg bg-t-surface-2" />
+                </div>
+                <div className="h-16 rounded-xl bg-t-surface-2" />
                 <div className="h-9 rounded-lg bg-t-surface-2" />
               </div>
             ))}
+          </div>
+        )}
+
+        {/* Trạng thái lỗi đồng bộ sổ cái */}
+        {sourceMode === "error" && (
+          <div
+            role="alert"
+            className="rounded-2xl bg-t-crit-bg border border-t-crit/25 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          >
+            <div className="flex items-start gap-3 min-w-0">
+              <AlertCircle className="h-5 w-5 text-t-crit shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="space-y-1 min-w-0">
+                <h3 className="text-sm font-semibold text-t-crit">
+                  Không thể tải danh sách chứng chỉ từ máy chủ
+                </h3>
+                <p className="text-xs text-t-text-3 leading-relaxed">
+                  {loadError || "Kết nối đến sổ cái chứng chỉ tạm thời gián đoạn. Vui lòng thử lại."}
+                </p>
+              </div>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={fetchAchievementsData}
+              leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
+              className="shrink-0"
+            >
+              Thử lại
+            </Button>
           </div>
         )}
 
@@ -422,6 +492,7 @@ export function Achievements() {
             {certificates.map((cert) => {
               const certKey = cert.id || cert.certificateCode
               const isRevoked = Boolean(cert.revoked)
+              // Giữ fallback trường dữ liệu cũ từ DTO máy chủ để tương thích ngược, UI chỉ hiển thị chuẩn Ed25519 / SHA-256
               const signatureText = cert.ed25519Signature || cert.pgpSignature || ""
               const isSigOpen = Boolean(expandedSigIds[certKey])
 
@@ -464,7 +535,7 @@ export function Achievements() {
                         </span>
                       </div>
 
-                      <h3 className="font-serif-editorial text-lg font-medium text-t-text leading-snug pt-0.5">
+                      <h3 className="font-serif-editorial text-lg font-medium text-t-text leading-snug pt-0.5 break-words">
                         {cert.courseTitle}
                       </h3>
                     </div>
@@ -545,7 +616,7 @@ export function Achievements() {
                           {copiedId === `hash-${certKey}` ? (
                             <>
                               <Check className="h-3 w-3 text-t-ok" />
-                              <span>Đã chép Hash</span>
+                              <span>Đã chép mã băm</span>
                             </>
                           ) : (
                             <>
@@ -559,8 +630,8 @@ export function Achievements() {
                   </div>
 
                   {signatureText && isSigOpen && (
-                    <div className="rounded-xl border border-t-border bg-[#0d1119] p-3">
-                      <pre className="m-0 font-mono-tech text-[10px] leading-relaxed text-slate-100 overflow-x-auto whitespace-pre-wrap break-all">
+                    <div className="rounded-xl border border-t-border bg-t-terminal-bg p-3">
+                      <pre className="m-0 font-mono-tech text-[10px] leading-relaxed text-t-terminal-text overflow-x-auto whitespace-pre-wrap break-all">
                         {signatureText}
                       </pre>
                     </div>
@@ -619,15 +690,32 @@ export function Achievements() {
             </p>
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-            {FILTER_TABS.map((tab) => {
+          <div
+            role="tablist"
+            aria-label="Lọc huy hiệu năng lực"
+            className="flex flex-wrap items-center gap-1.5"
+          >
+            {FILTER_TABS.map((tab, idx) => {
               const isActive = activeCategory === tab.id
               return (
                 <button
                   key={tab.id}
                   type="button"
+                  role="tab"
+                  aria-selected={isActive}
                   onClick={() => setActiveCategory(tab.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-mono-tech font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer border ${
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowRight") {
+                      e.preventDefault()
+                      const next = FILTER_TABS[(idx + 1) % FILTER_TABS.length]
+                      setActiveCategory(next.id)
+                    } else if (e.key === "ArrowLeft") {
+                      e.preventDefault()
+                      const prev = FILTER_TABS[(idx - 1 + FILTER_TABS.length) % FILTER_TABS.length]
+                      setActiveCategory(prev.id)
+                    }
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-mono-tech font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-t-accent ${
                     isActive
                       ? "bg-t-accent text-white border-t-accent"
                       : "bg-t-surface text-t-text-3 hover:bg-t-hover border-t-border"
@@ -677,7 +765,7 @@ export function Achievements() {
                   <span className="font-mono-tech text-[10px] text-t-text-3 block">
                     {badge.standard}
                   </span>
-                  <h3 className="text-sm font-bold text-t-text">
+                  <h3 className="text-sm font-bold text-t-text break-words">
                     {badge.title}
                   </h3>
                   <p className="text-xs text-t-text-3 leading-relaxed">

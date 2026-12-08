@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import {
   Search,
   RefreshCw,
@@ -13,6 +13,7 @@ import {
 import AdminHeader from "./components/AdminHeader"
 import { Card, Badge, Button } from "../../components/common"
 import adminService from "../../services/adminService"
+import { parseApiError } from "../../services/api"
 import useNotificationStore from "../../stores/useNotificationStore"
 
 const STATUS_TABS = [
@@ -70,8 +71,14 @@ function isSafeHttpUrl(url) {
 function formatDateTime(value) {
   if (!value) return "Chưa có dữ liệu"
   const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return String(value)
-  return date.toLocaleString("vi-VN")
+  if (Number.isNaN(date.getTime())) return "Không rõ thời gian"
+  return new Intl.DateTimeFormat("vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date)
 }
 
 function getCapstoneStatusMeta(status) {
@@ -94,6 +101,14 @@ function clampScore(value, max) {
   return Math.min(max, Math.max(0, Number(value) || 0))
 }
 
+const INITIAL_RUBRIC_FORM = {
+  rubricReconScore: 16,
+  rubricExploitScore: 28,
+  rubricRemediationScore: 24,
+  rubricReportScore: 12,
+  feedback: "",
+}
+
 export function AdminCapstones() {
   const [submissions, setSubmissions] = useState([])
   const [loading, setLoading] = useState(true)
@@ -105,13 +120,10 @@ export function AdminCapstones() {
   const [activeSubmission, setActiveSubmission] = useState(null)
   const [evaluating, setEvaluating] = useState(false)
   const [modalError, setModalError] = useState("")
-  const [rubricForm, setRubricForm] = useState({
-    rubricReconScore: 16,
-    rubricExploitScore: 28,
-    rubricRemediationScore: 24,
-    rubricReportScore: 12,
-    feedback: "",
-  })
+  const [rubricForm, setRubricForm] = useState(INITIAL_RUBRIC_FORM)
+
+  const modalCloseBtnRef = useRef(null)
+  const previousFocusRef = useRef(null)
 
   const fetchSubmissionsByFilter = useCallback(async (filterKey) => {
     const res =
@@ -140,7 +152,7 @@ export function AdminCapstones() {
           useNotificationStore.getState().error("Không thể tải danh sách đồ án", error)
         }
       } catch (err) {
-        const message = err?.message || "Đã xảy ra lỗi khi tải danh sách đồ án Capstone."
+        const message = parseApiError(err, "Đã xảy ra lỗi khi tải danh sách đồ án Capstone.")
         setSubmissions([])
         setLoadError(message)
         useNotificationStore.getState().error("Không thể tải danh sách đồ án", message)
@@ -208,11 +220,35 @@ export function AdminCapstones() {
     })
   }
 
-  const handleCloseModal = () => {
+  const handleCloseModal = useCallback(() => {
     if (evaluating) return
     setModalError("")
     setActiveSubmission(null)
-  }
+    setRubricForm(INITIAL_RUBRIC_FORM)
+  }, [evaluating])
+
+  useEffect(() => {
+    if (!activeSubmission) return
+    previousFocusRef.current = document.activeElement
+    const timer = window.setTimeout(() => {
+      modalCloseBtnRef.current?.focus()
+    }, 0)
+
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        handleCloseModal()
+      }
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener("keydown", onKeyDown)
+      const prev = previousFocusRef.current
+      if (prev && typeof prev.focus === "function") {
+        prev.focus()
+      }
+    }
+  }, [activeSubmission, handleCloseModal])
 
   const handleInsertFeedbackTemplate = () => {
     const template = isPassingScore
@@ -262,7 +298,7 @@ export function AdminCapstones() {
       setModalError("")
       await loadSubmissions(statusFilter)
     } catch (err) {
-      const message = err?.message || "Đã xảy ra lỗi khi gửi kết quả chấm điểm."
+      const message = parseApiError(err, "Đã xảy ra lỗi khi gửi kết quả chấm điểm.")
       setModalError(message)
       useNotificationStore.getState().error("Thẩm định đồ án thất bại", message)
     } finally {
@@ -330,7 +366,7 @@ export function AdminCapstones() {
       <Card variant="flat" className="p-4 bg-t-surface border-t-border">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div role="tablist" aria-label="Lọc đồ án Capstone theo trạng thái" className="flex items-center gap-1.5 flex-wrap">
-            {STATUS_TABS.map((tab) => {
+            {STATUS_TABS.map((tab, idx) => {
               const active = statusFilter === tab.key
               return (
                 <button
@@ -339,7 +375,16 @@ export function AdminCapstones() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setStatusFilter(tab.key)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer border ${
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowRight") {
+                      e.preventDefault()
+                      setStatusFilter(STATUS_TABS[(idx + 1) % STATUS_TABS.length].key)
+                    } else if (e.key === "ArrowLeft") {
+                      e.preventDefault()
+                      setStatusFilter(STATUS_TABS[(idx - 1 + STATUS_TABS.length) % STATUS_TABS.length].key)
+                    }
+                  }}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-t-accent ${
                     active
                       ? "bg-t-accent text-white border-t-accent font-semibold"
                       : "bg-t-surface-2 text-t-text-3 border-t-border hover:text-t-text"
@@ -371,13 +416,24 @@ export function AdminCapstones() {
       {loadError && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 p-4 rounded-xl border border-t-crit/25 dark:border-t-crit/30 bg-t-crit-bg text-xs text-t-crit"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-t-crit/25 dark:border-t-crit/30 bg-t-crit-bg text-xs text-t-crit"
         >
-          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
-          <div className="space-y-1">
-            <p className="font-semibold">Không thể tải danh sách đồ án Capstone</p>
-            <p>{loadError}</p>
+          <div className="flex items-start gap-2.5 min-w-0">
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="space-y-0.5 min-w-0">
+              <p className="font-semibold">Không thể tải danh sách đồ án Capstone</p>
+              <p className="text-t-text-3">{loadError}</p>
+            </div>
           </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => loadSubmissions(statusFilter)}
+            leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
+            className="shrink-0"
+          >
+            Thử lại
+          </Button>
         </div>
       )}
 
@@ -397,15 +453,61 @@ export function AdminCapstones() {
             </thead>
             <tbody className="divide-y divide-t-border">
               {loading ? (
-                <tr>
-                  <td colSpan={6} className="py-10 text-center text-t-text-3">
-                    Đang tải danh sách đồ án Capstone...
-                  </td>
-                </tr>
+                [0, 1, 2].map((idx) => (
+                  <tr key={idx} aria-busy="true" className="animate-pulse">
+                    <td className="py-3.5 px-4">
+                      <div className="h-4 w-36 rounded bg-t-surface-2 mb-1.5" />
+                      <div className="h-3 w-44 rounded bg-t-surface-2" />
+                    </td>
+                    <td className="py-3.5 px-4"><div className="h-4 w-40 rounded bg-t-surface-2" /></td>
+                    <td className="py-3.5 px-4"><div className="h-8 w-44 rounded bg-t-surface-2" /></td>
+                    <td className="py-3.5 px-4"><div className="h-4 w-24 rounded bg-t-surface-2" /></td>
+                    <td className="py-3.5 px-4"><div className="h-5 w-20 rounded bg-t-surface-2" /></td>
+                    <td className="py-3.5 px-4 text-right"><div className="h-7 w-24 rounded-lg bg-t-surface-2 ml-auto" /></td>
+                  </tr>
+                ))
               ) : filteredSubmissions.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-t-text-3">
-                    Không có hồ sơ đồ án Capstone nào phù hợp với bộ lọc hiện tại.
+                  <td colSpan={6} className="py-10 px-4 text-center">
+                    <div className="max-w-md mx-auto space-y-3">
+                      <p className="text-xs sm:text-sm text-t-text-3">
+                        {loadError
+                          ? "Không thể hiển thị danh sách hồ sơ Capstone do lỗi kết nối máy chủ."
+                          : "Không có hồ sơ đồ án Capstone nào phù hợp với bộ lọc hiện tại."}
+                      </p>
+                      <div className="flex flex-wrap items-center justify-center gap-2">
+                        {loadError ? (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => loadSubmissions(statusFilter)}
+                            leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
+                          >
+                            Thử lại
+                          </Button>
+                        ) : (statusFilter !== "ALL" || searchQuery) ? (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              setStatusFilter("ALL")
+                              setSearchQuery("")
+                            }}
+                          >
+                            Xem tất cả hồ sơ
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => loadSubmissions(statusFilter)}
+                            leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
+                          >
+                            Làm mới danh sách
+                          </Button>
+                        )}
+                      </div>
+                    </div>
                   </td>
                 </tr>
               ) : (
@@ -418,11 +520,11 @@ export function AdminCapstones() {
                       className="hover:bg-t-hover dark:hover:bg-t-hover/60 transition-colors"
                     >
                       <td className="py-3.5 px-4 whitespace-nowrap">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono-tech text-[11px] font-semibold text-t-accent">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="font-mono-tech text-[11px] font-semibold text-t-accent shrink-0">
                             #{sub.id}
                           </span>
-                          <span className="font-semibold text-t-text">
+                          <span className="font-semibold text-t-text truncate max-w-[180px]">
                             {sub.username || sub.learnerName || `User #${sub.userId ?? "-"}`}
                           </span>
                         </div>
@@ -522,7 +624,10 @@ export function AdminCapstones() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="capstone-evaluate-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) handleCloseModal()
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/75 backdrop-blur-xs"
         >
           <div className="w-full max-w-2xl bg-t-surface rounded-2xl border border-t-border p-6 space-y-4 shadow-xl max-h-[92vh] overflow-y-auto">
             <div className="flex items-start justify-between gap-3 pb-3 border-b border-t-border">
@@ -546,17 +651,19 @@ export function AdminCapstones() {
                 </p>
               </div>
               <button
+                ref={modalCloseBtnRef}
                 type="button"
                 aria-label="Đóng hộp thoại thẩm định đồ án"
                 onClick={handleCloseModal}
                 disabled={evaluating}
-                className="p-1 rounded-lg text-t-text-3 hover:text-t-text hover:bg-t-hover cursor-pointer disabled:opacity-50"
+                className="p-1 rounded-lg text-t-text-3 hover:text-t-text hover:bg-t-hover cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-t-accent"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmitEvaluation} className="space-y-4 text-xs">
+            <form onSubmit={handleSubmitEvaluation} className="text-xs">
+              <fieldset disabled={evaluating} className="space-y-4">
               {/* Nội dung báo cáo & Link bài nộp */}
               <div className="p-3.5 rounded-xl bg-t-bg border border-t-border space-y-2">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -693,12 +800,16 @@ export function AdminCapstones() {
                   variant="primary"
                   size="sm"
                   type="submit"
+                  disabled={evaluating}
                   isLoading={evaluating}
                   leftIcon={<ClipboardCheck className="h-3.5 w-3.5" />}
                 >
-                  Xác nhận thẩm định ({calculatedTotalScore}/100)
+                  {evaluating
+                    ? "Đang gửi thẩm định..."
+                    : `Xác nhận thẩm định (${calculatedTotalScore}/100)`}
                 </Button>
               </div>
+              </fieldset>
             </form>
           </div>
         </div>

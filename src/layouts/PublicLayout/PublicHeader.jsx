@@ -75,7 +75,7 @@ export function PublicHeader() {
         {/* Điều hướng chính trên màn hình lớn */}
         <nav
           aria-label="Điều hướng chính"
-          className="hidden min-[90rem]:flex items-center gap-1"
+          className="hidden lg:flex items-center gap-0.5 xl:gap-1 min-w-0"
         >
           {NAV_LINKS.map((link) => {
             const Icon = link.icon
@@ -83,9 +83,9 @@ export function PublicHeader() {
               <NavLink
                 key={link.to}
                 to={link.to}
-                className="nav-item gap-1.5 px-2 whitespace-nowrap"
+                className="nav-item gap-1.5 px-2 xl:px-2.5 py-1.5 text-[13px] xl:text-sm whitespace-nowrap"
               >
-                <Icon className="size-[18px] shrink-0" strokeWidth={1.75} />
+                <Icon className="size-[17px] shrink-0 hidden xl:block" strokeWidth={1.75} />
                 <span>{link.label}</span>
               </NavLink>
             )
@@ -93,7 +93,7 @@ export function PublicHeader() {
         </nav>
 
         {/* Khu vực chuyển giao diện & tài khoản trên màn hình lớn */}
-        <div className="hidden min-[90rem]:flex items-center gap-2.5 shrink-0">
+        <div className="hidden lg:flex items-center gap-2 xl:gap-2.5 shrink-0">
           <ThemeToggle />
 
           {isAuthenticated ? (
@@ -195,7 +195,7 @@ export function PublicHeader() {
         </div>
 
         {/* Nút điều khiển trên thiết bị di động & máy tính bảng */}
-        <div className="flex items-center gap-2 shrink-0 min-[90rem]:hidden">
+        <div className="flex items-center gap-2 shrink-0 lg:hidden">
           <ThemeToggle />
           <button
             ref={menuButtonRef}
@@ -219,7 +219,7 @@ export function PublicHeader() {
       {mobileMenuOpen && (
         <div
           id="mobile-public-nav"
-          className="xl:hidden border-t border-t-border bg-t-bg px-4 pt-3 pb-6 space-y-4 shadow-md"
+          className="lg:hidden border-t border-t-border bg-t-bg px-4 pt-3 pb-6 space-y-4 shadow-md"
         >
           <nav aria-label="Điều hướng di động" className="flex flex-col space-y-1">
             {NAV_LINKS.map((link) => {

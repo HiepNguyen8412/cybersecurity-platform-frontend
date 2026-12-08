@@ -19,11 +19,11 @@ export function LabFilterBar({
 }) {
   return (
     <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3.5 p-3.5 sm:p-4 rounded-xl border border-t-border bg-t-surface shadow-xs">
-      {/* Category Filter Pills — single clean horizontal row */}
+      {/* Category Filter Pills — wrap cleanly without horizontal overflow */}
       <div
         role="group"
         aria-label="Lọc theo chuyên mục thí nghiệm"
-        className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 scrollbar-none"
+        className="flex flex-wrap items-center gap-1.5 min-w-0"
       >
         {categories.map((cat) => {
           const isActive = selectedCategory === cat.id
@@ -66,7 +66,7 @@ export function LabFilterBar({
             name="labDifficulty"
             value={selectedDifficulty}
             onChange={(e) => setSelectedDifficulty(e.target.value)}
-            className="w-full sm:w-auto px-3 py-2 rounded-lg bg-t-bg border border-t-border text-xs font-medium text-t-text focus:outline-none focus:border-t-accent cursor-pointer"
+            className="w-full sm:w-auto px-3 py-2 rounded-lg bg-t-bg border border-t-border text-xs font-medium text-t-text focus:border-t-accent focus-visible:outline-2 focus-visible:outline-t-accent cursor-pointer"
           >
             {difficulties.map((diff) => (
               <option key={diff} value={diff}>
@@ -91,7 +91,7 @@ export function LabFilterBar({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm bài lab, mã MITRE, CWE..."
-            className="w-full pl-9 pr-8 py-2 rounded-lg bg-t-bg border border-t-border text-xs text-t-text placeholder:text-t-text-3 focus:outline-none focus:border-t-accent"
+            className="w-full pl-9 pr-8 py-2 rounded-lg bg-t-bg border border-t-border text-xs text-t-text placeholder:text-t-text-3 focus:border-t-accent focus-visible:outline-2 focus-visible:outline-t-accent"
           />
           {searchQuery && (
             <button

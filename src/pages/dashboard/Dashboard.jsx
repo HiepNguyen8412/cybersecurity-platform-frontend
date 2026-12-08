@@ -1,9 +1,11 @@
-import { useState, useEffect, useMemo } from "react"
-import { Loader2 } from "lucide-react"
+import { useState, useEffect, useMemo, useCallback } from "react"
+import { Link } from "react-router-dom"
+import { AlertCircle, RefreshCw, BookOpen, Compass, ArrowRight } from "lucide-react"
 import useAuth from "../../hooks/useAuth"
 import progressService from "../../services/progressService"
 import courseService from "../../services/courseService"
 import challengeService from "../../services/challengeService"
+import { Card, Button } from "../../components/common"
 import {
   DashboardHeader,
   NextStepCard,
@@ -77,6 +79,8 @@ export function Dashboard() {
   const [courses, setCourses] = useState([])
   const [challenges, setChallenges] = useState([])
   const [isLiveSynced, setIsLiveSynced] = useState(false)
+  const [isLoadingData, setIsLoadingData] = useState(true)
+  const [loadError, setLoadError] = useState("")
 
   const learnerName =
     [user?.firstName, user?.lastName].filter(Boolean).join(" ").trim() ||
@@ -85,47 +89,92 @@ export function Dashboard() {
     user?.username ||
     "Nghiên cứu viên CyberPath"
 
+  const fetchDashboardData = useCallback(async () => {
+    const requests = [
+      isAuthenticated ? progressService.getSummary() : Promise.resolve({ success: false, skipped: true }),
+      isAuthenticated ? progressService.getMyEnrollments() : Promise.resolve({ success: false, skipped: true }),
+      courseService.getCourses(),
+      challengeService.getChallenges(),
+    ]
+
+    const [summaryResult, enrollResult, courseResult, challengeResult] =
+      await Promise.allSettled(requests)
+
+    let anyLiveSuccess = false
+    let firstError = ""
+
+    const inspectFailure = (settled) => {
+      if (settled.status === "rejected") {
+        return "Không thể kết nối đến máy chủ. Vui lòng thử lại."
+      }
+      if (!settled.value?.success && !settled.value?.skipped && settled.value?.error) {
+        return settled.value.error
+      }
+      return ""
+    }
+
+    if (summaryResult.status === "fulfilled" && summaryResult.value?.success && summaryResult.value.data) {
+      anyLiveSuccess = true
+    } else if (isAuthenticated) {
+      firstError = firstError || inspectFailure(summaryResult)
+    }
+
+    if (enrollResult.status === "fulfilled" && enrollResult.value?.success) {
+      anyLiveSuccess = true
+    } else if (isAuthenticated) {
+      firstError = firstError || inspectFailure(enrollResult)
+    }
+
+    if (courseResult.status === "fulfilled" && courseResult.value?.success) {
+      anyLiveSuccess = true
+    } else {
+      firstError = firstError || inspectFailure(courseResult)
+    }
+
+    if (challengeResult.status === "fulfilled" && challengeResult.value?.success) {
+      anyLiveSuccess = true
+    } else {
+      firstError = firstError || inspectFailure(challengeResult)
+    }
+
+    return {
+      summary: summaryResult.status === "fulfilled" && summaryResult.value?.success ? summaryResult.value.data : null,
+      enrollments: enrollResult.status === "fulfilled" && enrollResult.value?.success ? unwrapList(enrollResult.value) : [],
+      courses: courseResult.status === "fulfilled" && courseResult.value?.success ? unwrapList(courseResult.value) : [],
+      challenges: challengeResult.status === "fulfilled" && challengeResult.value?.success ? unwrapList(challengeResult.value) : [],
+      anyLiveSuccess,
+      error: !anyLiveSuccess && firstError ? firstError : "",
+    }
+  }, [isAuthenticated])
+
+  const handleRetry = useCallback(async () => {
+    setIsLoadingData(true)
+    setLoadError("")
+    const res = await fetchDashboardData()
+    setSummary(res.summary)
+    setEnrollments(res.enrollments)
+    setCourses(res.courses)
+    setChallenges(res.challenges)
+    setIsLiveSynced(res.anyLiveSuccess)
+    setLoadError(res.error)
+    setIsLoadingData(false)
+  }, [fetchDashboardData])
+
   useEffect(() => {
     let isMounted = true
 
     async function loadUserTelemetry() {
-      const requests = [
-        isAuthenticated ? progressService.getSummary() : Promise.resolve({ success: false }),
-        isAuthenticated ? progressService.getMyEnrollments() : Promise.resolve({ success: false }),
-        courseService.getCourses(),
-        challengeService.getChallenges(),
-      ]
-
-      const [summaryResult, enrollResult, courseResult, challengeResult] =
-        await Promise.allSettled(requests)
-
+      setIsLoadingData(true)
+      setLoadError("")
+      const res = await fetchDashboardData()
       if (!isMounted) return
-
-      let anyLiveSuccess = false
-
-      if (summaryResult.status === "fulfilled" && summaryResult.value?.success && summaryResult.value.data) {
-        setSummary(summaryResult.value.data)
-        anyLiveSuccess = true
-      }
-
-      if (enrollResult.status === "fulfilled" && enrollResult.value?.success) {
-        setEnrollments(unwrapList(enrollResult.value))
-        anyLiveSuccess = true
-      }
-
-      if (courseResult.status === "fulfilled" && courseResult.value?.success) {
-        setCourses(unwrapList(courseResult.value))
-        anyLiveSuccess = true
-      }
-
-      if (challengeResult.status === "fulfilled" && challengeResult.value?.success) {
-        setChallenges(unwrapList(challengeResult.value))
-        anyLiveSuccess = true
-      }
-
-      if (anyLiveSuccess) {
-        setIsLiveSynced(true)
-      }
+      setSummary(res.summary)
+      setEnrollments(res.enrollments)
+      setCourses(res.courses)
+      setChallenges(res.challenges)
+      setIsLiveSynced(res.anyLiveSuccess)
+      setLoadError(res.error)
+      setIsLoadingData(false)
     }
 
     loadUserTelemetry()
@@ -133,7 +182,7 @@ export function Dashboard() {
     return () => {
       isMounted = false
     }
-  }, [isAuthenticated])
+  }, [fetchDashboardData])
 
   const learningPaths = useMemo(() => {
     if (courses.length === 0) return []
@@ -249,7 +298,7 @@ export function Dashboard() {
       return {
         type: "Học phần đang theo học",
         mitreCode: "NIST NICE · Đã đồng bộ",
-        cweCode: "COURSE",
+        cweCode: "HỌC PHẦN",
         courseTitle: activeEnrollment.courseTitle || "Học phần của bạn",
         lessonTitle: `Tiếp tục chuyên đề: ${activeEnrollment.courseTitle || "An ninh ứng dụng"}`,
         description:
@@ -298,7 +347,7 @@ export function Dashboard() {
     return {
       type: "Khởi đầu hành trình",
       mitreCode: "NIST NICE · CyberPath",
-      cweCode: "START",
+      cweCode: "KHỞI ĐẦU",
       courseTitle: "Chưa ghi danh học phần nào",
       lessonTitle: "Khám phá danh mục khóa học & phòng thí nghiệm",
       description:
@@ -442,26 +491,64 @@ export function Dashboard() {
 
   const currentPath = learningPaths.find((p) => p.isCurrent)
 
-  if (isInitializing) {
+  if (isInitializing || isLoadingData) {
     return (
       <div
         role="status"
         aria-live="polite"
-        className="flex flex-col items-center justify-center min-h-[60vh] space-y-3"
+        aria-busy="true"
+        aria-label="Đang tải dữ liệu không gian học tập"
+        className="space-y-6 pb-10 animate-pulse"
       >
-        <Loader2
-          className="h-7 w-7 animate-spin text-t-accent"
-          aria-hidden="true"
-        />
-        <p className="text-xs font-medium text-t-text-3">
-          Đang tải dữ liệu không gian học tập...
-        </p>
+        <div className="rounded-2xl bg-t-surface border border-t-border p-6 space-y-3">
+          <div className="h-4 w-48 rounded bg-t-surface-2" />
+          <div className="h-8 w-80 max-w-full rounded bg-t-surface-2" />
+          <div className="h-4 w-96 max-w-full rounded bg-t-surface-2" />
+        </div>
+        <div className="rounded-2xl bg-t-surface border border-t-border p-6 h-48" />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="rounded-xl bg-t-surface border border-t-border p-5 h-28" />
+          ))}
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="rounded-xl bg-t-surface border border-t-border h-64" />
+          <div className="rounded-xl bg-t-surface border border-t-border h-64" />
+        </div>
       </div>
     )
   }
 
   return (
     <div className="space-y-6 pb-10 animate-fade-in-up">
+      {loadError && (
+        <div
+          role="alert"
+          className="rounded-2xl bg-t-crit-bg border border-t-crit/25 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <div className="flex items-start gap-3 min-w-0">
+            <AlertCircle className="h-5 w-5 text-t-crit shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="space-y-0.5 min-w-0">
+              <p className="text-sm font-semibold text-t-crit">
+                Không thể đồng bộ dữ liệu tổng quan từ máy chủ
+              </p>
+              <p className="text-xs text-t-text-3 leading-relaxed">
+                {loadError}
+              </p>
+            </div>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleRetry}
+            leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
+            className="shrink-0"
+          >
+            Thử lại
+          </Button>
+        </div>
+      )}
+
       {/* 1. Phần đầu trang chào mừng & ngữ cảnh */}
       <DashboardHeader
         userName={learnerName}
@@ -486,13 +573,74 @@ export function Dashboard() {
       {/* 5. Bố cục hai cột chính: Lộ trình & Đề xuất (7 cột) / Trợ lý AI, Năng lực & Nhật ký (5 cột) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-7 space-y-6">
-          <LearningPathCard paths={learningPaths} />
-          <RecommendedSection items={recommendedItems} />
+          {learningPaths.length > 0 ? (
+            <LearningPathCard paths={learningPaths} />
+          ) : (
+            <Card variant="default" className="bg-t-surface border border-t-border">
+              <div className="p-2 text-center space-y-3">
+                <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-t-surface-2 border border-t-border text-t-accent">
+                  <Compass className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <div className="space-y-1">
+                  <h2 className="font-serif-editorial text-lg font-medium text-t-text">
+                    Chưa có lộ trình học phần nào
+                  </h2>
+                  <p className="text-xs text-t-text-3 max-w-md mx-auto leading-relaxed">
+                    Hiện chưa tải được danh sách khóa học từ máy chủ hoặc bạn chưa chọn lộ trình đào tạo nào.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <Link to="/learning">
+                    <Button variant="primary" size="sm" rightIcon={<ArrowRight className="h-3.5 w-3.5" />}>
+                      Khám phá giáo trình
+                    </Button>
+                  </Link>
+                  {loadError && (
+                    <Button variant="outline" size="sm" onClick={handleRetry} leftIcon={<RefreshCw className="h-3.5 w-3.5" />}>
+                      Thử lại
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </Card>
+          )}
+
+          {recommendedItems.length > 0 ? (
+            <RecommendedSection items={recommendedItems} />
+          ) : (
+            <Card variant="default" className="bg-t-surface border border-t-border">
+              <div className="p-2 text-center space-y-3">
+                <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-t-surface-2 border border-t-border text-t-accent">
+                  <BookOpen className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <div className="space-y-1">
+                  <h2 className="font-serif-editorial text-lg font-medium text-t-text">
+                    Chưa có nội dung đề xuất
+                  </h2>
+                  <p className="text-xs text-t-text-3 max-w-md mx-auto leading-relaxed">
+                    Hãy mở danh mục giáo trình hoặc phòng thí nghiệm CTF để bắt đầu lộ trình nghiên cứu của bạn.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <Link to="/labs">
+                    <Button variant="outline" size="sm" rightIcon={<ArrowRight className="h-3.5 w-3.5" />}>
+                      Mở phòng Lab CTF
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+            </Card>
+          )}
         </div>
 
         <div className="lg:col-span-5 space-y-6">
           <AIMentorCard />
-          <SkillOverview skills={skillOverviewData} />
+          <SkillOverview
+            skills={skillOverviewData}
+            loading={isLoadingData}
+            error={loadError}
+            onRetry={handleRetry}
+          />
           <RecentActivity activities={recentActivities} />
         </div>
       </div>

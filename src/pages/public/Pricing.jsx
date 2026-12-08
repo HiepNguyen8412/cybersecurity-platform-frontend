@@ -1,4 +1,4 @@
-import { useState, useEffect, Fragment } from "react"
+import { useState, useEffect, useCallback, useRef, Fragment } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import {
   Check,
@@ -37,22 +37,50 @@ export function Pricing() {
   const [interestFeedback, setInterestFeedback] = useState("")
   const [interestError, setInterestError] = useState("")
   const [realLabCount, setRealLabCount] = useState(null)
+  const triggerRef = useRef(null)
+
+  const closeEarlyAccessModal = useCallback(() => {
+    setShowEarlyAccessModal(false)
+    setInterestEmail("")
+    setRegisteredInterest(false)
+    setInterestFeedback("")
+    setInterestError("")
+    triggerRef.current?.focus?.()
+  }, [])
+
+  const closeEnterpriseModal = useCallback(() => {
+    setShowEnterpriseModal(false)
+    triggerRef.current?.focus?.()
+  }, [])
+
+  useEffect(() => {
+    if (!showEarlyAccessModal && !showEnterpriseModal) return
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        if (showEarlyAccessModal) closeEarlyAccessModal()
+        if (showEnterpriseModal) closeEnterpriseModal()
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [showEarlyAccessModal, showEnterpriseModal, closeEarlyAccessModal, closeEnterpriseModal])
 
   useEffect(() => {
     let isMounted = true
-    if (typeof challengeService?.getAllChallenges === "function") {
+    if (typeof challengeService?.getChallenges === "function") {
       challengeService
-        .getAllChallenges()
-        .then((challenges) => {
-          if (!isMounted) return
-          if (Array.isArray(challenges)) {
-            setRealLabCount(challenges.length)
-          } else if (Array.isArray(challenges?.content)) {
-            setRealLabCount(challenges.content.length)
-          }
+        .getChallenges()
+        .then((res) => {
+          if (!isMounted || !res?.success) return
+          const challenges = Array.isArray(res.data)
+            ? res.data
+            : Array.isArray(res.data?.content)
+              ? res.data.content
+              : []
+          setRealLabCount(challenges.length)
         })
         .catch(() => {
-          // Giữ nguyên mô tả mặc định khi API chưa khả dụng
+          // Ẩn số đếm cụ thể khi API chưa khả dụng
         })
     }
     return () => {
@@ -87,7 +115,7 @@ export function Pricing() {
     setOpenFaq(openFaq === index ? null : index)
   }
 
-  const displayLabCount = realLabCount ?? 37
+  const hasLabCount = typeof realLabCount === "number" && realLabCount > 0
 
   const plans = [
     {
@@ -110,7 +138,7 @@ export function Pricing() {
         { text: "Trợ lý AI Mentor (Giới hạn lượt hỏi hằng ngày)", included: true },
         { text: "Toàn bộ 6 chuyên đề nâng cao & Đồ án Capstone", included: false },
         { text: "Hệ thống gợi ý phân tầng 3 mức & Phân tích Remediation", included: false },
-        { text: "Cấp chứng chỉ số ký PGP có mã tra cứu công khai", included: false },
+        { text: "Cấp chứng chỉ số ký Ed25519 / SHA-256 có mã tra cứu công khai", included: false },
       ],
     },
     {
@@ -128,14 +156,16 @@ export function Pricing() {
       features: [
         { text: "Toàn bộ 6 Chuyên đề (Web, SOC, Mạng, Cloud, PWN, Mật mã)", included: true },
         {
-          text: `Toàn bộ ${displayLabCount} Phòng Lab CTF & Bài thí nghiệm thực chiến`,
+          text: hasLabCount
+            ? `Toàn bộ ${realLabCount} Phòng Lab CTF & Bài thí nghiệm thực chiến`
+            : "Toàn bộ Phòng Lab CTF & Bài thí nghiệm thực chiến",
           included: true,
         },
         { text: "Trợ lý AI Mentor & AI Workbench với hạn ngạch cao", included: true },
         { text: "Gợi ý 3 tầng sư phạm (Khái niệm → Cú pháp → Giải phẫu)", included: true },
         { text: "Hướng dẫn vá lỗi (Remediation) ở cấp độ mã nguồn chuẩn OWASP", included: true },
         { text: "Đồ án Capstone cuối lộ trình thẩm định theo NIST Rubric", included: true },
-        { text: "Cấp phát Chứng chỉ số SHA-256 / PGP khi đạt chuẩn", included: true },
+        { text: "Cấp phát Chứng chỉ số Ed25519 / SHA-256 khi đạt chuẩn", included: true },
         { text: "Bảng quản trị đội ngũ & Báo cáo năng lực tổ chức", included: false },
       ],
     },
@@ -171,7 +201,7 @@ export function Pricing() {
         {
           name: "Phòng Lab CTF & Sandbox thực nghiệm trên trình duyệt",
           community: "3–5 Lab cơ bản",
-          pro: `Toàn bộ ${displayLabCount} Labs`,
+          pro: hasLabCount ? `Toàn bộ ${realLabCount} Labs` : "Toàn bộ Labs",
           enterprise: "Cụm riêng + Tùy biến",
         },
         {
@@ -239,7 +269,7 @@ export function Pricing() {
           enterprise: "Tích hợp bộ luật riêng",
         },
         {
-          name: "Chứng chỉ số SHA-256 / PGP tra cứu công khai",
+          name: "Chứng chỉ số Ed25519 / SHA-256 tra cứu công khai",
           community: false,
           pro: "Cấp khi hoàn thành 100% + Capstone",
           enterprise: "Gắn định danh đơn vị",
@@ -265,7 +295,7 @@ export function Pricing() {
     },
     {
       q: "Chứng chỉ sau khi bảo vệ đồ án Capstone được xác thực bằng cơ chế nào?",
-      a: "Mỗi chứng chỉ gắn mã định danh duy nhất, ánh xạ trực tiếp theo khung năng lực NIST NICE, MITRE ATT&CK và OWASP ASVS, kèm dấu vân tay SHA-256 và chữ ký PGP để tra cứu công khai tại cổng /verify.",
+      a: "Mỗi chứng chỉ gắn mã định danh duy nhất, ánh xạ trực tiếp theo khung năng lực NIST NICE, MITRE ATT&CK và OWASP ASVS, kèm dấu vân tay SHA-256 và chữ ký Ed25519 để tra cứu công khai tại cổng /verify.",
     },
     {
       q: "Nền tảng có chính sách hỗ trợ sinh viên, giảng viên và trường đại học không?",
@@ -298,11 +328,11 @@ export function Pricing() {
           </p>
 
           {/* Monthly / Annual Switch */}
-          <div className="pt-2 flex flex-wrap items-center justify-center gap-3.5">
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-2.5">
             <button
               type="button"
               onClick={() => setIsAnnual(false)}
-              className={`text-sm font-sans cursor-pointer transition-colors bg-transparent border-0 p-0 ${
+              className={`text-sm font-sans whitespace-nowrap cursor-pointer transition-colors bg-transparent border-0 p-0 ${
                 !isAnnual
                   ? "text-t-text font-semibold"
                   : "text-t-text-3 hover:text-t-text"
@@ -317,14 +347,14 @@ export function Pricing() {
               aria-checked={isAnnual}
               onClick={() => setIsAnnual(!isAnnual)}
               aria-label="Chuyển đổi chu kỳ thanh toán theo năm"
-              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border transition-colors ${
+              className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 cursor-pointer transition-colors ${
                 isAnnual
-                  ? "bg-t-accent border-transparent"
-                  : "bg-t-surface-2 border-t-border-strong dark:border-t-border"
+                  ? "bg-t-accent"
+                  : "bg-t-border-strong/60 dark:bg-t-surface-2 ring-1 ring-inset ring-t-border-strong"
               }`}
             >
               <span
-                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-t-surface shadow-xs transition duration-200 ${
+                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition-transform duration-200 ${
                   isAnnual ? "translate-x-5" : "translate-x-0"
                 }`}
               />
@@ -333,10 +363,10 @@ export function Pricing() {
             <button
               type="button"
               onClick={() => setIsAnnual(true)}
-              className="inline-flex items-center gap-2 cursor-pointer bg-transparent border-0 p-0 text-left"
+              className="inline-flex flex-wrap items-center justify-center gap-2 cursor-pointer bg-transparent border-0 p-0 text-left"
             >
               <span
-                className={`text-sm font-sans transition-colors ${
+                className={`text-sm font-sans whitespace-nowrap transition-colors ${
                   isAnnual
                     ? "text-t-text font-semibold"
                     : "text-t-text-3 hover:text-t-text"
@@ -344,7 +374,7 @@ export function Pricing() {
               >
                 Thanh toán theo năm
               </span>
-              <span className="inline-block px-2 py-0.5 rounded bg-t-ok-bg text-t-ok border border-t-ok/25 dark:border-t-ok/30 font-mono-tech text-[11px] font-semibold">
+              <span className="inline-block whitespace-nowrap px-2 py-0.5 rounded bg-t-ok-bg text-t-ok border border-t-ok/25 dark:border-t-ok/30 font-mono-tech text-[11px] font-semibold">
                 Tiết kiệm 20%
               </span>
             </button>
@@ -390,7 +420,7 @@ export function Pricing() {
                       {plan.name}
                     </h2>
 
-                    <p className="font-sans text-sm text-t-text-3 leading-relaxed min-h-[44px]">
+                    <p className="font-sans text-sm text-t-text-3 leading-relaxed min-h-[68px]">
                       {plan.description}
                     </p>
                   </div>
@@ -432,7 +462,7 @@ export function Pricing() {
                           className={`flex items-start gap-2.5 ${
                             feat.included
                               ? "text-t-text"
-                              : "text-t-text-3 dark:text-t-text-3/75"
+                              : "text-t-text-3"
                           }`}
                         >
                           {feat.included ? (
@@ -442,7 +472,7 @@ export function Pricing() {
                             />
                           ) : (
                             <X
-                              className="h-4 w-4 text-t-border-strong dark:text-white/[0.2] shrink-0 mt-0.5"
+                              className="h-4 w-4 text-t-text-3 dark:text-t-text-3 shrink-0 mt-0.5"
                               strokeWidth={1.8}
                             />
                           )}
@@ -460,7 +490,10 @@ export function Pricing() {
                   {plan.id === "pro" ? (
                     <button
                       type="button"
-                      onClick={() => setShowEarlyAccessModal(true)}
+                      onClick={(e) => {
+                        triggerRef.current = e.currentTarget
+                        setShowEarlyAccessModal(true)
+                      }}
                       className="w-full py-3 px-4 rounded-lg bg-t-accent hover:bg-t-accent-hover text-white font-sans font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
                     >
                       <BookOpen className="h-4 w-4" strokeWidth={1.7} />
@@ -470,7 +503,10 @@ export function Pricing() {
                   ) : plan.id === "enterprise" ? (
                     <button
                       type="button"
-                      onClick={() => setShowEnterpriseModal(true)}
+                      onClick={(e) => {
+                        triggerRef.current = e.currentTarget
+                        setShowEnterpriseModal(true)
+                      }}
                       className="w-full py-3 px-4 rounded-lg bg-t-bg dark:bg-t-surface-2 hover:bg-t-hover text-t-text border border-t-border font-sans font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
                     >
                       <Building2 className="h-4 w-4 text-t-accent" strokeWidth={1.7} />
@@ -512,7 +548,10 @@ export function Pricing() {
 
           <button
             type="button"
-            onClick={() => setShowEnterpriseModal(true)}
+            onClick={(e) => {
+              triggerRef.current = e.currentTarget
+              setShowEnterpriseModal(true)
+            }}
             className="px-5 py-2.5 rounded-lg bg-t-surface hover:bg-t-hover border border-t-border text-t-text font-sans font-semibold text-xs sm:text-sm whitespace-nowrap cursor-pointer transition-colors shrink-0"
           >
             Xem Thông Tin Tổ Chức
@@ -537,7 +576,7 @@ export function Pricing() {
 
           <div className="rounded-xl border border-t-border bg-t-surface overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs sm:text-sm border-collapse">
+              <table className="w-full min-w-[640px] text-left text-xs sm:text-sm border-collapse">
                 <thead>
                   <tr className="bg-t-surface-2 border-b border-t-border text-t-text font-mono-tech text-xs">
                     <th className="py-4 px-6 font-semibold w-1/2">Thông số kỹ thuật</th>
@@ -559,7 +598,7 @@ export function Pricing() {
                       {section.items.map((row) => (
                         <tr
                           key={row.name}
-                          className="hover:bg-t-hover/80 dark:hover:bg-white/[0.02] transition-colors"
+                          className="hover:bg-t-hover/80 transition-colors"
                         >
                           <td className="py-3.5 px-6 font-sans text-t-text font-medium">
                             {row.name}
@@ -569,7 +608,7 @@ export function Pricing() {
                               row.community ? (
                                 <Check className="h-4 w-4 text-t-ok mx-auto" />
                               ) : (
-                                <X className="h-4 w-4 text-t-border-strong dark:text-white/[0.2] mx-auto" />
+                                <X className="h-4 w-4 text-t-text-3 dark:text-t-text-3 mx-auto" />
                               )
                             ) : (
                               row.community
@@ -580,7 +619,7 @@ export function Pricing() {
                               row.pro ? (
                                 <Check className="h-4 w-4 text-t-accent mx-auto" />
                               ) : (
-                                <X className="h-4 w-4 text-t-border-strong dark:text-white/[0.2] mx-auto" />
+                                <X className="h-4 w-4 text-t-text-3 dark:text-t-text-3 mx-auto" />
                               )
                             ) : (
                               row.pro
@@ -591,7 +630,7 @@ export function Pricing() {
                               row.enterprise ? (
                                 <Check className="h-4 w-4 text-t-ok mx-auto" />
                               ) : (
-                                <X className="h-4 w-4 text-t-border-strong dark:text-white/[0.2] mx-auto" />
+                                <X className="h-4 w-4 text-t-text-3 dark:text-t-text-3 mx-auto" />
                               )
                             ) : (
                               row.enterprise
@@ -687,11 +726,14 @@ export function Pricing() {
           aria-modal="true"
           aria-labelledby="early-access-title"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/75 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeEarlyAccessModal()
+          }}
         >
           <div className="relative w-full max-w-lg bg-t-surface border border-t-border rounded-xl p-6 sm:p-8 shadow-2xl text-t-text space-y-5">
             <button
               type="button"
-              onClick={() => setShowEarlyAccessModal(false)}
+              onClick={closeEarlyAccessModal}
               aria-label="Đóng cửa sổ"
               className="absolute top-4 right-4 p-2 rounded-lg text-t-text-3 hover:text-t-text hover:bg-t-hover transition-colors cursor-pointer"
             >
@@ -724,8 +766,10 @@ export function Pricing() {
                 <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>
                   Trong giai đoạn hiện tại, toàn bộ 6 chuyên đề chuyên sâu và{" "}
-                  {displayLabCount} phòng thí nghiệm thực chiến hiện có đều được mở miễn phí phục vụ
-                  cộng đồng học tập.
+                  {hasLabCount
+                    ? `${realLabCount} phòng thí nghiệm thực chiến`
+                    : "hệ thống phòng thí nghiệm thực chiến"}{" "}
+                  hiện có đều được mở miễn phí phục vụ cộng đồng học tập.
                 </span>
               </div>
             </div>
@@ -743,7 +787,7 @@ export function Pricing() {
                 <span>Nhận thông báo khi phiên bản PRO chính thức mở đăng ký:</span>
               </label>
 
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   id="waitlist-email-input"
                   name="waitlistEmail"
@@ -755,7 +799,7 @@ export function Pricing() {
                   }}
                   disabled={isSubmittingInterest}
                   placeholder="name@university.edu.vn"
-                  className="flex-1 bg-t-surface dark:bg-t-bg border border-t-border rounded-lg px-3 py-2 text-xs font-mono-tech text-t-text focus:outline-none focus:border-t-accent disabled:opacity-50"
+                  className="flex-1 min-w-0 bg-t-surface dark:bg-t-bg border border-t-border rounded-lg px-3 py-2 text-xs font-mono-tech text-t-text focus:border-t-accent focus-visible:outline-2 focus-visible:outline-t-accent disabled:opacity-50"
                 />
                 <button
                   type="submit"
@@ -793,7 +837,7 @@ export function Pricing() {
               <button
                 type="button"
                 onClick={() => {
-                  setShowEarlyAccessModal(false)
+                  closeEarlyAccessModal()
                   navigate("/learning")
                 }}
                 className="flex-1 py-2.5 px-4 rounded-lg bg-t-accent hover:bg-t-accent-hover text-white font-sans font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
@@ -805,7 +849,7 @@ export function Pricing() {
               <button
                 type="button"
                 onClick={() => {
-                  setShowEarlyAccessModal(false)
+                  closeEarlyAccessModal()
                   navigate("/labs")
                 }}
                 className="flex-1 py-2.5 px-4 rounded-lg bg-t-bg dark:bg-t-surface-2 hover:bg-t-hover text-t-text border border-t-border font-sans font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
@@ -827,11 +871,14 @@ export function Pricing() {
           aria-modal="true"
           aria-labelledby="enterprise-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/75 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeEnterpriseModal()
+          }}
         >
           <div className="relative w-full max-w-lg bg-t-surface border border-t-border rounded-xl p-6 sm:p-8 shadow-2xl text-t-text space-y-5">
             <button
               type="button"
-              onClick={() => setShowEnterpriseModal(false)}
+              onClick={closeEnterpriseModal}
               aria-label="Đóng cửa sổ"
               className="absolute top-4 right-4 p-2 rounded-lg text-t-text-3 hover:text-t-text hover:bg-t-hover transition-colors cursor-pointer"
             >
@@ -879,7 +926,7 @@ export function Pricing() {
             <div className="pt-1 flex justify-end">
               <button
                 type="button"
-                onClick={() => setShowEnterpriseModal(false)}
+                onClick={closeEnterpriseModal}
                 className="w-full py-2.5 px-4 rounded-lg bg-t-accent hover:bg-t-accent-hover text-white font-sans font-semibold text-xs transition-colors cursor-pointer"
               >
                 Đóng Cửa Sổ

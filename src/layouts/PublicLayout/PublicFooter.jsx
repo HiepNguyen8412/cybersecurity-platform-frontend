@@ -38,7 +38,7 @@ export function PublicFooter() {
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-t-surface border border-t-border text-[11px] font-mono-tech text-t-text-3">
                 <span className="inline-block h-2 w-2 rounded-full bg-t-ok" />
                 <span className="font-semibold text-t-text">SLA 99.98%</span>
-                <span className="text-[#c9d2e3] dark:text-white/20">&bull;</span>
+                <span className="text-t-border-strong">&bull;</span>
                 <span>Sandbox Thí Nghiệm Trực Tuyến</span>
               </div>
             </div>
@@ -239,13 +239,13 @@ export function PublicFooter() {
       </div>
 
       {/* Thanh bản quyền & trích dẫn chuẩn mực */}
-      <div className="border-t border-t-border bg-t-surface-2/60 dark:bg-[#06080C] py-4">
+      <div className="border-t border-t-border bg-t-surface-2 py-4">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-3 text-[11px] text-t-text-3">
           <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-2.5 gap-y-1 text-center md:text-left">
             <span className="font-medium text-t-text dark:text-t-text-3">
               &copy; {currentYear} CyberPath Academy. Bảo lưu mọi quyền.
             </span>
-            <span className="text-[#c9d2e3] dark:text-white/20">&bull;</span>
+            <span className="text-t-border-strong">&bull;</span>
             <span>
               Tham chiếu chuẩn: MITRE ATT&amp;CK&reg; &middot; OWASP ASVS v4.0 &middot; NIST SP 800-53 &middot; RFC 8446 &middot; CWE&trade;
             </span>
@@ -253,7 +253,7 @@ export function PublicFooter() {
 
           <div className="flex items-center gap-3 font-mono-tech text-[11px] text-t-text-3">
             <span className="text-t-accent">KHU VỰC: AP-SOUTHEAST (VN)</span>
-            <span className="text-[#c9d2e3] dark:text-white/20">&bull;</span>
+            <span className="text-t-border-strong">&bull;</span>
             <span className="text-t-ok">TLS 1.3 &middot; Ed25519 / SHA-256</span>
           </div>
         </div>

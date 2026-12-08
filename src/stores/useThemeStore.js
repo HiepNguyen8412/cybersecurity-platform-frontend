@@ -15,13 +15,26 @@ function resolve(mode) {
   return mode === "system" ? (systemDark.matches ? "dark" : "light") : mode
 }
 
-function apply(mode) {
+let switchFrame = 0
+
+function apply(mode, { instant = false } = {}) {
   const theme = resolve(mode)
   const root = document.documentElement
+  if (instant && typeof window !== "undefined") {
+    if (switchFrame) window.cancelAnimationFrame(switchFrame)
+    root.classList.add("theme-switching")
+  }
   root.classList.toggle("dark", theme === "dark")
   root.classList.toggle("light", theme === "light")
   root.dataset.theme = theme
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#1a1c23" : "#ffffff")
+  if (instant && typeof window !== "undefined") {
+    void root.offsetHeight
+    switchFrame = window.requestAnimationFrame(() => {
+      root.classList.remove("theme-switching")
+      switchFrame = 0
+    })
+  }
   return { mode, theme }
 }
 
@@ -34,7 +47,7 @@ export const useThemeStore = create((set, get) => ({
   initTheme() {
     set(apply(storedMode()))
     const onSystemChange = () => {
-      if (get().mode === "system") set(apply("system"))
+      if (get().mode === "system") set(apply("system", { instant: true }))
     }
     systemDark.addEventListener("change", onSystemChange)
     return () => systemDark.removeEventListener("change", onSystemChange)
@@ -43,7 +56,7 @@ export const useThemeStore = create((set, get) => ({
   setTheme(mode) {
     const choice = mode === "light" || mode === "system" ? mode : "dark"
     try { localStorage.setItem(storageKey, choice) } catch { /* Keep the in-memory choice. */ }
-    set(apply(choice))
+    set(apply(choice, { instant: true }))
   },
 
   toggleTheme() {

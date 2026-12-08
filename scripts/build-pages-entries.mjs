@@ -10,7 +10,13 @@ for (const route of paths) {
   const page = route.slice(1)
   entries.add(page + ".html")
   // A parent such as /admin also has a directory because of its child routes.
-  if (paths.some(child => child.startsWith(route + "/"))) entries.add(join(page, "index.html"))
+  // /learning/workspace also gets an index.html entry to support trailing slashes cleanly.
+  if (
+    route === "/learning/workspace" ||
+    paths.some(child => child.startsWith(route + "/"))
+  ) {
+    entries.add(join(page, "index.html"))
+  }
 }
 
 // Old bookmarks contain the certificate code in the path, so each needs a Pages file.

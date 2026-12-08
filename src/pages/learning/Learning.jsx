@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, lazy, Suspense } from "react"
-import { Link, useSearchParams } from "react-router-dom"
+import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import {
   Search,
   CheckCircle2,
@@ -26,9 +26,6 @@ import useAuth from "../../hooks/useAuth"
 
 const CourseSyllabusDrawer = lazy(() =>
   import("./components/CourseSyllabusDrawer").then((m) => ({ default: m.CourseSyllabusDrawer }))
-)
-const InteractiveLessonModal = lazy(() =>
-  import("./components/InteractiveLessonModal").then((m) => ({ default: m.InteractiveLessonModal }))
 )
 
 const CATEGORY_DEFS = [
@@ -91,9 +88,10 @@ const REAL_WORLD_CASE_STUDIES = [
 ]
 
 export function Learning() {
+  const navigate = useNavigate()
   const {
     getCourseProgress,
-    openLessonModal,
+    isLessonUnlocked,
     toggleLesson,
     launchLessonLab,
     fetchCoursesFromApi,
@@ -109,7 +107,6 @@ export function Learning() {
   const enrolledCourses = useLearningStore(s => s.enrolledCourses)
   const quizResults = useLearningStore(s => s.quizResults)
   const userXp = useLearningStore(s => s.userXp)
-  const lessonOpen = useLearningStore(s => Boolean(s.activeLessonModal))
 
   useEffect(() => {
     if (!isInitializing) fetchCoursesFromApi(audience)
@@ -135,11 +132,43 @@ export function Learning() {
   const [searchParams] = useSearchParams()
   useEffect(() => {
     const courseParam = searchParams.get("course")
+    if (!courseParam) return
+    const params = new URLSearchParams()
+    params.set("course", courseParam)
     const lessonParam = searchParams.get("lesson")
-    if (catalogReady && courseParam) {
-      openLessonModal(courseParam, lessonParam)
+    const tabParam = searchParams.get("tab")
+    if (lessonParam) params.set("lesson", lessonParam)
+    if (tabParam) params.set("tab", tabParam)
+    navigate(`/learning/workspace?${params.toString()}`, { replace: true })
+  }, [searchParams, navigate])
+
+  const buildWorkspaceUrl = (mod, explicitLessonId) => {
+    const params = new URLSearchParams()
+    params.set("course", mod.id)
+    let targetLessonId = explicitLessonId
+    if (!targetLessonId && Array.isArray(mod.syllabus) && mod.syllabus.length > 0) {
+      const completed = completedLessons[mod.id] || []
+      const firstIncomplete = mod.syllabus.find((s) => !completed.includes(s.id))
+      targetLessonId = (firstIncomplete || mod.syllabus[0]).id
     }
-  }, [searchParams, openLessonModal, catalogReady])
+    if (targetLessonId) params.set("lesson", targetLessonId)
+    return `/learning/workspace?${params.toString()}`
+  }
+
+  const handleOpenWorkspace = (mod, explicitLessonId) => {
+    if (explicitLessonId && Array.isArray(mod.syllabus)) {
+      const idx = mod.syllabus.findIndex((s) => s.id === explicitLessonId)
+      if (idx > 0 && !isLessonUnlocked(mod.id, idx)) {
+        const prevLesson = mod.syllabus[idx - 1]
+        useNotificationStore.getState().warning(
+          "Bài học đang bị khóa (Yêu cầu tiên quyết)",
+          `Vui lòng hoàn thành bài học trước: "${prevLesson?.title || "Bài trước"}" để mở khóa bài học này.`
+        )
+        return
+      }
+    }
+    navigate(buildWorkspaceUrl(mod, explicitLessonId))
+  }
 
   const categoriesWithCounts = useMemo(() => {
     return CATEGORY_DEFS.map((cat) => ({
@@ -266,7 +295,7 @@ export function Learning() {
           </div>
 
           {/* Academic Telemetry Ledger */}
-          <div className="grid grid-cols-2 gap-3 p-4 rounded-xl bg-t-bg border border-t-border shrink-0 min-w-[290px]">
+          <div className="grid grid-cols-2 gap-3 p-4 rounded-xl bg-t-bg border border-t-border shrink-0 w-full lg:w-auto lg:min-w-[290px]">
             <div className="p-3 rounded-lg bg-t-surface border border-t-border">
               <span className="text-[10px] font-mono-tech font-medium text-t-text-3 uppercase block">
                 Nghiên Cứu Viên
@@ -307,11 +336,11 @@ export function Learning() {
           §02. DOMAIN FILTERS ON 1 CLEAN ROW + SEARCH & DIFFICULTY BAR
          ==================================================================== */}
       <div className="space-y-4">
-        {/* Domain Filters: 1 clean row with whitespace-nowrap */}
+        {/* Domain Filters: clean flex-wrap */}
         <div
           role="tablist"
           aria-label="Lọc học phần theo lĩnh vực"
-          className="flex items-center flex-nowrap gap-2 overflow-x-auto pb-1 no-scrollbar"
+          className="flex items-center flex-wrap gap-2"
         >
           {categoriesWithCounts.map((cat) => {
             const isActive = activeCategory === cat.id
@@ -361,7 +390,7 @@ export function Learning() {
             />
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 shrink-0">
+          <div className="flex items-center flex-wrap gap-1.5">
             <span className="text-[11px] text-t-text-3 font-mono-tech uppercase hidden sm:inline mr-1">
               Cấp độ:
             </span>
@@ -405,7 +434,39 @@ export function Learning() {
           </div>
 
           {!catalogReady ? (
-            <div role="status" className="py-6 text-sm text-t-text-3">Đang tải danh mục khóa học…</div>
+            <div
+              aria-busy="true"
+              aria-label="Đang tải danh mục khóa học"
+              className="space-y-6 animate-pulse"
+            >
+              {[1, 2, 3].map((item) => (
+                <div
+                  key={item}
+                  className="p-5 sm:p-6 rounded-xl bg-t-surface border border-t-border space-y-4 min-h-[248px]"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex gap-2">
+                      <div className="h-5 w-20 rounded bg-t-surface-2" />
+                      <div className="h-5 w-24 rounded bg-t-surface-2" />
+                      <div className="h-5 w-20 rounded bg-t-surface-2" />
+                    </div>
+                    <div className="h-4 w-24 rounded bg-t-surface-2" />
+                  </div>
+                  <div className="space-y-2">
+                    <div className="h-6 w-3/4 rounded bg-t-surface-2" />
+                    <div className="h-4 w-full rounded bg-t-surface-2" />
+                    <div className="h-4 w-5/6 rounded bg-t-surface-2" />
+                  </div>
+                  <div className="pt-4 border-t border-t-border flex items-center justify-between gap-3">
+                    <div className="h-4 w-44 rounded bg-t-surface-2" />
+                    <div className="flex gap-2">
+                      <div className="h-8 w-28 rounded-lg bg-t-surface-2" />
+                      <div className="h-8 w-28 rounded-lg bg-t-surface-2" />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
           ) : filteredModules.length === 0 ? (
             <div className="p-12 text-center bg-t-surface rounded-xl border border-t-border space-y-3">
               <Search className="h-9 w-9 text-t-text-3 mx-auto" />
@@ -486,12 +547,14 @@ export function Learning() {
                   </div>
 
                   {/* Title, Scholarly Standard & Description */}
-                  <div className="space-y-2">
-                    <h3
-                      onClick={() => openLessonModal(mod.id)}
-                      className="font-serif-editorial text-xl font-medium text-t-text hover:text-t-accent-hover transition-colors cursor-pointer leading-snug"
-                    >
-                      {mod.title}
+                  <div className="space-y-2 min-w-0">
+                    <h3 className="font-serif-editorial text-xl font-medium text-t-text leading-snug break-words">
+                      <Link
+                        to={buildWorkspaceUrl(mod)}
+                        className="hover:text-t-accent-hover transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-t-accent rounded"
+                      >
+                        {mod.title}
+                      </Link>
                     </h3>
                     <p className="text-xs sm:text-sm text-t-text-3 leading-relaxed font-sans">
                       {mod.description}
@@ -567,8 +630,8 @@ export function Learning() {
 
                       <button
                         type="button"
-                        onClick={() => openLessonModal(mod.id)}
-                        className="px-4 py-1.5 rounded-lg bg-t-accent hover:bg-t-accent-hover text-white font-semibold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                        onClick={() => handleOpenWorkspace(mod)}
+                        className="px-4 py-1.5 rounded-lg bg-t-accent hover:bg-t-accent-hover text-white font-semibold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-t-accent"
                       >
                         <Play className="h-3.5 w-3.5 fill-current" />
                         <span>
@@ -631,11 +694,12 @@ export function Learning() {
                                   <CheckCircle2 className="h-3.5 w-3.5" />
                                 </button>
 
-                                <div
-                                  onClick={() => openLessonModal(mod.id, lesson.id)}
-                                  className="cursor-pointer flex-1 min-w-0"
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenWorkspace(mod, lesson.id)}
+                                  className="cursor-pointer flex-1 min-w-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-t-accent rounded"
                                 >
-                                  <div className="flex items-center gap-2 flex-wrap">
+                                  <div className="flex items-center gap-2 min-w-0">
                                     <span className="font-mono-tech text-[10px] text-t-accent font-semibold shrink-0">
                                       Bài {String(idx + 1).padStart(2, "0")}
                                     </span>
@@ -649,7 +713,7 @@ export function Learning() {
                                       {lesson.title}
                                     </span>
                                   </div>
-                                </div>
+                                </button>
                               </div>
 
                               <div className="flex items-center gap-3 shrink-0 ml-3 font-mono-tech text-[11px] text-t-text-3">
@@ -672,9 +736,9 @@ export function Learning() {
                                 <span>{lesson.duration}</span>
                                 <button
                                   type="button"
-                                  onClick={() => openLessonModal(mod.id, lesson.id)}
+                                  onClick={() => handleOpenWorkspace(mod, lesson.id)}
                                   aria-label={`Mở bài học ${lesson.title}`}
-                                  className="p-1 rounded text-t-text-3 hover:text-t-accent-hover transition-colors cursor-pointer"
+                                  className="p-1 rounded text-t-text-3 hover:text-t-accent-hover transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-t-accent"
                                   title="Mở bài học"
                                 >
                                   <ArrowRight className="h-3.5 w-3.5" />
@@ -711,7 +775,7 @@ export function Learning() {
               </div>
 
               {/* Case Study Selection Tabs */}
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+              <div className="flex items-center flex-wrap gap-1.5">
                 {REAL_WORLD_CASE_STUDIES.map((cs, idx) => (
                   <button
                     key={cs.id}
@@ -772,8 +836,8 @@ export function Learning() {
                 </div>
               </div>
 
-              {/* Archival Dark Log Telemetry Block */}
-              <div className="p-3.5 rounded-lg bg-[#0d1119] border border-t-border font-mono-tech text-xs text-emerald-300 overflow-x-auto">
+              {/* Telemetry Log Block */}
+              <div className="p-3.5 rounded-lg bg-t-terminal-bg border border-t-border font-mono-tech text-xs text-t-ok overflow-x-auto">
                 <code>{currentCaseStudy.logSnippet}</code>
               </div>
             </div>
@@ -804,13 +868,13 @@ export function Learning() {
             </p>
 
             {/* Telemetry Snippet */}
-            <div className="rounded-lg bg-[#0d1119] p-3 font-mono-tech text-[11px] text-slate-200 overflow-x-auto space-y-1 border border-t-border">
-              <div className="text-sky-300 font-semibold">
+            <div className="rounded-lg bg-t-terminal-bg p-3 font-mono-tech text-[11px] text-t-terminal-text overflow-x-auto space-y-1 border border-t-border">
+              <div className="text-t-accent font-semibold">
                 GET /api/v1/proxy?target=http://169.254.169.254/latest/meta-data/ HTTP/1.1
               </div>
-              <div className="text-slate-400">Host: app.enterprise-corp.internal</div>
-              <div className="text-slate-400">User-Agent: curl/7.88.1</div>
-              <div className="text-slate-400">Authorization: Bearer test_token</div>
+              <div className="text-t-text-3">Host: app.enterprise-corp.internal</div>
+              <div className="text-t-text-3">User-Agent: curl/7.88.1</div>
+              <div className="text-t-text-3">Authorization: Bearer test_token</div>
             </div>
 
             {/* Interactive Options */}
@@ -910,12 +974,12 @@ export function Learning() {
                 { name: "OffSec Certified Professional (OSCP)", readiness: 45 },
                 { name: "Certified Cloud Security (CCSP)", readiness: 35 },
               ].map((cert, i) => (
-                <div key={i} className="space-y-1">
-                  <div className="flex justify-between text-xs font-medium">
-                    <span className="text-t-text truncate max-w-[210px]">
+                <div key={i} className="space-y-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2 text-xs font-medium min-w-0">
+                    <span className="text-t-text truncate min-w-0 flex-1" title={cert.name}>
                       {cert.name}
                     </span>
-                    <span className="font-mono-tech text-t-accent font-semibold">
+                    <span className="font-mono-tech text-t-accent font-semibold shrink-0">
                       {cert.readiness}%
                     </span>
                   </div>
@@ -946,7 +1010,7 @@ export function Learning() {
               <span>THAO TRƯỜNG LABS &amp; XÁC THỰC</span>
             </div>
             <p className="text-xs text-t-text-3 leading-relaxed font-sans">
-              Thực hành khai thác trên môi trường cô lập và tra cứu tính toàn vẹn văn bằng SHA-256 / PGP tại cổng xác thực công khai.
+              Thực hành khai thác trên môi trường cô lập và tra cứu tính toàn vẹn văn bằng Ed25519 / SHA-256 tại cổng xác thực công khai.
             </p>
             <div className="space-y-2 pt-1">
               <Link
@@ -967,7 +1031,7 @@ export function Learning() {
         </aside>
       </div>
 
-      {/* Lazy-Loaded Modals */}
+      {/* Lazy-Loaded Drawer */}
       <Suspense fallback={null}>
         {activeDrawerCourse && (
           <CourseSyllabusDrawer
@@ -976,7 +1040,6 @@ export function Learning() {
             onClose={() => setDrawerCourse(null)}
           />
         )}
-        {catalogReady && lessonOpen && <InteractiveLessonModal />}
       </Suspense>
     </div>
   )

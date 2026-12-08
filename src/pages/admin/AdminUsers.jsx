@@ -14,7 +14,6 @@ import useNotificationStore from "../../stores/useNotificationStore"
 
 const ROLE_OPTIONS = [
   { value: "ROLE_ADMIN", label: "Quản trị viên SOC" },
-  { value: "ROLE_INSTRUCTOR", label: "Giảng viên" },
   { value: "ROLE_USER", label: "Học viên" },
 ]
 
@@ -22,7 +21,6 @@ function getPrimaryRoleCode(roles) {
   if (!Array.isArray(roles) || roles.length === 0) return "ROLE_USER"
   const upper = roles.map((r) => String(r).trim().toUpperCase())
   if (upper.some((r) => r === "ROLE_ADMIN" || r === "ADMIN")) return "ROLE_ADMIN"
-  if (upper.some((r) => r === "ROLE_INSTRUCTOR" || r === "INSTRUCTOR")) return "ROLE_INSTRUCTOR"
   return "ROLE_USER"
 }
 
@@ -41,8 +39,6 @@ function getRoleBadgeStyle(roleCode) {
   switch (roleCode) {
     case "ROLE_ADMIN":
       return "bg-t-crit-bg text-t-crit border-t-crit/25"
-    case "ROLE_INSTRUCTOR":
-      return "bg-t-ok-bg text-t-ok border-t-ok/25"
     default:
       return "bg-t-surface-2 text-t-text-3 border-t-border"
   }
@@ -89,6 +85,7 @@ export function AdminUsers() {
   const [users, setUsers] = useState([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [submittingActionId, setSubmittingActionId] = useState(null)
   const [searchQuery, setSearchQuery] = useState("")
   const [roleFilter, setRoleFilter] = useState("all")
   const [statusFilter, setStatusFilter] = useState("all")
@@ -172,7 +169,7 @@ export function AdminUsers() {
 
     if (res.success) {
       await loadUsers()
-      setIsEditModalOpen(false)
+      closeEditModal()
       useNotificationStore.getState().success(
         "Cập nhật hồ sơ thành công",
         `Đã lưu phân quyền và trạng thái tài khoản cho ${selectedUser.email}.`
@@ -232,37 +229,59 @@ export function AdminUsers() {
     }
   }
 
+  const closeEditModal = () => {
+    setIsEditModalOpen(false)
+    setSelectedUser(null)
+  }
+
+  const closeCreateModal = () => {
+    setIsCreateModalOpen(false)
+    setNewUserData(EMPTY_CREATE_FORM)
+  }
+
   const handleToggleStatus = async (u) => {
+    if (submittingActionId) return
     const nextEnabled = u.status !== "active"
-    const res = await adminService.updateUserStatus(u.id, nextEnabled)
-    if (res.success) {
-      await loadUsers()
-      useNotificationStore.getState().success(
-        nextEnabled ? "Đã kích hoạt lại tài khoản" : "Đã tạm khóa tài khoản",
-        `Tài khoản ${u.email} hiện ở trạng thái: ${nextEnabled ? "Đang hoạt động" : "Tạm khóa"}.`
-      )
-    } else {
-      useNotificationStore.getState().error(
-        "Không thể thay đổi trạng thái tài khoản",
-        res.error || "Vui lòng thử lại."
-      )
+    setSubmittingActionId(`toggle-${u.id}`)
+    try {
+      const res = await adminService.updateUserStatus(u.id, nextEnabled)
+      if (res.success) {
+        await loadUsers()
+        useNotificationStore.getState().success(
+          nextEnabled ? "Đã kích hoạt lại tài khoản" : "Đã tạm khóa tài khoản",
+          `Tài khoản ${u.email} hiện ở trạng thái: ${nextEnabled ? "Đang hoạt động" : "Tạm khóa"}.`
+        )
+      } else {
+        useNotificationStore.getState().error(
+          "Không thể thay đổi trạng thái tài khoản",
+          res.error || "Vui lòng thử lại."
+        )
+      }
+    } finally {
+      setSubmittingActionId(null)
     }
   }
 
   const handleDeleteUser = async (u) => {
+    if (submittingActionId) return
     if (!window.confirm(`Xác nhận xóa tài khoản "${u.email}"?`)) return
-    const res = await adminService.deleteUser(u.id)
-    if (res.success) {
-      await loadUsers()
-      useNotificationStore.getState().success(
-        "Đã xóa tài khoản",
-        `Tài khoản ${u.email} đã được xóa khỏi hệ thống.`
-      )
-    } else {
-      useNotificationStore.getState().error(
-        "Không thể xóa tài khoản",
-        res.error || "Vui lòng thử lại."
-      )
+    setSubmittingActionId(`delete-${u.id}`)
+    try {
+      const res = await adminService.deleteUser(u.id)
+      if (res.success) {
+        await loadUsers()
+        useNotificationStore.getState().success(
+          "Đã xóa tài khoản",
+          `Tài khoản ${u.email} đã được xóa khỏi hệ thống.`
+        )
+      } else {
+        useNotificationStore.getState().error(
+          "Không thể xóa tài khoản",
+          res.error || "Vui lòng thử lại."
+        )
+      }
+    } finally {
+      setSubmittingActionId(null)
     }
   }
 
@@ -287,7 +306,10 @@ export function AdminUsers() {
             <Button
               variant="primary"
               size="sm"
-              onClick={() => setIsCreateModalOpen(true)}
+              onClick={() => {
+                setNewUserData(EMPTY_CREATE_FORM)
+                setIsCreateModalOpen(true)
+              }}
               leftIcon={<UserPlus className="h-3.5 w-3.5" />}
             >
               Thêm tài khoản mới
@@ -450,21 +472,33 @@ export function AdminUsers() {
 
                       <button
                         type="button"
+                        disabled={
+                          submittingActionId === `toggle-${u.id}` ||
+                          submittingActionId === `delete-${u.id}`
+                        }
                         onClick={() => handleToggleStatus(u)}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors border cursor-pointer ${
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors border cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                           u.status === "active"
                             ? "text-t-crit hover:bg-t-crit-bg border-t-crit/25"
                             : "text-t-ok hover:bg-t-ok-bg border-t-ok/25"
                         }`}
                       >
-                        {u.status === "active" ? "Khóa" : "Mở khóa"}
+                        {submittingActionId === `toggle-${u.id}`
+                          ? "Đang xử lý..."
+                          : u.status === "active"
+                          ? "Khóa"
+                          : "Mở khóa"}
                       </button>
 
                       <button
                         type="button"
+                        disabled={
+                          submittingActionId === `toggle-${u.id}` ||
+                          submittingActionId === `delete-${u.id}`
+                        }
                         onClick={() => handleDeleteUser(u)}
                         aria-label={`Xóa tài khoản ${u.email}`}
-                        className="p-1.5 rounded-lg text-t-crit hover:bg-t-crit-bg border border-transparent hover:border-t-crit/25 transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg text-t-crit hover:bg-t-crit-bg border border-transparent hover:border-t-crit/25 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -503,7 +537,7 @@ export function AdminUsers() {
               <button
                 type="button"
                 aria-label="Đóng hộp thoại chỉnh sửa"
-                onClick={() => setIsEditModalOpen(false)}
+                onClick={closeEditModal}
                 className="p-1 rounded-lg text-t-text-3 hover:text-t-text hover:bg-t-hover cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -615,7 +649,7 @@ export function AdminUsers() {
                   variant="outline"
                   size="sm"
                   type="button"
-                  onClick={() => setIsEditModalOpen(false)}
+                  onClick={closeEditModal}
                 >
                   Hủy bỏ
                 </Button>
@@ -653,7 +687,7 @@ export function AdminUsers() {
               <button
                 type="button"
                 aria-label="Đóng hộp thoại tạo tài khoản"
-                onClick={() => setIsCreateModalOpen(false)}
+                onClick={closeCreateModal}
                 className="p-1 rounded-lg text-t-text-3 hover:text-t-text hover:bg-t-hover cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -789,7 +823,7 @@ export function AdminUsers() {
                   variant="outline"
                   size="sm"
                   type="button"
-                  onClick={() => setIsCreateModalOpen(false)}
+                  onClick={closeCreateModal}
                 >
                   Hủy bỏ
                 </Button>

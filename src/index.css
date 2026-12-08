@@ -31,6 +31,13 @@
   }
 }
 
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+
 @layer components {
   .page-title {
     font-size: 1.5rem;
@@ -49,9 +56,9 @@
 
   .cyber-terminal {
     font-family: var(--font-mono);
-    background: #0d1119;
-    color: #c9d2e3;
-    border: 1px solid #2c3343;
+    background: var(--t-terminal-bg);
+    color: var(--t-terminal-text);
+    border: 1px solid var(--t-border);
   }
 
   .cyber-btn-primary {

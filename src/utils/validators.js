@@ -95,8 +95,8 @@ export function validatePassword(password) {
     return { isValid: false, error: "Mật khẩu phải có độ dài tối thiểu 8 ký tự." }
   }
 
-  if (password.length > 128) {
-    return { isValid: false, error: "Mật khẩu không được vượt quá 128 ký tự." }
+  if (password.length > 100) {
+    return { isValid: false, error: "Mật khẩu không được vượt quá 100 ký tự." }
   }
 
   const strength = calculatePasswordStrength(password)

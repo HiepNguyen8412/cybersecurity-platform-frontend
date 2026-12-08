@@ -224,7 +224,7 @@ export function AIMentorCard({ guidance = {}, className = "" }) {
           <button
             type="submit"
             disabled={isQuerying || !askQuestion.trim()}
-            className="px-3 py-1.5 rounded-lg bg-[#0d1119] dark:bg-t-surface-2 hover:bg-[#0d1119] dark:hover:bg-t-hover disabled:opacity-50 text-white dark:text-t-text border border-t-border text-xs font-medium transition-colors cursor-pointer disabled:cursor-not-allowed inline-flex items-center gap-1 shrink-0"
+            className="px-3 py-1.5 rounded-lg bg-t-accent hover:bg-t-accent-hover disabled:opacity-50 text-t-on-accent border border-transparent text-xs font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed inline-flex items-center gap-1 shrink-0"
           >
             {isQuerying ? (
               <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />

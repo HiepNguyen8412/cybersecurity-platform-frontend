@@ -43,8 +43,8 @@ export function AdminSettings() {
       // Bỏ qua lỗi lưu trữ cục bộ
     }
     useNotificationStore.getState().success(
-      "Đã lưu cấu hình hệ thống",
-      "Các tham số hạ tầng Sandbox, chính sách bảo mật và ngưỡng thẩm định đã được áp dụng."
+      "Đã lưu cấu hình cục bộ",
+      "Các tham số hạ tầng Sandbox, chính sách bảo mật và ngưỡng thẩm định đã được lưu cục bộ trên trình duyệt (localStorage)."
     )
   }
 
@@ -65,8 +65,8 @@ export function AdminSettings() {
     <div className="space-y-6 pb-12 animate-fade-in-up">
       <AdminHeader
         title="Cấu hình Hạ tầng & Chính sách An ninh"
-        subtitle="Thiết lập tham số vòng đời Sandbox Kubernetes, yêu cầu xác thực hai lớp, giới hạn lưu lượng và tích hợp SIEM."
-        statusLabel="LƯU CẤU HÌNH CỤC BỘ"
+        subtitle="Thiết lập tham số vòng đời Sandbox Kubernetes, yêu cầu xác thực hai lớp, giới hạn lưu lượng và tích hợp SIEM (lưu cục bộ trên trình duyệt - localStorage)."
+        statusLabel="LƯU CỤC BỘ TRÊN TRÌNH DUYỆT (LOCALSTORAGE)"
         statusTone="sample"
       />
 

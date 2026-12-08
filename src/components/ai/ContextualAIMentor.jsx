@@ -383,7 +383,7 @@ export function ContextualAIMentor({
                   )}
 
                 {responsePanel.code && (
-                  <div className="p-2.5 rounded-lg bg-[#0d1119] border border-t-border font-mono-tech text-[11px] overflow-x-auto text-slate-100">
+                  <div className="p-2.5 rounded-lg bg-t-terminal-bg border border-t-border font-mono-tech text-[11px] overflow-x-auto text-t-terminal-text">
                     <pre className="m-0">{responsePanel.code}</pre>
                   </div>
                 )}

@@ -11,6 +11,7 @@ import AppLayout from "../layouts/AppLayout/AppLayout"
 // Lazy-Loaded Public Exploration Pages
 const LandingPage = lazy(() => import("../pages/public/LandingPage"))
 const Learning = lazy(() => import("../pages/learning/Learning"))
+const LearningWorkspace = lazy(() => import("../pages/learning/LearningWorkspace"))
 const LearningPaths = lazy(() => import("../pages/learning/LearningPaths"))
 const Labs = lazy(() => import("../pages/labs/Labs"))
 const Pricing = lazy(() => import("../pages/public/Pricing"))
@@ -52,6 +53,7 @@ function AppRoutes() {
           <Route element={<PublicLayout />}>
             <Route path="/" element={<LandingPage />} />
             <Route path="/learning" element={<Learning />} />
+            <Route path="/learning/workspace" element={<LearningWorkspace />} />
             <Route path="/courses" element={<Navigate to="/learning" replace />} />
             <Route path="/learning-paths" element={<LearningPaths />} />
             <Route path="/paths" element={<Navigate to="/learning-paths" replace />} />

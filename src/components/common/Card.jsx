@@ -18,7 +18,7 @@ export function Card({
     focal: "cyber-card-focal",
     subtle:
       "bg-t-surface-2 border border-t-border",
-    terminal: "cyber-terminal text-[#c9d2e3]",
+    terminal: "cyber-terminal",
   }
 
   const paddingStyles = {

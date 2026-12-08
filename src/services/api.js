@@ -6,6 +6,12 @@ import axios from "axios"
  */
 const TECHNICAL_LEAK_PATTERNS = [
   /exception/i,
+  /beancreation/i,
+  /unsatisfieddependency/i,
+  /invocation of init method failed/i,
+  /jar:/i,
+  /nested:/i,
+  /com\.cybersecurity/i,
   /sql/i,
   /hibernate/i,
   /org\.springframework/i,

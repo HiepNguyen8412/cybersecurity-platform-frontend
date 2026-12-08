@@ -708,14 +708,14 @@ function StructuredMarkdownBody({ content }) {
           return (
             <div
               key={index}
-              className="rounded-lg bg-[#0d1119] border border-t-border overflow-hidden"
+              className="rounded-lg bg-t-terminal-bg border border-t-border overflow-hidden"
             >
               {block.lang && (
-                <div className="px-3 py-1.5 border-b border-white/[0.08] text-[10px] font-mono-tech uppercase tracking-wider text-slate-400">
+                <div className="px-3 py-1.5 border-b border-t-border text-[10px] font-mono-tech uppercase tracking-wider text-t-text-3">
                   {block.lang}
                 </div>
               )}
-              <pre className="p-3.5 m-0 text-xs font-mono-tech text-slate-100 overflow-x-auto leading-relaxed">
+              <pre className="p-3.5 m-0 text-xs font-mono-tech text-t-terminal-text overflow-x-auto leading-relaxed">
                 <code>{block.content}</code>
               </pre>
             </div>
@@ -950,16 +950,23 @@ export function SecurityWorkbench() {
 
   const handleCopyReport = async () => {
     if (!currentResult) return
+    const isLocalRules = currentResult.source === "LOCAL_RULES"
+    const displayProvider = isLocalRules
+      ? "Backend Local Rules"
+      : currentResult.provider || "Bộ định tuyến AI"
+    const displayModel = isLocalRules
+      ? "local-rules-engine"
+      : currentResult.modelName || "Mô hình tiêu chuẩn"
     const text = [
       `# ${currentResult.title}`,
-      `Source: ${currentResult.source || (currentExecutionMode === "live" ? "LIVE_AI" : "LOCAL_RULES")} | Provider: ${currentResult.provider} | Model: ${currentResult.modelName} | Latency: ${currentResult.processingTimeMs} ms`,
+      `Nguồn: ${currentResult.source || (currentExecutionMode === "live" ? "LIVE_AI" : "LOCAL_RULES")} | Nhà cung cấp: ${displayProvider} | Mô hình: ${displayModel} | Độ trễ: ${currentResult.processingTimeMs} ms`,
       "",
-      "## Phát hiện Trọng tâm (Key Findings)",
+      "## Phát hiện trọng tâm",
       ...(currentResult.keyFindings || []).map((f) => `- ${f}`),
       "",
       currentResult.analysisResult || "",
       "",
-      "## Khuyến nghị Khắc phục (Recommendations)",
+      "## Khuyến nghị khắc phục",
       ...(currentResult.recommendations || []).map((r) => `- ${r}`),
     ].join("\n")
 
@@ -973,7 +980,10 @@ export function SecurityWorkbench() {
   }
 
   const lineCount = auditCode ? auditCode.split(/\r?\n/).length : 0
-  const showFallbackBanner = !isAuthenticated || currentExecutionMode === "fallback"
+  const isAuthenticatedLocalRules =
+    isAuthenticated &&
+    (currentResult?.source === "LOCAL_RULES" || currentExecutionMode === "fallback")
+  const showFallbackBanner = !isAuthenticated || isAuthenticatedLocalRules
 
   return (
     <div className="w-full bg-t-bg text-t-text transition-colors duration-200 py-10 sm:py-14">
@@ -1042,10 +1052,14 @@ export function SecurityWorkbench() {
               </div>
               <div className="space-y-0.5">
                 <p className="text-xs sm:text-sm font-medium text-t-text">
-                  Chế độ Phân Tích Mẫu Học Thuật — Đăng nhập để chạy suy luận AI Backend trực tiếp
+                  {!isAuthenticated
+                    ? "Chế độ Phân Tích Mẫu Học Thuật — Đăng nhập để chạy suy luận AI Backend trực tiếp"
+                    : "Máy chủ đang sử dụng Backend Local Rules (chế độ quy tắc cục bộ)"}
                 </p>
                 <p className="text-xs text-t-text-3">
-                  Hệ thống tự động sử dụng bộ phân tích heuristic chuẩn hóa (SQLi, XSS, SSRF/IMDS, Log4Shell, STRIDE) khi chưa đăng nhập hoặc máy chủ AI tạm gián đoạn.
+                  {!isAuthenticated
+                    ? "Hệ thống tự động sử dụng bộ phân tích heuristic chuẩn hóa (SQLi, XSS, SSRF/IMDS, Log4Shell, STRIDE) khi chưa đăng nhập."
+                    : "Phiên đã đăng nhập đang dùng bộ quy tắc an toàn trên máy chủ do chưa cấu hình khóa API cho nhà cung cấp AI bên ngoài."}
                 </p>
               </div>
             </div>
@@ -1106,9 +1120,9 @@ export function SecurityWorkbench() {
         <nav
           aria-label="Chuyên đề nghiên cứu AI"
           role="tablist"
-          className="flex items-center gap-2 overflow-x-auto pb-1"
+          className="flex flex-wrap items-center gap-2"
         >
-          {WORKBENCH_TABS.map((tab) => {
+          {WORKBENCH_TABS.map((tab, idx) => {
             const Icon = tab.icon
             const isActive = activeTab === tab.id
             return (
@@ -1121,7 +1135,20 @@ export function SecurityWorkbench() {
                   setActiveTab(tab.id)
                   setGuardrailAlert(null)
                 }}
-                className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border text-xs sm:text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowRight") {
+                    e.preventDefault()
+                    const next = WORKBENCH_TABS[(idx + 1) % WORKBENCH_TABS.length]
+                    setActiveTab(next.id)
+                    setGuardrailAlert(null)
+                  } else if (e.key === "ArrowLeft") {
+                    e.preventDefault()
+                    const prev = WORKBENCH_TABS[(idx - 1 + WORKBENCH_TABS.length) % WORKBENCH_TABS.length]
+                    setActiveTab(prev.id)
+                    setGuardrailAlert(null)
+                  }
+                }}
+                className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border text-xs sm:text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-t-accent ${
                   isActive
                     ? "bg-t-accent text-white border-t-accent font-semibold"
                     : "bg-t-surface text-t-text-3 border-t-border hover:text-t-text hover:bg-t-hover"
@@ -1167,7 +1194,7 @@ export function SecurityWorkbench() {
                     htmlFor="workbench-audit-language"
                     className="font-mono-tech text-[11px] uppercase tracking-wider text-t-text-3"
                   >
-                    Ngôn ngữ đích (Target Language)
+                    Ngôn ngữ đích
                   </label>
                   <select
                     id="workbench-audit-language"
@@ -1267,7 +1294,7 @@ export function SecurityWorkbench() {
                       htmlFor="workbench-log-content"
                       className="font-mono-tech text-[11px] uppercase tracking-wider text-t-text-3"
                     >
-                      Dòng sự kiện nhật ký (Raw Telemetry)
+                      Dòng sự kiện nhật ký thô
                     </label>
                     <span className="font-mono-tech text-[11px] text-t-text-3">
                       {logContent ? logContent.split(/\r?\n/).filter(Boolean).length : 0} sự kiện
@@ -1331,7 +1358,7 @@ export function SecurityWorkbench() {
                     htmlFor="workbench-cve-id"
                     className="block font-mono-tech text-[11px] uppercase tracking-wider text-t-text-3"
                   >
-                    Mã định danh CVE (CVE Identifier)
+                    Mã định danh CVE
                   </label>
                   <input
                     id="workbench-cve-id"
@@ -1411,7 +1438,7 @@ export function SecurityWorkbench() {
                       htmlFor="workbench-chat-provider"
                       className="font-mono-tech text-[11px] uppercase tracking-wider text-t-text-3"
                     >
-                      Chọn Mô hình Suy luận (AI Provider)
+                      Chọn mô hình suy luận AI
                     </label>
                     <select
                       id="workbench-chat-provider"
@@ -1585,10 +1612,14 @@ export function SecurityWorkbench() {
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-t-border">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-t-accent/10 dark:bg-t-accent/15 border border-t-accent/20 dark:border-t-accent/30 font-mono-tech text-[11px] font-semibold text-t-accent">
-                      {currentResult.provider || "AI_ROUTER"}
+                      {currentResult.source === "LOCAL_RULES"
+                        ? "Backend Local Rules"
+                        : currentResult.provider || "AI_ROUTER"}
                     </span>
                     <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-t-surface-2 border border-t-border font-mono-tech text-[11px] text-t-text-3">
-                      {currentResult.modelName || "Standard Model"}
+                      {currentResult.source === "LOCAL_RULES"
+                        ? "local-rules-engine"
+                        : currentResult.modelName || "Mô hình tiêu chuẩn"}
                     </span>
                     <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-t-bg border border-t-border font-mono-tech text-[11px] text-t-text-3">
                       <Clock className="h-3 w-3" />
@@ -1698,7 +1729,7 @@ export function SecurityWorkbench() {
                       TRÌNH HIỂN THỊ KẾT QUẢ AI // CHỜ LỆNH
                     </span>
                     <span className="font-mono-tech text-[11px] text-t-text-3">
-                      Cấu trúc: AiResponse v1
+                      Định dạng báo cáo chuẩn hóa
                     </span>
                   </div>
 
@@ -1710,7 +1741,7 @@ export function SecurityWorkbench() {
                       Sẵn sàng tiếp nhận dữ liệu phân tích
                     </h3>
                     <p className="text-xs sm:text-sm text-t-text-3 leading-relaxed">
-                      Kết quả sẽ được cấu trúc thành 4 thành phần chuẩn hóa: Thông số mô hình, Phát hiện trọng tâm (<code className="font-mono-tech text-[11px]">keyFindings</code>), Giải phẫu kỹ thuật và Khuyến nghị vá lỗi (<code className="font-mono-tech text-[11px]">recommendations</code>).
+                      Kết quả sẽ được cấu trúc thành 4 phần chuẩn hóa: Thông số mô hình, Phát hiện trọng tâm, Giải phẫu kỹ thuật và Khuyến nghị vá lỗi.
                     </p>
                     <button
                       type="button"

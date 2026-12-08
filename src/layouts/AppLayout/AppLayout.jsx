@@ -21,7 +21,7 @@ export function AppLayout({ children, maxWidth = "max-w-[1240px]", className = "
   const { isSidebarCollapsed } = useLayout()
 
   return (
-    <div className="min-h-screen bg-t-bg text-t-text flex flex-col antialiased relative overflow-x-hidden transition-colors duration-200">
+    <div className="min-h-screen bg-t-bg text-t-text flex flex-col antialiased relative overflow-x-hidden">
       {/* 1. Thanh bên cố định (mở rộng 240px / thu gọn 68px) */}
       <Sidebar />
 

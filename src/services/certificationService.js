@@ -10,11 +10,21 @@ export const certificationService = {
     return response.data
   },
 
-  // 2. Quiz Attempts
-  submitQuiz: async (lessonId, selectedOption, correctOption) => {
+  // 2. Quiz Attempts (Server-Side Grading Contract)
+  getLessonQuiz: async (lessonId) => {
+    const response = await api.get(`/lessons/${lessonId}/quiz`)
+    return response.data
+  },
+
+  submitQuiz: async (lessonId, answers) => {
+    const sanitizedAnswers = Array.isArray(answers)
+      ? answers.map((a) => ({
+          questionId: a.questionId,
+          selectedOption: a.selectedOption,
+        }))
+      : []
     const response = await api.post(`/lessons/${lessonId}/quiz`, {
-      selectedOption,
-      correctOption,
+      answers: sanitizedAnswers,
     })
     return response.data
   },
@@ -39,6 +49,13 @@ export const certificationService = {
 
   getCapstoneStatus: async (courseId) => {
     const response = await api.get(`/courses/${courseId}/capstone`)
+    return response.data
+  },
+
+  getCapstoneSubmissions: async (status) => {
+    const response = await api.get("/courses/capstone/submissions", {
+      params: status ? { status } : {},
+    })
     return response.data
   },
 

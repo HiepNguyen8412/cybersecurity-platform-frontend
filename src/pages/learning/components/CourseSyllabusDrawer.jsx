@@ -1,7 +1,7 @@
 import { certificateVerificationPath } from "../../../utils/certificateUrl"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { createPortal } from "react-dom"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import {
   X,
   CheckCircle2,
@@ -80,11 +80,11 @@ const RUBRIC_CRITERIA = [
   },
 ]
 
-function DrawerContent({ course, onClose }) {
+function DrawerContent({ course, onClose, closeButtonRef }) {
+  const navigate = useNavigate()
   const {
     completedLessons,
     toggleLesson,
-    openLessonModal,
     launchLessonLab,
     getCourseProgress,
     isLessonUnlocked,
@@ -148,12 +148,22 @@ function DrawerContent({ course, onClose }) {
 
   const handleLessonSelect = (lessonId) => {
     onClose()
-    openLessonModal(course.id, lessonId)
+    const params = new URLSearchParams()
+    params.set("course", course.id)
+    if (lessonId) params.set("lesson", lessonId)
+    navigate(`/learning/workspace?${params.toString()}`)
   }
 
   const handleContinueStudy = () => {
+    const firstIncomplete = course.syllabus?.find(
+      (s) => !courseCompletedList.includes(s.id)
+    )
+    const targetLesson = firstIncomplete || course.syllabus?.[0]
     onClose()
-    openLessonModal(course.id)
+    const params = new URLSearchParams()
+    params.set("course", course.id)
+    if (targetLesson?.id) params.set("lesson", targetLesson.id)
+    navigate(`/learning/workspace?${params.toString()}`)
   }
 
   const handleScoreChange = (key, max, rawVal) => {
@@ -207,10 +217,11 @@ function DrawerContent({ course, onClose }) {
           </div>
 
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label="Đóng bảng đề cương học phần"
-            className="p-1.5 rounded-lg text-t-text-3 hover:text-t-text hover:bg-t-hover transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-t-text-3 hover:text-t-text hover:bg-t-hover transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-t-accent"
           >
             <X className="w-5 h-5" />
           </button>
@@ -290,7 +301,7 @@ function DrawerContent({ course, onClose }) {
         <div
           role="tablist"
           aria-label="Danh mục thông tin học phần"
-          className="flex items-center gap-4 mt-4 pt-2 border-t border-t-border font-sans text-xs"
+          className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-4 pt-2 border-t border-t-border font-sans text-xs"
         >
           <button
             type="button"
@@ -788,11 +799,11 @@ function DrawerContent({ course, onClose }) {
           <div className="space-y-4 text-xs">
             <div className="p-4 rounded-xl bg-t-surface border border-t-border space-y-2.5">
               <div className="flex items-center gap-2 font-mono-tech font-semibold text-t-accent">
-                <Award className="w-4 h-4" />
-                <span>Chứng Chỉ Số Xác Thực Bằng Mã Băm SHA-256 &amp; PGP</span>
+                <Award className="w-4 h-4 shrink-0" />
+                <span>Chứng Chỉ Số Xác Thực Bằng Chữ Ký Ed25519 &amp; SHA-256</span>
               </div>
               <p className="text-t-text-3 leading-relaxed font-sans">
-                Chứng chỉ số của học phần được băm SHA-256 và ký chữ ký số PGP công khai, cho phép đối chiếu trực tiếp tại cổng xác thực chứng chỉ quốc tế.
+                Chứng chỉ số của học phần được băm SHA-256 và ký chữ ký số Ed25519 công khai, cho phép đối chiếu trực tiếp tại cổng xác thực chứng chỉ quốc tế.
               </p>
             </div>
 
@@ -897,12 +908,12 @@ function DrawerContent({ course, onClose }) {
                   {isClaimingCert ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Đang Ký Số PGP &amp; Tạo Chứng Chỉ...</span>
+                      <span>Đang Ký Số Ed25519 &amp; Tạo Chứng Chỉ...</span>
                     </>
                   ) : (
                     <>
                       <Award className="w-4 h-4" />
-                      <span>Yêu Cầu Xuất Chứng Chỉ Số PGP Ngay</span>
+                      <span>Yêu Cầu Xuất Chứng Chỉ Số Ed25519 Ngay</span>
                     </>
                   )}
                 </button>
@@ -925,7 +936,7 @@ function DrawerContent({ course, onClose }) {
                     <span>Văn Bằng Điện Tử Đã Ký Xác Thực</span>
                   </div>
                   <span className="text-[10px] px-2 py-0.5 rounded bg-t-ok-bg text-t-ok border border-t-ok/25">
-                    VERIFIED ON REGISTRY
+                    ĐÃ XÁC THỰC TRÊN SỔ ĐĂNG KÝ
                   </span>
                 </div>
 
@@ -941,23 +952,26 @@ function DrawerContent({ course, onClose }) {
                   .
                 </p>
 
-                {/* Intentional dark cryptographic block for SHA-256 / PGP */}
-                <div className="p-3 rounded-lg bg-[#0d1119] border border-t-border font-mono-tech text-[11px] break-all select-all text-slate-200 space-y-1.5">
+                {/* Cryptographic block for Ed25519 / SHA-256 */}
+                <div className="p-3 rounded-lg bg-t-terminal-bg border border-t-border font-mono-tech text-[11px] break-all select-all text-t-terminal-text space-y-1.5">
                   <div>
-                    <span className="text-slate-400">SERIAL: </span>
-                    <span className="text-sky-300 font-semibold">
+                    <span className="text-t-text-3">SERIAL: </span>
+                    <span className="text-t-accent font-semibold">
                       {courseCertificate.certificateCode}
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-400">SHA-256: </span>
-                    <span className="text-emerald-300">
+                    <span className="text-t-text-3">SHA-256: </span>
+                    <span className="text-t-ok">
                       {courseCertificate.sha256Hash}
                     </span>
                   </div>
-                  {courseCertificate.pgpSignature && (
-                    <div className="text-[10px] text-slate-300 whitespace-pre-line pt-1 border-t border-white/[0.08] max-h-28 overflow-y-auto">
-                      {courseCertificate.pgpSignature}
+                  {(courseCertificate.ed25519Signature || courseCertificate.pgpSignature) && (
+                    <div className="text-[10px] text-t-text-3 whitespace-pre-line pt-1 border-t border-t-border max-h-28 overflow-y-auto">
+                      <span className="text-t-accent font-semibold">
+                        {courseCertificate.signatureAlgorithm || "Ed25519"}:{" "}
+                      </span>
+                      {courseCertificate.ed25519Signature || courseCertificate.pgpSignature}
                     </div>
                   )}
                 </div>
@@ -1020,14 +1034,26 @@ function DrawerContent({ course, onClose }) {
 }
 
 export function CourseSyllabusDrawer({ course, isOpen, onClose }) {
+  const closeButtonRef = useRef(null)
+
   useEffect(() => {
-    if (!isOpen) return undefined
+    if (!isOpen || !course) return undefined
+    const previousFocus = document.activeElement
+    closeButtonRef.current?.focus()
+
     const handleKeyDown = (e) => {
       if (e.key === "Escape") onClose()
     }
     window.addEventListener("keydown", handleKeyDown)
-    return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [isOpen, onClose])
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown)
+      if (previousFocus && typeof previousFocus.focus === "function") {
+        requestAnimationFrame(() => {
+          if (document.contains(previousFocus)) previousFocus.focus()
+        })
+      }
+    }
+  }, [isOpen, course, onClose])
 
   if (!isOpen || !course) return null
 
@@ -1039,7 +1065,12 @@ export function CourseSyllabusDrawer({ course, isOpen, onClose }) {
       onClick={onClose}
       className="fixed inset-0 z-50 flex justify-end bg-slate-950/50 dark:bg-black/75 backdrop-blur-xs"
     >
-      <DrawerContent key={course.id} course={course} onClose={onClose} />
+      <DrawerContent
+        key={`${course.id}:${isOpen ? "open" : "closed"}`}
+        course={course}
+        onClose={onClose}
+        closeButtonRef={closeButtonRef}
+      />
     </div>,
     document.body
   )

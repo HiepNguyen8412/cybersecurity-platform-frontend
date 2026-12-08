@@ -1,9 +1,24 @@
 import { useState, useEffect, useCallback } from "react"
-import { Search, Download, RefreshCw } from "lucide-react"
+import { Search, Download, RefreshCw, AlertCircle } from "lucide-react"
 import AdminHeader from "./components/AdminHeader"
 import { Card, Button } from "../../components/common"
 import adminService from "../../services/adminService"
+import { parseApiError } from "../../services/api"
 import useNotificationStore from "../../stores/useNotificationStore"
+
+function formatAuditTimestamp(raw) {
+  if (!raw) return "Không rõ thời gian"
+  const parsed = new Date(raw)
+  if (Number.isNaN(parsed.getTime())) return "Không rõ thời gian"
+  return new Intl.DateTimeFormat("vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).format(parsed)
+}
 
 function mapAuditSeverity(status) {
   switch (String(status || "").toUpperCase()) {
@@ -50,6 +65,7 @@ function getSeverityLabel(severity) {
 export function AdminAuditLogs() {
   const [logs, setLogs] = useState([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState("")
   const [isLiveLogs, setIsLiveLogs] = useState(false)
   const [severityFilter, setSeverityFilter] = useState("all")
   const [searchQuery, setSearchQuery] = useState("")
@@ -62,39 +78,40 @@ export function AdminAuditLogs() {
         : res.data.content || []
       const mapped = rawContent.map((item) => ({
         id: item.id,
-        timestamp: item.createdAt
-          ? new Date(item.createdAt).toLocaleString("vi-VN")
-          : "Không rõ thời gian",
+        timestamp: formatAuditTimestamp(item.createdAt),
         severity: mapAuditSeverity(item.status),
         eventType: item.action || item.entityType || "KIỂM_TOÁN",
         user: item.adminUsername || "Hệ thống",
         ip: item.ipAddress || "127.0.0.1",
         action: item.details || item.action || "Hoạt động quản trị hệ thống",
       }))
-      return { items: mapped, isLive: true }
+      return { items: mapped, isLive: true, error: "" }
     }
-    return { items: [], isLive: false, error: res.error }
+    return {
+      items: [],
+      isLive: false,
+      error: res.error || "Vui lòng kiểm tra kết nối máy chủ.",
+    }
   }, [])
 
   const fetchLogs = useCallback(async () => {
     setLoading(true)
+    setLoadError("")
     try {
       const { items, isLive, error } = await fetchAuditLogsSnapshot()
       setLogs(items)
       setIsLiveLogs(isLive)
       if (!isLive) {
-        useNotificationStore.getState().error(
-          "Không thể tải nhật ký kiểm toán",
-          error || "Vui lòng kiểm tra kết nối máy chủ."
-        )
+        const msg = error || "Vui lòng kiểm tra kết nối máy chủ."
+        setLoadError(msg)
+        useNotificationStore.getState().error("Không thể tải nhật ký kiểm toán", msg)
       }
     } catch (err) {
+      const msg = parseApiError(err, "Vui lòng kiểm tra kết nối máy chủ.")
       setLogs([])
       setIsLiveLogs(false)
-      useNotificationStore.getState().error(
-        "Không thể tải nhật ký kiểm toán",
-        err?.message || "Vui lòng kiểm tra kết nối máy chủ."
-      )
+      setLoadError(msg)
+      useNotificationStore.getState().error("Không thể tải nhật ký kiểm toán", msg)
     } finally {
       setLoading(false)
     }
@@ -103,26 +120,26 @@ export function AdminAuditLogs() {
   useEffect(() => {
     let ignore = false
     async function initLogs() {
+      setLoading(true)
+      setLoadError("")
       try {
         const { items, isLive, error } = await fetchAuditLogsSnapshot()
         if (!ignore) {
           setLogs(items)
           setIsLiveLogs(isLive)
           if (!isLive) {
-            useNotificationStore.getState().error(
-              "Không thể tải nhật ký kiểm toán",
-              error || "Vui lòng kiểm tra kết nối máy chủ."
-            )
+            const msg = error || "Vui lòng kiểm tra kết nối máy chủ."
+            setLoadError(msg)
+            useNotificationStore.getState().error("Không thể tải nhật ký kiểm toán", msg)
           }
         }
       } catch (err) {
         if (!ignore) {
+          const msg = parseApiError(err, "Vui lòng kiểm tra kết nối máy chủ.")
           setLogs([])
           setIsLiveLogs(false)
-          useNotificationStore.getState().error(
-            "Không thể tải nhật ký kiểm toán",
-            err?.message || "Vui lòng kiểm tra kết nối máy chủ."
-          )
+          setLoadError(msg)
+          useNotificationStore.getState().error("Không thể tải nhật ký kiểm toán", msg)
         }
       } finally {
         if (!ignore) setLoading(false)
@@ -185,6 +202,7 @@ export function AdminAuditLogs() {
               variant="outline"
               size="sm"
               onClick={handleExportLogs}
+              disabled={loading || filteredLogs.length === 0}
               leftIcon={<Download className="h-3.5 w-3.5" />}
             >
               Xuất báo cáo JSON
@@ -229,6 +247,31 @@ export function AdminAuditLogs() {
         </div>
       </Card>
 
+      {/* Thông báo lỗi tải nhật ký */}
+      {loadError && (
+        <div
+          role="alert"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-t-crit/25 dark:border-t-crit/30 bg-t-crit-bg text-xs text-t-crit"
+        >
+          <div className="flex items-start gap-2.5 min-w-0">
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="space-y-0.5 min-w-0">
+              <p className="font-semibold">Không thể tải nhật ký kiểm toán</p>
+              <p className="text-t-text-3">{loadError}</p>
+            </div>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={fetchLogs}
+            leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
+            className="shrink-0"
+          >
+            Thử lại
+          </Button>
+        </div>
+      )}
+
       {/* Bảng nhật ký kiểm toán */}
       <Card variant="flat" padding="none" className="bg-t-surface border-t-border">
         <div className="overflow-x-auto">
@@ -244,43 +287,83 @@ export function AdminAuditLogs() {
               </tr>
             </thead>
             <tbody className="divide-y divide-t-border">
-              {filteredLogs.map((log) => (
-                <tr
-                  key={log.id}
-                  className="hover:bg-t-hover dark:hover:bg-t-hover/60 transition-colors"
-                >
-                  <td className="py-3.5 px-4 font-mono-tech text-[11px] text-t-text-3 whitespace-nowrap">
-                    {log.timestamp}
-                  </td>
-                  <td className="py-3.5 px-4 whitespace-nowrap">
-                    <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold font-mono-tech border ${getSeverityBadgeStyle(log.severity)}`}
-                    >
-                      {getSeverityLabel(log.severity)}
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-4 font-mono-tech font-semibold text-t-text whitespace-nowrap">
-                    {log.eventType}
-                  </td>
-                  <td className="py-3.5 px-4 text-t-text max-w-[220px] truncate">
-                    {log.user}
-                  </td>
-                  <td className="py-3.5 px-4 font-mono-tech text-[11px] text-t-text-3 whitespace-nowrap">
-                    {log.ip}
-                  </td>
-                  <td className="py-3.5 px-4 text-t-text-3 min-w-[260px]">
-                    {log.action}
-                  </td>
-                </tr>
-              ))}
+              {loading ? (
+                [0, 1, 2, 3, 4].map((idx) => (
+                  <tr key={idx} aria-busy="true" className="animate-pulse">
+                    <td className="py-3.5 px-4"><div className="h-4 w-32 rounded bg-t-surface-2" /></td>
+                    <td className="py-3.5 px-4"><div className="h-5 w-20 rounded bg-t-surface-2" /></td>
+                    <td className="py-3.5 px-4"><div className="h-4 w-28 rounded bg-t-surface-2" /></td>
+                    <td className="py-3.5 px-4"><div className="h-4 w-24 rounded bg-t-surface-2" /></td>
+                    <td className="py-3.5 px-4"><div className="h-4 w-24 rounded bg-t-surface-2" /></td>
+                    <td className="py-3.5 px-4"><div className="h-4 w-56 rounded bg-t-surface-2" /></td>
+                  </tr>
+                ))
+              ) : (
+                filteredLogs.map((log) => (
+                  <tr
+                    key={log.id}
+                    className="hover:bg-t-hover dark:hover:bg-t-hover/60 transition-colors"
+                  >
+                    <td className="py-3.5 px-4 font-mono-tech text-[11px] text-t-text-3 whitespace-nowrap">
+                      {log.timestamp}
+                    </td>
+                    <td className="py-3.5 px-4 whitespace-nowrap">
+                      <span
+                        className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold font-mono-tech border ${getSeverityBadgeStyle(log.severity)}`}
+                      >
+                        {getSeverityLabel(log.severity)}
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-4 font-mono-tech font-semibold text-t-text whitespace-nowrap">
+                      {log.eventType}
+                    </td>
+                    <td className="py-3.5 px-4 text-t-text max-w-[220px] truncate">
+                      {log.user}
+                    </td>
+                    <td className="py-3.5 px-4 font-mono-tech text-[11px] text-t-text-3 whitespace-nowrap">
+                      {log.ip}
+                    </td>
+                    <td className="py-3.5 px-4 text-t-text-3 min-w-[260px] max-w-[360px] break-words">
+                      {log.action}
+                    </td>
+                  </tr>
+                ))
+              )}
               {!loading && filteredLogs.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-t-text-3">
-                    {logs.length === 0
-                      ? isLiveLogs
-                        ? "Chưa có sự kiện kiểm toán nào được ghi nhận."
-                        : "Không thể tải nhật ký kiểm toán từ máy chủ."
-                      : "Không có bản ghi kiểm toán nào phù hợp với bộ lọc."}
+                  <td colSpan={6} className="py-10 px-4 text-center">
+                    <div className="max-w-md mx-auto space-y-3">
+                      <p className="text-xs sm:text-sm text-t-text-3">
+                        {logs.length === 0
+                          ? isLiveLogs
+                            ? "Chưa có sự kiện kiểm toán nào được ghi nhận."
+                            : "Không thể tải nhật ký kiểm toán từ máy chủ."
+                          : "Không có bản ghi kiểm toán nào phù hợp với bộ lọc."}
+                      </p>
+                      <div className="flex flex-wrap items-center justify-center gap-2">
+                        {logs.length === 0 ? (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={fetchLogs}
+                            leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
+                          >
+                            {isLiveLogs ? "Làm mới" : "Thử lại"}
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              setSeverityFilter("all")
+                              setSearchQuery("")
+                            }}
+                          >
+                            Xóa bộ lọc
+                          </Button>
+                        )}
+                      </div>
+                    </div>
                   </td>
                 </tr>
               )}

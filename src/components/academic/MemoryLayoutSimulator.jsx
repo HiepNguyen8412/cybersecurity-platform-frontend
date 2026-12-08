@@ -121,7 +121,7 @@ function ProtectionSwitch({ id, label, flag, checked, onToggle }) {
       }`}
     >
       <div className="min-w-0">
-        <div className="font-sans text-xs font-semibold text-t-text whitespace-nowrap">
+        <div className="font-sans text-xs font-semibold text-t-text truncate">
           {label}
         </div>
         <div className="font-mono-tech text-[10px] text-t-text-3 truncate">
@@ -131,15 +131,15 @@ function ProtectionSwitch({ id, label, flag, checked, onToggle }) {
 
       <span
         aria-hidden="true"
-        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors ${
+        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors ${
           checked
-            ? "bg-t-accent border-transparent"
-            : "bg-t-border-strong dark:bg-t-surface-2 border-t-border-strong dark:border-t-border"
+            ? "bg-t-accent"
+            : "bg-t-border-strong/70 dark:bg-t-surface-2 ring-1 ring-inset ring-t-border-strong"
         }`}
       >
         <span
-          className={`inline-block h-3.5 w-3.5 rounded-full bg-t-surface shadow-xs transition-transform ${
-            checked ? "translate-x-4" : "translate-x-0.5"
+          className={`inline-block h-4 w-4 rounded-full bg-white shadow-xs transition-transform ${
+            checked ? "translate-x-4" : "translate-x-0"
           }`}
         />
       </span>
@@ -373,7 +373,7 @@ export function MemoryLayoutSimulator({
 
         {/* Stack Frame 5-Slot Layout */}
         <div className="space-y-2">
-          <div className="flex items-center justify-between text-[10px] font-mono-tech uppercase tracking-wider text-t-text-3 px-1">
+          <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] font-mono-tech uppercase tracking-wider text-t-text-3 px-1">
             <span>↓ Địa chỉ thấp (Top of Stack)</span>
             <span>Hướng ghi tràn bộ đệm (Lower → Higher Addr)</span>
           </div>
@@ -457,7 +457,7 @@ export function MemoryLayoutSimulator({
                   </div>
 
                   {/* Byte occupancy bar */}
-                  <div className="mt-2 h-1.5 w-full rounded-full bg-t-border-strong dark:bg-white/[0.08] overflow-hidden">
+                  <div className="mt-2 h-1.5 w-full rounded-full bg-t-border-strong dark:bg-t-surface-2 overflow-hidden">
                     <div
                       className={`h-full transition-all duration-200 ${
                         isCriticalTarget
@@ -476,7 +476,7 @@ export function MemoryLayoutSimulator({
             })}
           </div>
 
-          <div className="flex items-center justify-between text-[10px] font-mono-tech uppercase tracking-wider text-t-text-3 px-1">
+          <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] font-mono-tech uppercase tracking-wider text-t-text-3 px-1">
             <span>↑ Địa chỉ cao (Stack Base / Caller)</span>
             <span>
               NX/DEP: {nxEnabled ? "Khả dụng (Không thực thi Stack)" : "Vô hiệu (Cho phép exec Stack)"}

@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 import { Link } from "react-router-dom"
 import {
   X,
@@ -18,15 +18,30 @@ import {
  * Provides immediate answers, navigational shortcuts, and support channels.
  */
 export function QuickHelpModal({ isOpen, onClose }) {
+  const closeBtnRef = useRef(null)
+  const previousFocusRef = useRef(null)
+
   useEffect(() => {
     if (!isOpen) return
+    previousFocusRef.current = document.activeElement
+    const focusTimer = window.setTimeout(() => {
+      closeBtnRef.current?.focus()
+    }, 0)
+
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
         onClose()
       }
     }
     window.addEventListener("keydown", handleKeyDown)
-    return () => window.removeEventListener("keydown", handleKeyDown)
+    return () => {
+      window.clearTimeout(focusTimer)
+      window.removeEventListener("keydown", handleKeyDown)
+      const prev = previousFocusRef.current
+      if (prev && typeof prev.focus === "function") {
+        prev.focus()
+      }
+    }
   }, [isOpen, onClose])
 
   useEffect(() => {
@@ -69,7 +84,7 @@ export function QuickHelpModal({ isOpen, onClose }) {
         "text-t-accent bg-t-accent-bg dark:bg-t-accent/12 border-t-chip dark:border-t-accent/25",
     },
     {
-      label: "AI Research Workbench",
+      label: "Bàn Nghiên Cứu AI (Workbench)",
       desc: "Phân tích AST, CWE và phản biện phòng thủ",
       to: "/workbench",
       icon: Cpu,
@@ -94,7 +109,7 @@ export function QuickHelpModal({ isOpen, onClose }) {
     },
     {
       label: "Xác Thực Chứng Chỉ",
-      desc: "Tra cứu mã băm SHA-256 & chữ ký số PGP",
+      desc: "Tra cứu chữ ký số Ed25519 & mã băm SHA-256",
       to: "/verify",
       icon: BadgeCheck,
       color:
@@ -146,9 +161,10 @@ export function QuickHelpModal({ isOpen, onClose }) {
           </div>
 
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-t-text-3 hover:text-t-text hover:bg-t-hover transition-colors cursor-pointer"
+            className="p-2 rounded-xl text-t-text-3 hover:text-t-text hover:bg-t-hover transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-t-accent"
             aria-label="Đóng hộp thoại trợ giúp"
           >
             <X className="h-5 w-5" />

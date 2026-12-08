@@ -41,7 +41,7 @@ const Button = forwardRef(function Button(
     subtle:
       "bg-t-accent-bg text-t-accent hover:bg-t-accent-bg active:scale-[0.99] border border-t-accent/25 focus-visible:ring-t-accent",
     tech:
-      "font-mono-tech bg-[#0d1119] dark:bg-t-surface-2 text-[#c9d2e3] hover:bg-[#0d1119] dark:hover:bg-t-hover border border-t-border hover:border-t-accent-hover dark:hover:border-t-accent-hover/60 shadow-2xs tracking-tight focus-visible:ring-t-accent",
+      "font-mono-tech bg-t-surface-2 text-t-text hover:bg-t-hover border border-t-border hover:border-t-accent-hover shadow-2xs tracking-tight focus-visible:ring-t-accent",
   }
 
   const sizeStyles = {

@@ -7,11 +7,18 @@ function normalizeAiResponse(data) {
       ? data.source
       : "LOCAL_RULES"
   const provider =
-    data.provider || (source === "LOCAL_RULES" ? "local" : "AI_ROUTER")
+    source === "LOCAL_RULES"
+      ? "Backend Local Rules"
+      : data.provider || "AI_ROUTER"
+  const modelName =
+    source === "LOCAL_RULES"
+      ? "local-rules-engine"
+      : data.modelName || "Standard Model"
   return {
     ...data,
     source,
     provider,
+    modelName,
   }
 }
 
@@ -79,7 +86,7 @@ export const aiService = {
   /**
    * Conversational security chat
    */
-  async chat(message, provider = "gemini") {
+  async chat(message, provider = "GEMINI_3_8_HIGH") {
     try {
       const response = await api.post("/ai/chat", { message, provider })
       return { success: true, data: normalizeAiResponse(response.data) }

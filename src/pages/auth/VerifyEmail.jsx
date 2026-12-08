@@ -176,13 +176,18 @@ export function VerifyEmail() {
       <div className="space-y-5">
         {/* STATE: Verifying Token */}
         {status === "verifying" && (
-          <div className="space-y-5 text-center py-6 animate-in fade-in">
+          <div
+            role="status"
+            aria-live="polite"
+            aria-busy="true"
+            className="space-y-5 text-center py-6 animate-in fade-in"
+          >
             <div className="flex h-14 w-14 mx-auto items-center justify-center rounded-2xl bg-t-surface-2 text-t-accent border border-t-border">
               <Loader2 className="h-7 w-7 animate-spin stroke-[2]" aria-hidden="true" />
             </div>
             <div className="space-y-1.5">
               <h1 className="text-xl font-bold tracking-tight text-t-text">
-                Đang Xác Thực Token Email...
+                Đang Xác Thực Liên Kết Email...
               </h1>
               <p className="text-xs sm:text-sm text-t-text-3">
                 Đang đối chiếu mã xác thực mật mã học với cổng xác nhận CyberPath.
@@ -214,50 +219,92 @@ export function VerifyEmail() {
               </div>
 
               {!isEditingEmail ? (
-                <div className="flex flex-wrap items-center justify-center gap-1.5 pt-0.5">
-                  <p className="text-xs sm:text-sm text-t-text-3">
-                    Liên kết xác thực đã được gửi tới:{" "}
-                    <span className="font-mono-tech font-semibold text-t-text break-all">
-                      {email}
-                    </span>
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setTempEmail(email)
-                      setIsEditingEmail(true)
-                      setEditError("")
-                    }}
-                    className="text-xs text-t-accent hover:text-t-accent-hover p-1 rounded-md hover:bg-t-hover transition-colors cursor-pointer"
-                    title="Thay đổi địa chỉ email"
-                    aria-label="Thay đổi địa chỉ email"
-                  >
-                    <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                </div>
+                email ? (
+                  <div className="flex flex-wrap items-center justify-center gap-1.5 pt-0.5">
+                    <p className="text-xs sm:text-sm text-t-text-3">
+                      Liên kết xác thực đã được gửi tới:{" "}
+                      <span className="font-mono-tech font-semibold text-t-text break-all">
+                        {email}
+                      </span>
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTempEmail(email)
+                        setIsEditingEmail(true)
+                        setEditError("")
+                      }}
+                      className="text-xs text-t-accent hover:text-t-accent-hover p-1 rounded-md hover:bg-t-hover transition-colors cursor-pointer"
+                      title="Thay đổi địa chỉ email"
+                      aria-label="Thay đổi địa chỉ email"
+                    >
+                      <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="rounded-xl bg-t-surface-2 border border-t-border p-3 space-y-2">
+                    <p className="text-xs text-t-text-3">
+                      Chưa có địa chỉ email chờ xác thực. Nhập email tài khoản để nhận liên kết kích hoạt mới.
+                    </p>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        setTempEmail("")
+                        setIsEditingEmail(true)
+                        setEditError("")
+                      }}
+                    >
+                      Nhập địa chỉ email
+                    </Button>
+                  </div>
+                )
               ) : (
-                <form onSubmit={handleSaveEmail} className="space-y-2 pt-2 text-left">
+                <form
+                  onSubmit={handleSaveEmail}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape" && !isLoading) {
+                      setIsEditingEmail(false)
+                      setEditError("")
+                    }
+                  }}
+                  className="space-y-2 pt-2 text-left"
+                >
                   <div className="flex items-start gap-2">
                     <Input
                       id="change-email"
                       type="email"
                       value={tempEmail}
+                      disabled={isLoading}
+                      placeholder="name@example.com"
                       onChange={(e) => setTempEmail(e.target.value)}
                       size="sm"
                       wrapperClassName="flex-1"
                       errorMessage={editError}
                       className={editInputClass}
                     />
-                    <Button type="submit" size="sm" variant="primary" className="shrink-0">
+                    <Button
+                      type="submit"
+                      size="sm"
+                      variant="primary"
+                      isLoading={isLoading}
+                      disabled={isLoading}
+                      className="shrink-0"
+                    >
                       <Check className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
-                      Lưu
+                      {isLoading ? "Đang gửi..." : "Lưu"}
                     </Button>
                     <Button
                       type="button"
                       size="sm"
                       variant="ghost"
+                      disabled={isLoading}
                       className="shrink-0"
-                      onClick={() => setIsEditingEmail(false)}
+                      onClick={() => {
+                        setIsEditingEmail(false)
+                        setEditError("")
+                      }}
                     >
                       Hủy
                     </Button>
@@ -375,13 +422,15 @@ export function VerifyEmail() {
                 variant="primary"
                 size="md"
                 fullWidth
+                disabled={isLoading || cooldown > 0}
+                isLoading={isLoading}
                 onClick={() => {
                   setStatus("waiting")
                   handleResend()
                 }}
                 leftIcon={<RefreshCw className="h-4 w-4" />}
               >
-                Gửi Liên Kết Xác Thực Mới
+                {cooldown > 0 ? `Gửi lại (${cooldown}s)` : "Gửi Liên Kết Xác Thực Mới"}
               </Button>
 
               <Button

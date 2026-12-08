@@ -28,9 +28,9 @@ const VALID_VERBOSITIES = new Set(["compact", "verbose", "raw_hex"])
 const VALID_MFA_METHODS = new Set(["webauthn", "totp"])
 
 const TELEMETRY_OPTIONS = [
-  { id: "compact", label: "Rút gọn", sub: "Compact" },
-  { id: "verbose", label: "Chi tiết", sub: "Verbose" },
-  { id: "raw_hex", label: "Mã Hex thô", sub: "Raw Hex" },
+  { id: "compact", label: "Rút gọn", sub: "Tối giản" },
+  { id: "verbose", label: "Chi tiết", sub: "Đầy đủ" },
+  { id: "raw_hex", label: "Mã Hex thô", sub: "Thập lục phân" },
 ]
 
 const INITIAL_SESSIONS = [
@@ -99,6 +99,8 @@ export function Settings() {
   const [prefs, setPrefs] = useState(loadSettingsPrefs)
   const [sessions, setSessions] = useState(INITIAL_SESSIONS)
   const [saveMessage, setSaveMessage] = useState("")
+  const [isSaving, setIsSaving] = useState(false)
+  const [revokingId, setRevokingId] = useState(null)
 
   const triggerToast = (msg) => {
     setSaveMessage(msg)
@@ -117,19 +119,30 @@ export function Settings() {
 
   const handleSave = (e) => {
     e.preventDefault()
+    if (isSaving) return
+    setIsSaving(true)
     persistSettingsPrefs(prefs)
-    triggerToast("Đã lưu và đồng bộ cấu hình cục bộ")
+    window.setTimeout(() => {
+      setIsSaving(false)
+      triggerToast("Đã lưu và đồng bộ cấu hình cục bộ")
+    }, 180)
   }
 
   const handleResetDefaults = () => {
+    if (isSaving) return
     setPrefs(DEFAULT_PREFS)
     persistSettingsPrefs(DEFAULT_PREFS)
     triggerToast("Đã khôi phục thiết lập mặc định an toàn")
   }
 
   const handleRevokeSession = (sessionId) => {
-    setSessions((prev) => prev.filter((s) => s.id !== sessionId))
-    triggerToast("Đã thu hồi phiên truy cập từ xa")
+    if (revokingId) return
+    setRevokingId(sessionId)
+    window.setTimeout(() => {
+      setSessions((prev) => prev.filter((s) => s.id !== sessionId))
+      setRevokingId(null)
+      triggerToast("Đã thu hồi phiên truy cập từ xa")
+    }, 160)
   }
 
   return (
@@ -143,6 +156,9 @@ export function Settings() {
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-mono-tech text-[11px] font-semibold px-2.5 py-1 rounded-md bg-t-accent text-white uppercase tracking-[0.08em]">
                 §01 // CẤU HÌNH NỀN TẢNG
+              </span>
+              <span className="font-mono-tech text-[11px] font-semibold px-2.5 py-1 rounded-md border bg-t-surface-2 text-t-text-3 border-t-border uppercase tracking-[0.06em]">
+                Lưu cục bộ trên trình duyệt (localStorage)
               </span>
               <span
                 className={`font-mono-tech text-[11px] font-semibold px-2.5 py-1 rounded-md border inline-flex items-center gap-1.5 ${
@@ -163,7 +179,7 @@ export function Settings() {
             </h1>
 
             <p className="text-xs sm:text-sm text-t-text-3 leading-relaxed">
-              Thiết lập xác thực đa yếu tố (2FA / WebAuthn), thời gian thu hồi máy ảo cô lập và ngưỡng cảnh báo lỗ hổng trên nền tảng. Mọi thay đổi được lưu bền vững vào trình duyệt của bạn.
+              Thiết lập xác thực đa yếu tố (2FA / WebAuthn), thời gian thu hồi máy ảo cô lập và ngưỡng cảnh báo lỗ hổng trên nền tảng. Lưu ý: mọi thay đổi ở màn hình này được lưu cục bộ trên trình duyệt (localStorage) của thiết bị hiện tại.
             </p>
           </div>
 
@@ -209,12 +225,12 @@ export function Settings() {
                 aria-checked={prefs.mfaEnabled}
                 aria-label="Bật hoặc tắt xác thực hai yếu tố 2FA / WebAuthn"
                 onClick={() => updatePref("mfaEnabled", !prefs.mfaEnabled)}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-t-accent ${
-                  prefs.mfaEnabled ? "bg-t-accent" : "bg-t-border-strong dark:bg-t-surface-2"
+                className={`relative inline-flex items-center h-6 w-11 shrink-0 cursor-pointer rounded-full p-0.5 transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-t-accent ${
+                  prefs.mfaEnabled ? "bg-t-accent" : "bg-t-border-strong dark:bg-t-surface-2 border border-t-border"
                 }`}
               >
                 <span
-                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-t-surface shadow-sm transition duration-200 ease-in-out ${
+                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition duration-200 ease-in-out ${
                     prefs.mfaEnabled ? "translate-x-5" : "translate-x-0"
                   }`}
                 />
@@ -343,35 +359,41 @@ export function Settings() {
                       : "bg-t-bg dark:bg-t-surface-2 border-t-border"
                   }`}
                 >
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <div className="font-semibold text-t-text flex items-center gap-2 flex-wrap">
-                      <span>{session.device}</span>
+                      <span className="break-words">{session.device}</span>
                       {session.isCurrent && (
-                        <span className="font-mono-tech text-[10px] px-1.5 py-0.5 rounded bg-t-accent text-white">
+                        <span className="font-mono-tech text-[10px] px-1.5 py-0.5 rounded bg-t-accent text-white shrink-0">
                           HIỆN TẠI
                         </span>
                       )}
                     </div>
-                    <div className="text-[11px] text-t-text-3 font-mono-tech mt-0.5">
+                    <div className="text-[11px] text-t-text-3 font-mono-tech mt-0.5 break-words">
                       {session.location}
                     </div>
                   </div>
 
                   {session.isCurrent ? (
-                    <span className="text-t-ok font-mono-tech font-bold text-[11px]">
+                    <span className="text-t-ok font-mono-tech font-bold text-[11px] shrink-0">
                       ĐANG HOẠT ĐỘNG
                     </span>
                   ) : (
                     <button
                       type="button"
+                      disabled={revokingId === session.id}
                       onClick={() => handleRevokeSession(session.id)}
-                      className="text-t-crit hover:underline font-mono-tech font-semibold text-[11px] cursor-pointer"
+                      className="text-t-crit hover:underline font-mono-tech font-semibold text-[11px] cursor-pointer disabled:opacity-50 shrink-0"
                     >
-                      Thu hồi phiên
+                      {revokingId === session.id ? "Đang thu hồi..." : "Thu hồi phiên"}
                     </button>
                   )}
                 </div>
               ))}
+              {sessions.filter((s) => !s.isCurrent).length === 0 && (
+                <p className="text-xs text-t-text-3 px-1 pt-1">
+                  Không có phiên đăng nhập từ xa nào khác đang hoạt động.
+                </p>
+              )}
             </div>
           </Card>
         </div>
@@ -453,9 +475,11 @@ export function Settings() {
               variant="primary"
               size="md"
               fullWidth
+              isLoading={isSaving}
+              disabled={isSaving}
               leftIcon={<Save className="h-4 w-4" />}
             >
-              Lưu Cấu Hình Nền Tảng
+              {isSaving ? "Đang lưu cấu hình..." : "Lưu Cấu Hình Nền Tảng"}
             </Button>
 
             <Button
@@ -463,6 +487,7 @@ export function Settings() {
               variant="outline"
               size="sm"
               fullWidth
+              disabled={isSaving}
               onClick={handleResetDefaults}
               leftIcon={<RotateCcw className="h-3.5 w-3.5" />}
             >

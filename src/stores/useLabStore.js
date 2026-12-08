@@ -12,12 +12,21 @@ export const useLabStore = create((set, get) => ({
   timerInterval: null,
   terminalLogs: [],
   labCatalog: [],
-  completedLabs: ["lab-05"], // default one completed for initial showcase
-  userPoints: 1250,
+  completedLabs: [],
+  userPoints: 0,
 
-  // Register current catalog labs so local flag verification knows each lab's expected flag & points
+  // Register current catalog labs
   setLabCatalog: (labs) => {
     set({ labCatalog: Array.isArray(labs) ? labs : [] })
+  },
+
+  setUserPoints: (points) => {
+    const numeric = Number(points)
+    set({ userPoints: Number.isFinite(numeric) && numeric >= 0 ? numeric : 0 })
+  },
+
+  resetLabProgress: () => {
+    set({ completedLabs: [], userPoints: 0 })
   },
 
   // Sync solved lab IDs fetched from authenticated backend responses without duplicate points
@@ -144,15 +153,8 @@ export const useLabStore = create((set, get) => ({
     })
   },
 
-  // Validate and submit flag locally (used directly for local labs or as fallback when backend is unavailable/401)
-  submitFlag: (labId, flagInput, labMeta = null) => {
-    const { activeLab, labCatalog, completedLabs, userPoints } = get()
-    const targetLab =
-      labMeta ||
-      (activeLab && activeLab.id === labId ? activeLab : null) ||
-      labCatalog.find((item) => item.id === labId || item.backendId === labId) ||
-      null
-
+  // Never validate flags locally on the client — official verification happens strictly on the server
+  submitFlag: (_labId, flagInput) => {
     const cleanFlag = String(flagInput || "").trim()
 
     if (!/^FLAG\{.+\}$/.test(cleanFlag)) {
@@ -162,34 +164,9 @@ export const useLabStore = create((set, get) => ({
       }
     }
 
-    if (completedLabs.includes(labId)) {
-      return {
-        success: false,
-        message: "Bạn đã hoàn thành và ghi nhận điểm cho bài thí nghiệm này.",
-      }
-    }
-
-    const expectedFlag = targetLab?.flag
-    const isCorrect = expectedFlag
-      ? cleanFlag === expectedFlag
-      : cleanFlag === "FLAG{SANDBOX_DEMO_2026}" || cleanFlag.length >= 12
-
-    if (isCorrect) {
-      const earned = targetLab?.points || 400
-      set({
-        completedLabs: [...completedLabs, labId],
-        userPoints: userPoints + earned,
-      })
-      return {
-        success: true,
-        message: `Xác thực Flag thành công (+${earned} XP).`,
-        points: earned,
-      }
-    }
-
     return {
       success: false,
-      message: "Flag chưa chính xác. Hãy kiểm tra lại kết quả khai thác trong Terminal.",
+      message: "Vui lòng đăng nhập và kết nối máy chủ để xác thực Flag chính thức.",
     }
   },
 }))

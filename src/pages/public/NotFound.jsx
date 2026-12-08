@@ -35,7 +35,7 @@ const DIRECTORY_ITEMS = [
   },
   {
     section: "§03",
-    title: "AI Workbench",
+    title: "Bàn Nghiên Cứu AI (Workbench)",
     desc: "Không gian phân tích cú pháp AST, rà soát CVE/CWE và kiểm chứng mã nguồn tương tác.",
     to: "/workbench",
     icon: Cpu,
@@ -45,10 +45,10 @@ const DIRECTORY_ITEMS = [
   {
     section: "§04",
     title: "Xác Thực Chứng Chỉ",
-    desc: "Tra cứu chữ ký số PGP, băm SHA-256 và xác minh văn bằng hoàn thành học phần.",
+    desc: "Tra cứu chữ ký số Ed25519, mã băm SHA-256 và xác minh văn bằng hoàn thành học phần.",
     to: "/verify",
     icon: BadgeCheck,
-    keywords: "xác thực chứng chỉ bằng cấp pgp sha256 verify tra cứu",
+    keywords: "xác thực chứng chỉ bằng cấp ed25519 sha256 verify tra cứu",
     featured: true,
   },
   {
@@ -106,11 +106,11 @@ export function NotFound() {
         <div className="text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-t-surface border border-t-border text-t-accent font-mono-tech text-xs font-medium tracking-wider">
             <FileQuestion className="w-3.5 h-3.5" strokeWidth={1.75} />
-            <span>ERR 404 &middot; HTTP NOT FOUND</span>
+            <span>MÃ LỖI 404 &middot; KHÔNG TÌM THẤY TÀI NGUYÊN</span>
           </div>
 
           <h1 className="page-title">
-            ERR 404 — Tài nguyên không tồn tại
+            Lỗi 404 — Tài nguyên không tồn tại
           </h1>
 
           <p className="text-sm sm:text-base text-t-text-3 leading-relaxed max-w-xl mx-auto">

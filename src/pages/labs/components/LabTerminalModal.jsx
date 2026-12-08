@@ -141,13 +141,22 @@ export function LabTerminalModal() {
 
   const terminalEndRef = useRef(null)
   const inputRef = useRef(null)
+  const previousFocusRef = useRef(null)
 
   const handleClose = useCallback(() => {
+    setInputVal("")
+    setHistoryIdx(-1)
     closeTerminal()
+    const opener = previousFocusRef.current
+    previousFocusRef.current = null
+    requestAnimationFrame(() => {
+      opener?.focus?.()
+    })
   }, [closeTerminal])
 
   useEffect(() => {
     if (!isTerminalOpen) return
+    previousFocusRef.current = document.activeElement
 
     const onKeyDown = (event) => {
       if (event.key === "Escape") {
@@ -283,20 +292,11 @@ export function LabTerminalModal() {
       case "exploit":
         addLog(`[!] Đang thực thi kiểm chứng vector tấn công (${mitreCode})...`, "warning")
         setTimeout(() => {
-          addLog(`[+] Payload kiểm thử đã tái hiện thành công điều kiện lỗ hổng.`, "success")
-          if (activeLab.flag) {
-            addLog(`>>> ĐÃ THU HOẠCH FLAG: ${activeLab.flag}`, "success")
-            addLog(
-              `[GỢI Ý] Dùng lệnh 'submit-flag ${activeLab.flag}' hoặc nhập vào thẻ nộp Flag trên trang.`,
-              "system"
-            )
-          } else {
-            addLog(`>>> ĐÃ THU HOẠCH FLAG MẪU (OFFLINE): FLAG{SANDBOX_DEMO_2026}`, "success")
-            addLog(
-              `[LƯU Ý] Thử thách kết nối máy chủ thực: nếu đã đăng nhập, hãy nộp Flag thực từ môi trường bài tập; hoặc dùng FLAG{SANDBOX_DEMO_2026} cho chế độ khách.`,
-              "system"
-            )
-          }
+          addLog(`[+] Payload kiểm thử đã tái hiện thành công điều kiện lỗ hổng trong Sandbox.`, "success")
+          addLog(
+            `[HƯỚNG DẪN] Hãy thu thập chuỗi Flag thực từ phản hồi mục tiêu và nộp bằng lệnh 'submit-flag <chuỗi_cờ>' hoặc biểu mẫu trên trang sau khi đăng nhập.`,
+            "system"
+          )
         }, 300)
         break
 
@@ -328,19 +328,25 @@ export function LabTerminalModal() {
               error("Flag không hợp lệ", errMsg)
               break
             }
+
+            const errMsg =
+              apiRes?.status === 401 || apiRes?.status === 403
+                ? "Vui lòng đăng nhập để xác thực Flag chính thức trên máy chủ."
+                : apiRes?.error || "Không thể kết nối máy chủ để xác thực Flag."
+            addLog(`[FAILED] ${errMsg}`, "error")
+            error("Xác thực Flag thất bại", errMsg)
+            break
           } catch {
-            // Fall through to local validation below
+            const errMsg = "Không thể kết nối máy chủ để xác thực Flag. Vui lòng thử lại."
+            addLog(`[FAILED] ${errMsg}`, "error")
+            error("Xác thực Flag thất bại", errMsg)
+            break
           }
         }
 
         const localRes = submitFlag(activeLab.id, submittedFlag, activeLab)
-        if (localRes.success) {
-          addLog(`[SUCCESS] ${localRes.message}`, "success")
-          success("Xác thực Flag thành công", localRes.message)
-        } else {
-          addLog(`[FAILED] ${localRes.message}`, "error")
-          error("Flag không hợp lệ", localRes.message)
-        }
+        addLog(`[FAILED] ${localRes.message}`, "error")
+        error("Yêu cầu xác thực máy chủ", localRes.message)
         break
       }
 
@@ -429,7 +435,7 @@ export function LabTerminalModal() {
                 <span className="hidden md:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-mono-tech font-semibold bg-t-surface dark:bg-t-bg text-t-text-3 border border-t-border whitespace-nowrap shrink-0">
                   <span
                     className={`w-1.5 h-1.5 rounded-full ${
-                      isRunning ? "bg-t-ok" : "bg-slate-400"
+                      isRunning ? "bg-t-ok" : "bg-t-text-3"
                     }`}
                     aria-hidden="true"
                   />
@@ -491,7 +497,7 @@ export function LabTerminalModal() {
         </div>
 
         {/* Quick Command Helper Bar */}
-        <div className="px-4 py-2 bg-t-bg dark:bg-t-surface border-b border-t-border flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+        <div className="px-4 py-2 bg-t-bg dark:bg-t-surface border-b border-t-border flex flex-wrap items-center gap-1.5">
           <span className="text-[11px] font-mono-tech text-t-text-3 shrink-0 mr-1">
             Lệnh nhanh:
           </span>
@@ -507,10 +513,10 @@ export function LabTerminalModal() {
           ))}
         </div>
 
-        {/* Intentional Dark Console Viewport (#0B0E14) */}
+        {/* Adaptive Console Viewport */}
         <div
           onClick={handleViewportClick}
-          className="flex-1 p-4 sm:p-5 overflow-y-auto space-y-1.5 bg-t-bg font-mono-tech text-xs sm:text-[13px] leading-relaxed select-text cursor-text"
+          className="flex-1 p-4 sm:p-5 overflow-y-auto space-y-1.5 bg-t-terminal-bg font-mono-tech text-xs sm:text-[13px] leading-relaxed select-text cursor-text"
         >
           {terminalLogs.map((log, idx) => {
             const isSystem = log.type === "system"
@@ -526,14 +532,14 @@ export function LabTerminalModal() {
                   isSystem
                     ? "text-t-accent"
                     : isSuccess
-                    ? "text-emerald-400 font-semibold"
+                    ? "text-t-ok font-semibold"
                     : isWarning
-                    ? "text-amber-400"
+                    ? "text-t-warn"
                     : isError
-                    ? "text-rose-400 font-semibold"
+                    ? "text-t-crit font-semibold"
                     : isPrompt
-                    ? "text-[#F8FAFC] font-semibold"
-                    : "text-slate-300"
+                    ? "text-t-text font-semibold"
+                    : "text-t-text-3"
                 }
               >
                 {log.text}
@@ -549,7 +555,8 @@ export function LabTerminalModal() {
             htmlFor="lab-terminal-command-input"
             className="text-t-accent font-mono-tech font-semibold text-xs sm:text-sm select-none shrink-0"
           >
-            researcher@sandbox:~#
+            <span className="hidden sm:inline">researcher@sandbox:~#</span>
+            <span className="sm:hidden">sandbox:~#</span>
           </label>
           <input
             ref={inputRef}
@@ -561,7 +568,7 @@ export function LabTerminalModal() {
             onKeyDown={handleKeyDown}
             placeholder="Nhập lệnh 'help', 'mitre', 'academic-note', 'exploit' hoặc 'submit-flag FLAG{...}'..."
             aria-label="Nhập lệnh dòng lệnh Sandbox"
-            className="flex-1 min-w-0 bg-transparent text-t-text placeholder:text-t-text-3 focus:outline-none font-mono-tech text-xs sm:text-sm"
+            className="flex-1 min-w-0 bg-transparent text-t-text placeholder:text-t-text-3 focus-visible:outline-2 focus-visible:outline-t-accent rounded-sm font-mono-tech text-xs sm:text-sm"
             autoFocus
           />
           <button

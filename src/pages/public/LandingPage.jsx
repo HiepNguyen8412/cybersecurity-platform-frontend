@@ -22,7 +22,6 @@ import {
   FlaskConical,
 } from "lucide-react"
 import useAuth from "../../hooks/useAuth"
-import { CountUp } from "../../components/common"
 import { challengeService } from "../../services/challengeService"
 
 // ============================================================================
@@ -100,13 +99,13 @@ const PEDAGOGY_PILLARS = [
   {
     section: "§03",
     bloom: "BLOOM: ĐÁNH GIÁ & BẢO VỆ HỆ THỐNG",
-    title: "Bảo vệ Đồ án Capstone & Chứng chỉ SHA-256/PGP",
+    title: "Bảo vệ Đồ án Capstone & Chứng chỉ Ed25519 / SHA-256",
     summary:
-      "Tổng hợp năng lực qua đồ án cuối lộ trình được chấm điểm theo bảng tiêu chí NIST NICE Rubric. Chứng chỉ hoàn thành được băm SHA-256 và ký PGP để tra cứu công khai.",
+      "Tổng hợp năng lực qua đồ án cuối lộ trình được chấm điểm theo bảng tiêu chí NIST NICE Rubric. Chứng chỉ hoàn thành được băm SHA-256 và ký Ed25519 để tra cứu công khai.",
     artifacts: [
       "Báo cáo kỹ thuật Capstone đánh giá 4 trụ cột NIST Rubric",
       "Mã định danh chứng chỉ duy nhất tra cứu tại cổng /verify",
-      "Chữ ký mật mã PGP chứng thực toàn vẹn hồ sơ năng lực",
+      "Chữ ký mật mã Ed25519 / SHA-256 chứng thực toàn vẹn hồ sơ năng lực",
     ],
     icon: FileCheck,
   },
@@ -384,24 +383,25 @@ export function LandingPage() {
   const { isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
-  // Đồng bộ số lượng phòng Lab thực tế từ API (fallback 37 giống /pricing)
+  // Đồng bộ số lượng phòng Lab thực tế từ API (ẩn số đếm nếu 0 hoặc chưa khả dụng)
   const [realLabCount, setRealLabCount] = useState(null)
 
   useEffect(() => {
     let isMounted = true
-    if (typeof challengeService?.getAllChallenges === "function") {
+    if (typeof challengeService?.getChallenges === "function") {
       challengeService
-        .getAllChallenges()
-        .then((challenges) => {
-          if (!isMounted) return
-          if (Array.isArray(challenges)) {
-            setRealLabCount(challenges.length)
-          } else if (Array.isArray(challenges?.content)) {
-            setRealLabCount(challenges.content.length)
-          }
+        .getChallenges()
+        .then((res) => {
+          if (!isMounted || !res?.success) return
+          const challenges = Array.isArray(res.data)
+            ? res.data
+            : Array.isArray(res.data?.content)
+              ? res.data.content
+              : []
+          setRealLabCount(challenges.length)
         })
         .catch(() => {
-          // Fallback về 37 khi API chưa khả dụng
+          // Giữ trạng thái ẩn số đếm khi API chưa khả dụng
         })
     }
     return () => {
@@ -409,7 +409,7 @@ export function LandingPage() {
     }
   }, [])
 
-  const displayLabCount = realLabCount ?? 37
+  const hasLabCount = typeof realLabCount === "number" && realLabCount > 0
 
   // Hero Interactive Workbench Tabs: 'ast' | 'tls' | 'stack'
   const [workbenchTab, setWorkbenchTab] = useState("tls")
@@ -484,7 +484,7 @@ export function LandingPage() {
   }
 
   return (
-    <div className="w-full bg-t-bg text-t-text transition-colors duration-200">
+    <div className="w-full bg-t-bg text-t-text">
       {/* ====================================================================
           SECTION 1: ASYMMETRIC MONOGRAPH HERO
          ==================================================================== */}
@@ -532,7 +532,7 @@ export function LandingPage() {
               )}
 
               {/* Subtle Monospace KPI Strip */}
-              <div className="pt-6 border-t border-t-border grid grid-cols-3 gap-4">
+              <div className="pt-6 border-t border-t-border grid grid-cols-3 gap-3 sm:gap-4">
                 <div>
                   <div className="font-mono-tech text-[10px] uppercase tracking-wider text-t-text-3">
                     ĐỐI CHIẾU CHUẨN
@@ -545,14 +545,8 @@ export function LandingPage() {
                   <div className="font-mono-tech text-[10px] uppercase tracking-wider text-t-text-3">
                     SANDBOX CÔ LẬP
                   </div>
-                  <div className="font-mono-tech text-xs sm:text-sm font-semibold text-t-text mt-1">
-                    <CountUp
-                      key={displayLabCount}
-                      start={displayLabCount}
-                      end={displayLabCount}
-                      suffix="+ Phòng Lab"
-                      duration={250}
-                    />
+                  <div className="font-mono-tech text-xs sm:text-sm font-semibold text-t-text mt-1 tabular-nums">
+                    {hasLabCount ? `${realLabCount} Phòng Lab` : "MicroVM Cô lập"}
                   </div>
                 </div>
                 <div>
@@ -581,7 +575,7 @@ export function LandingPage() {
                 <div
                   role="tablist"
                   aria-label="Mô phỏng kỹ thuật tương tác"
-                  className="px-4 sm:px-5 pt-3 bg-t-bg dark:bg-t-bg/60 border-b border-t-border flex items-center gap-1 overflow-x-auto"
+                  className="px-3 sm:px-5 pt-2.5 sm:pt-3 bg-t-bg dark:bg-t-bg/60 border-b border-t-border flex flex-wrap items-center gap-1"
                 >
                   {workbenchTabs.map((tab, index) => {
                     const Icon = tab.icon
@@ -600,7 +594,7 @@ export function LandingPage() {
                         tabIndex={isActive ? 0 : -1}
                         onClick={() => setWorkbenchTab(tab.id)}
                         onKeyDown={(e) => handleWorkbenchTabKeyDown(e, index)}
-                        className={`inline-flex items-center gap-2 px-3.5 py-2.5 text-xs font-sans font-medium whitespace-nowrap border-b-2 transition-colors cursor-pointer ${isActive
+                        className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 sm:py-2.5 text-xs font-sans font-medium whitespace-nowrap border-b-2 transition-colors cursor-pointer ${isActive
                             ? "border-t-accent text-t-accent bg-t-surface rounded-t-md"
                             : "border-transparent text-t-text-3 hover:text-t-text"
                           }`}
@@ -659,7 +653,7 @@ export function LandingPage() {
                           value={sqlInput}
                           onChange={(e) => setSqlInput(e.target.value)}
                           placeholder="Nhập chuỗi kiểm thử SQLi..."
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-t-bg border border-t-border focus:outline-none focus:border-t-accent font-mono-tech text-xs sm:text-sm text-t-text"
+                          className="w-full px-3.5 py-2.5 rounded-lg bg-t-bg border border-t-border focus:border-t-accent focus-visible:outline-2 focus-visible:outline-t-accent font-mono-tech text-xs sm:text-sm text-t-text"
                         />
 
                         {/* Preset Payloads */}
@@ -886,7 +880,7 @@ export function LandingPage() {
                           </div>
 
                           {/* Toggle Checked vs Unchecked Mitigation */}
-                          <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-t-surface-2 border border-t-border shrink-0">
+                          <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-t-surface-2 border border-t-border max-w-full">
                             <button
                               type="button"
                               onClick={() => setStackMitigated(false)}
@@ -1173,11 +1167,11 @@ export function LandingPage() {
                   onChange={(e) => setLabSearch(e.target.value)}
                   placeholder="Tìm mã MITRE, CWE, chủ đề..."
                   aria-label="Tìm kiếm phòng thí nghiệm"
-                  className="w-full sm:w-56 md:w-64 lg:w-72 pl-9 pr-3 py-2 rounded-lg bg-t-surface border border-t-border focus:outline-none focus:border-t-accent text-xs font-sans text-t-text"
+                  className="w-full sm:w-56 md:w-64 lg:w-72 pl-9 pr-3 py-2 rounded-lg bg-t-surface border border-t-border focus:border-t-accent focus-visible:outline-2 focus-visible:outline-t-accent text-xs font-sans text-t-text"
                 />
               </div>
 
-              <div className="inline-flex flex-nowrap items-center gap-1 p-1 rounded-lg bg-t-surface-2 border border-t-border shrink-0 overflow-x-auto max-w-full">
+              <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-t-surface-2 border border-t-border max-w-full">
                 {LAB_DOMAINS.map((domain) => {
                   const active = labCategory === domain.key
                   return (
@@ -1322,7 +1316,7 @@ export function LandingPage() {
                     value={certCode}
                     onChange={(e) => setCertCode(e.target.value)}
                     placeholder="VD: CP-2026-WEB-8F4C3E19"
-                    className="flex-1 px-4 py-3 rounded-lg bg-t-bg border border-t-border focus:outline-none focus:border-t-accent font-mono-tech text-xs sm:text-sm text-t-text"
+                    className="flex-1 px-4 py-3 rounded-lg bg-t-bg border border-t-border focus:border-t-accent focus-visible:outline-2 focus-visible:outline-t-accent font-mono-tech text-xs sm:text-sm text-t-text"
                   />
                   <button
                     type="submit"

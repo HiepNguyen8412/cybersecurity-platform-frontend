@@ -25,7 +25,7 @@ import useLearningStore from "../../stores/useLearningStore"
 import useLabStore from "../../stores/useLabStore"
 import { Card, Badge, Button } from "../../components/common"
 
-const PGP_FINGERPRINT = "9B82 E01A 4F78 D23B C901  55A1 8E32 7A4D 2209 11BC"
+const ED25519_FINGERPRINT = "SHA256:9B82 E01A 4F78 D23B C901 55A1 8E32 7A4D 2209 11BC"
 
 function readStoredSettings() {
   try {
@@ -81,7 +81,7 @@ export function Profile() {
   const isAdmin =
     Boolean(user?.roles?.includes?.("ROLE_ADMIN")) || user?.role === "Administrator"
 
-  const [copiedKey, setCopiedKey] = useState(null) // "fingerprint" | "pgpBlock" | "link"
+  const [copiedKey, setCopiedKey] = useState(null) // "fingerprint" | "publicKeyBlock" | "link"
   const [showPublicKeyBlock, setShowPublicKeyBlock] = useState(false)
   const [settingsPrefs] = useState(readStoredSettings)
 
@@ -90,21 +90,15 @@ export function Profile() {
   const [draftGithub, setDraftGithub] = useState(handles.github)
   const [draftCtfOrg, setDraftCtfOrg] = useState(handles.ctfOrg)
 
-  const pgpPublicKeyBlock = useMemo(() => {
-    return `-----BEGIN PGP PUBLIC KEY BLOCK-----
-Comment: User-ID: ${learnerName} <${learnerEmail}>
-Comment: Key-Algorithm: PGP RSA-4096
-Comment: Fingerprint: ${PGP_FINGERPRINT}
+  const ed25519PublicKeyBlock = useMemo(() => {
+    return `-----BEGIN ED25519 PUBLIC KEY BLOCK-----
+Subject: ${learnerName} <${learnerEmail}>
+Key-Algorithm: Ed25519 / SHA-256
+Fingerprint: ${ED25519_FINGERPRINT}
 
-mQINBGmK4PABEAC7x9cQ2mL8uR4sKp1wE6vZ0nT3jH5bY8aD2fW7qV4kM9pN1cX6
-zL3rT8vB5hJ2nK7wM4pQ9xS1dF6gH8jK0lM2nP4qR6sT8uV0wX2yZ4aB6cD8eF0g
-H2iJ4kL6mN8oP0qR2sT4uV6wX8yZ0aB2cD4eF6gH8iJ0kL2mN4oP6qR8sT0uV2wX
-4yZ6aB8cD0eF2gH4iJ6kL8mN0oP2qR4sT6uV8wX0yZ2aB4cD6eF8gH0iJ2kL4mN6
-oP8qR0sT2uV4wX6yZ8aB0cD2eF4gH6iJ8kL0mN2oP4qR6sT8uV0wX2yZ4aB6cD8e
-ARAQABtChOZ2hpw6puIGPhu6l1IHZpw6puIEN5YmVyUGF0aCA8Q2VydD6JAk4EEwEI
-ADgWIQSbguAaT3jSO8kBVaGOKXpNIgkRvAUCaYrg8AIbAwULCQgHAgYVCgkICwIE
-FgIDAQIeAQIXgAAKCRCOKXpNIgkRvK9XD/9A1X7z8K2pM5nQ9vR3wT6yB4cJ8fL1
------END PGP PUBLIC KEY BLOCK-----`
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK9xQ2mL8uR4sKp1wE6vZ0nT3jH5bY8aD
+2fW7qV4kM9pN1cX6zL3rT8vB5hJ2nK7wM4pQ9xS1dF6gH8jK0lM2nP4qR6sT8uV0
+-----END ED25519 PUBLIC KEY BLOCK-----`
   }, [learnerName, learnerEmail])
 
   const competencies = useMemo(() => {
@@ -185,14 +179,14 @@ FgIDAQIeAQIXgAAKCRCOKXpNIgkRvK9XD/9A1X7z8K2pM5nQ9vR3wT6yB4cJ8fL1
          ==================================================================== */}
       <section className="rounded-2xl bg-t-surface border border-t-border p-6 sm:p-8 shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 min-w-0 flex-1">
             {/* Ảnh đại diện chữ cái viết tắt */}
             <div className="relative shrink-0">
               <div className="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl bg-t-accent flex items-center justify-center text-white font-serif-editorial text-2xl sm:text-3xl font-semibold border border-t-accent-hover/20 dark:border-t-border">
                 {learnerName.slice(0, 2).toUpperCase()}
               </div>
               <span
-                className="absolute -bottom-1 -right-1 h-5 w-5 rounded-full bg-t-ok border-2 border-white dark:border-t-surface flex items-center justify-center"
+                className="absolute -bottom-1 -right-1 h-5 w-5 rounded-full bg-t-ok border-2 border-t-surface flex items-center justify-center"
                 title="Trạng thái hồ sơ: Đang hoạt động"
               >
                 <span className="h-2 w-2 rounded-full bg-t-surface" />
@@ -200,7 +194,7 @@ FgIDAQIeAQIXgAAKCRCOKXpNIgkRvK9XD/9A1X7z8K2pM5nQ9vR3wT6yB4cJ8fL1
             </div>
 
             {/* Thông tin định danh */}
-            <div className="space-y-2">
+            <div className="space-y-2 min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-mono-tech text-[10px] font-semibold px-2 py-0.5 rounded bg-t-surface-2 text-t-text-3 border border-t-border uppercase tracking-wider">
                   §01 // HỒ SƠ NGHIÊN CỨU VIÊN
@@ -210,14 +204,14 @@ FgIDAQIeAQIXgAAKCRCOKXpNIgkRvK9XD/9A1X7z8K2pM5nQ9vR3wT6yB4cJ8fL1
                 </span>
               </div>
 
-              <h1 className="page-title">
+              <h1 className="page-title break-words">
                 {learnerName}
               </h1>
 
               <p className="text-xs sm:text-sm text-t-text-3 font-mono-tech flex items-center gap-2.5 flex-wrap">
-                <span className="inline-flex items-center gap-1.5">
-                  <Mail className="h-3.5 w-3.5 text-t-text-3" />
-                  <span>{learnerEmail}</span>
+                <span className="inline-flex items-center gap-1.5 min-w-0">
+                  <Mail className="h-3.5 w-3.5 text-t-text-3 shrink-0" />
+                  <span className="break-all">{learnerEmail}</span>
                 </span>
                 <span className="text-t-border-strong dark:text-white/20">&bull;</span>
                 <span className="inline-flex items-center gap-1.5">
@@ -264,7 +258,7 @@ FgIDAQIeAQIXgAAKCRCOKXpNIgkRvK9XD/9A1X7z8K2pM5nQ9vR3wT6yB4cJ8fL1
       </section>
 
       {/* ====================================================================
-          §02. BỐ CỤC HAI CỘT: NĂNG LỰC CHUYÊN MÔN & KHÓA MẬT MÃ PGP
+          §02. BỐ CỤC HAI CỘT: NĂNG LỰC CHUYÊN MÔN & KHÓA MẬT MÃ Ed25519 / SHA-256
          ==================================================================== */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* CỘT TRÁI (7 CỘT) */}
@@ -343,7 +337,7 @@ FgIDAQIeAQIXgAAKCRCOKXpNIgkRvK9XD/9A1X7z8K2pM5nQ9vR3wT6yB4cJ8fL1
                       type="text"
                       value={draftGithub}
                       onChange={(e) => setDraftGithub(e.target.value)}
-                      placeholder="@username"
+                      placeholder="@ten-tai-khoan"
                       className="w-full px-3 py-2 rounded-lg text-xs font-mono-tech bg-t-bg border border-t-border text-t-text focus:outline-none focus:border-t-accent"
                     />
                   </div>
@@ -411,34 +405,34 @@ FgIDAQIeAQIXgAAKCRCOKXpNIgkRvK9XD/9A1X7z8K2pM5nQ9vR3wT6yB4cJ8fL1
           </Card>
         </div>
 
-        {/* CỘT PHẢI (5 CỘT): KHÓA PGP CÔNG KHAI & TRẠNG THÁI BẢO MẬT */}
+        {/* CỘT PHẢI (5 CỘT): KHÓA ED25519 CÔNG KHAI & TRẠNG THÁI BẢO MẬT */}
         <div className="lg:col-span-5 space-y-6">
           <Card variant="flat" padding="lg" className="space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Key className="h-4 w-4 text-t-warn" />
-                <h3 className="text-base font-bold text-t-text">
-                  Dấu vân tay Khóa Công khai PGP
+              <div className="flex items-center gap-2 min-w-0">
+                <Key className="h-4 w-4 text-t-warn shrink-0" />
+                <h3 className="text-base font-bold text-t-text truncate">
+                  Dấu vân tay Khóa Công khai Ed25519
                 </h3>
               </div>
               <span className="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-t-surface-2 text-t-text-3 border border-t-border whitespace-nowrap shrink-0">
-                PGP RSA-4096
+                Ed25519 / SHA-256
               </span>
             </div>
 
             <p className="text-xs text-t-text-3 leading-relaxed">
-              Dùng để ký xác thực đồ án Capstone, đối chiếu mã băm SHA-256 và mã hóa báo cáo thẩm định kỹ thuật:
+              Dùng để ký xác thực đồ án Capstone, đối chiếu mã băm SHA-256 và xác minh báo cáo thẩm định kỹ thuật:
             </p>
 
-            <div className="rounded-xl bg-[#0d1119] p-3.5 font-mono-tech text-[11px] text-emerald-400 break-all border border-t-border">
-              {PGP_FINGERPRINT}
+            <div className="rounded-xl bg-t-terminal-bg p-3.5 font-mono-tech text-[11px] text-t-ok break-all border border-t-border">
+              {ED25519_FINGERPRINT}
             </div>
 
             <div className="flex flex-col sm:flex-row gap-2">
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => handleCopy("fingerprint", PGP_FINGERPRINT)}
+                onClick={() => handleCopy("fingerprint", ED25519_FINGERPRINT)}
                 leftIcon={
                   copiedKey === "fingerprint" ? (
                     <Check className="h-3.5 w-3.5 text-t-ok" />
@@ -448,17 +442,17 @@ FgIDAQIeAQIXgAAKCRCOKXpNIgkRvK9XD/9A1X7z8K2pM5nQ9vR3wT6yB4cJ8fL1
                 }
                 className="flex-1 justify-center"
               >
-                {copiedKey === "fingerprint" ? "Đã chép Fingerprint" : "Sao chép Fingerprint"}
+                {copiedKey === "fingerprint" ? "Đã chép dấu vân tay" : "Sao chép dấu vân tay"}
               </Button>
 
               <button
                 type="button"
                 onClick={() => setShowPublicKeyBlock((prev) => !prev)}
                 aria-expanded={showPublicKeyBlock}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-t-bg dark:bg-t-surface-2 border border-t-border text-xs font-medium text-t-text hover:border-t-accent-hover transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-t-bg dark:bg-t-surface-2 border border-t-border text-xs font-medium text-t-text hover:border-t-accent-hover transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-t-accent"
               >
                 <FileKey2 className="h-3.5 w-3.5 text-t-accent" />
-                <span>{showPublicKeyBlock ? "Ẩn khóa PGP" : "Xem khóa PGP"}</span>
+                <span>{showPublicKeyBlock ? "Ẩn khóa Ed25519" : "Xem khóa Ed25519"}</span>
                 {showPublicKeyBlock ? (
                   <ChevronUp className="h-3.5 w-3.5" />
                 ) : (
@@ -471,14 +465,14 @@ FgIDAQIeAQIXgAAKCRCOKXpNIgkRvK9XD/9A1X7z8K2pM5nQ9vR3wT6yB4cJ8fL1
               <div className="space-y-2 pt-1">
                 <div className="flex items-center justify-between">
                   <span className="font-mono-tech text-[10px] uppercase tracking-wider text-t-text-3">
-                    Khối khóa công khai ASCII-Armored
+                    Khối khóa công khai Ed25519 / SHA-256
                   </span>
                   <button
                     type="button"
-                    onClick={() => handleCopy("pgpBlock", pgpPublicKeyBlock)}
+                    onClick={() => handleCopy("publicKeyBlock", ed25519PublicKeyBlock)}
                     className="inline-flex items-center gap-1 text-[11px] font-medium text-t-accent hover:underline cursor-pointer"
                   >
-                    {copiedKey === "pgpBlock" ? (
+                    {copiedKey === "publicKeyBlock" ? (
                       <>
                         <Check className="h-3 w-3 text-t-ok" />
                         <span>Đã sao chép khối khóa</span>
@@ -491,9 +485,9 @@ FgIDAQIeAQIXgAAKCRCOKXpNIgkRvK9XD/9A1X7z8K2pM5nQ9vR3wT6yB4cJ8fL1
                     )}
                   </button>
                 </div>
-                <div className="rounded-xl bg-[#0d1119] border border-t-border p-3">
-                  <pre className="m-0 font-mono-tech text-[10px] leading-relaxed text-slate-200 overflow-x-auto whitespace-pre">
-                    {pgpPublicKeyBlock}
+                <div className="rounded-xl bg-t-terminal-bg border border-t-border p-3">
+                  <pre className="m-0 font-mono-tech text-[10px] leading-relaxed text-t-terminal-text overflow-x-auto whitespace-pre">
+                    {ed25519PublicKeyBlock}
                   </pre>
                 </div>
               </div>
@@ -529,7 +523,7 @@ FgIDAQIeAQIXgAAKCRCOKXpNIgkRvK9XD/9A1X7z8K2pM5nQ9vR3wT6yB4cJ8fL1
             <p className="text-xs text-t-text-3 leading-relaxed">
               {settingsPrefs.mfaEnabled
                 ? "Tài khoản đang được bảo vệ bằng cơ chế xác thực đa yếu tố 2FA / WebAuthn. Phiên truy cập tự động luân chuyển mã làm mới theo chu kỳ bảo mật."
-                : "Khuyến nghị kích hoạt xác thực hai yếu tố 2FA / WebAuthn trong phần Cài đặt để bảo vệ khóa PGP và phiên thực hành Sandbox."}
+                : "Khuyến nghị kích hoạt xác thực hai yếu tố 2FA / WebAuthn trong phần Cài đặt để bảo vệ khóa Ed25519 / SHA-256 và phiên thực hành Sandbox."}
             </p>
 
             <div className="pt-1 flex items-center justify-between gap-2 flex-wrap">

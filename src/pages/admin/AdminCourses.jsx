@@ -11,10 +11,12 @@ import {
   BookOpen,
   FileCheck2,
   Trash2,
+  AlertTriangle,
 } from "lucide-react"
 import AdminHeader from "./components/AdminHeader"
 import { Card, Badge, Button } from "../../components/common"
 import courseService from "../../services/courseService"
+import certificationService from "../../services/certificationService"
 import api, { parseApiError } from "../../services/api"
 import useNotificationStore from "../../stores/useNotificationStore"
 
@@ -158,6 +160,8 @@ export function AdminCourses() {
 
   // Hàng đợi thẩm định Đồ án Capstone (NIST Rubric Review)
   const [capstoneQueue, setCapstoneQueue] = useState([])
+  const [loadingCapstones, setLoadingCapstones] = useState(true)
+  const [capstoneError, setCapstoneError] = useState("")
   const [capstoneSearch, setCapstoneSearch] = useState("")
   const [capstoneStatusFilter, setCapstoneStatusFilter] = useState("all")
   const [activeSubmission, setActiveSubmission] = useState(null)
@@ -198,6 +202,23 @@ export function AdminCourses() {
     }
   }, [fetchCoursesCatalog])
 
+  const loadCapstones = useCallback(async () => {
+    setLoadingCapstones(true)
+    setCapstoneError("")
+    try {
+      const data = await certificationService.getCapstoneSubmissions()
+      const items = Array.isArray(data) ? data : data?.content || []
+      setCapstoneQueue(items)
+    } catch (err) {
+      setCapstoneQueue([])
+      setCapstoneError(
+        parseApiError(err, "Không thể tải danh sách hồ sơ Capstone từ máy chủ.")
+      )
+    } finally {
+      setLoadingCapstones(false)
+    }
+  }, [])
+
   useEffect(() => {
     let ignore = false
     async function initCourses() {
@@ -216,7 +237,27 @@ export function AdminCourses() {
         if (!ignore) setLoading(false)
       }
     }
+    async function initCapstones() {
+      try {
+        const data = await certificationService.getCapstoneSubmissions()
+        if (!ignore) {
+          const items = Array.isArray(data) ? data : data?.content || []
+          setCapstoneQueue(items)
+          setCapstoneError("")
+        }
+      } catch (err) {
+        if (!ignore) {
+          setCapstoneQueue([])
+          setCapstoneError(
+            parseApiError(err, "Không thể tải danh sách hồ sơ Capstone từ máy chủ.")
+          )
+        }
+      } finally {
+        if (!ignore) setLoadingCapstones(false)
+      }
+    }
     initCourses()
+    initCapstones()
     return () => {
       ignore = true
     }
@@ -814,21 +855,48 @@ export function AdminCourses() {
                 />
               </div>
 
-              <select
-                id="capstone-status-filter"
-                name="capstoneStatusFilter"
-                aria-label="Lọc hồ sơ Capstone theo trạng thái"
-                value={capstoneStatusFilter}
-                onChange={(e) => setCapstoneStatusFilter(e.target.value)}
-                className="px-3 py-2 rounded-xl text-xs bg-t-surface-2 border border-t-border text-t-text focus:outline-none focus:border-t-accent cursor-pointer"
-              >
-                <option value="all">Tất cả trạng thái</option>
-                <option value="SUBMITTED">Chờ thẩm định</option>
-                <option value="PASSED">Đạt chuẩn NIST</option>
-                <option value="REJECTED">Cần bổ sung</option>
-              </select>
+              <div className="flex items-center gap-2 flex-wrap">
+                <select
+                  id="capstone-status-filter"
+                  name="capstoneStatusFilter"
+                  aria-label="Lọc hồ sơ Capstone theo trạng thái"
+                  value={capstoneStatusFilter}
+                  onChange={(e) => setCapstoneStatusFilter(e.target.value)}
+                  className="px-3 py-2 rounded-xl text-xs bg-t-surface-2 border border-t-border text-t-text focus:outline-none focus:border-t-accent cursor-pointer"
+                >
+                  <option value="all">Tất cả trạng thái</option>
+                  <option value="SUBMITTED">Chờ thẩm định</option>
+                  <option value="PASSED">Đạt chuẩn NIST</option>
+                  <option value="REJECTED">Cần bổ sung</option>
+                </select>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={loadCapstones}
+                  disabled={loadingCapstones}
+                  leftIcon={
+                    <RefreshCw
+                      className={`h-3.5 w-3.5 ${loadingCapstones ? "animate-spin" : ""}`}
+                    />
+                  }
+                >
+                  Làm mới
+                </Button>
+              </div>
             </div>
           </Card>
+
+          {capstoneError && (
+            <div className="rounded-xl bg-t-crit-bg border border-t-crit/25 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-t-crit">
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4 shrink-0" />
+                <span>{capstoneError}</span>
+              </div>
+              <Button variant="outline" size="sm" onClick={loadCapstones}>
+                Thử lại
+              </Button>
+            </div>
+          )}
 
           {/* Bảng hàng đợi thẩm định Đồ án Capstone */}
           <Card variant="flat" padding="none" className="bg-t-surface border-t-border">
@@ -845,7 +913,18 @@ export function AdminCourses() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-t-border">
-                  {filteredCapstones.map((sub) => {
+                  {loadingCapstones ? (
+                    Array.from({ length: 4 }).map((_, idx) => (
+                      <tr key={idx}>
+                        <td className="py-4 px-4"><div className="h-4 w-32 rounded bg-t-surface-2" /></td>
+                        <td className="py-4 px-4"><div className="h-4 w-44 rounded bg-t-surface-2" /></td>
+                        <td className="py-4 px-4"><div className="h-4 w-24 rounded bg-t-surface-2" /></td>
+                        <td className="py-4 px-4"><div className="h-4 w-20 rounded bg-t-surface-2" /></td>
+                        <td className="py-4 px-4"><div className="h-5 w-24 rounded bg-t-surface-2" /></td>
+                        <td className="py-4 px-4"><div className="h-7 w-28 ml-auto rounded bg-t-surface-2" /></td>
+                      </tr>
+                    ))
+                  ) : filteredCapstones.map((sub) => {
                     const meta = getCapstoneStatusMeta(sub.status)
                     return (
                       <tr
@@ -919,10 +998,14 @@ export function AdminCourses() {
                       </tr>
                     )
                   })}
-                  {filteredCapstones.length === 0 && (
+                  {!loadingCapstones && filteredCapstones.length === 0 && (
                     <tr>
                       <td colSpan={6} className="py-10 text-center text-t-text-3">
-                        Không có hồ sơ Capstone nào khớp với bộ lọc hiện tại.
+                        {capstoneError
+                          ? "Không thể hiển thị danh sách do lỗi kết nối máy chủ."
+                          : capstoneQueue.length === 0
+                          ? "Hiện chưa có hồ sơ đồ án Capstone nào được nộp lên hệ thống."
+                          : "Không có hồ sơ Capstone nào khớp với bộ lọc hiện tại."}
                       </td>
                     </tr>
                   )}

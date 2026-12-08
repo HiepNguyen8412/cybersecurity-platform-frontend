@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useContext } from "react"
+import { useState, useEffect, useMemo, useContext, useCallback } from "react"
 import {
   Clock,
   Server,
@@ -8,6 +8,8 @@ import {
   Trophy,
   RotateCcw,
   Users,
+  AlertTriangle,
+  RefreshCw,
 } from "lucide-react"
 import { CountUp } from "../../components/common"
 import { LabFilterBar } from "./components/LabFilterBar"
@@ -18,136 +20,56 @@ import useNotificationStore from "../../stores/useNotificationStore"
 import challengeService from "../../services/challengeService"
 import AuthContext from "../../context/AuthContext"
 
-const LAB_DATA = [
-  {
-    id: "lab-01",
-    category: "web",
-    title: "SQL Injection: Evasion Filter & Tham Số Hóa Truy Vấn",
-    difficulty: "Intermediate",
-    duration: "35 phút",
-    durationMinutes: 35,
+const CATEGORY_DEFAULTS = {
+  web: {
     mitre: "T1190",
-    points: 450,
-    tags: ["CWE-89", "OWASP A03", "Prepared Statements"],
-    description:
-      "Vượt bộ lọc từ khóa bằng mã hóa hex và comment nội tuyến, sau đó triển khai Prepared Statements để vá triệt để lỗ hổng trên cơ sở dữ liệu thật.",
-    targetIp: "10.10.14.89",
-    targetPort: "8080",
-    flag: "FLAG{SQLi_P4TCH3D_V2}",
-  },
-  {
-    id: "lab-02",
-    category: "web",
-    title: "Tấn Công XSS DOM-Based & Bypass Chính Sách CSP",
-    difficulty: "Novice",
-    duration: "25 phút",
-    durationMinutes: 25,
-    mitre: "T1059.007",
-    points: 300,
-    tags: ["CWE-79", "DOM XSS", "Content Security Policy"],
-    description:
-      "Kiểm toán điểm sink phản chiếu dữ liệu phía trình khách, xây dựng payload vượt bộ lọc và cấu hình header CSP strict-dynamic an toàn.",
-    targetIp: "10.10.14.92",
-    targetPort: "3000",
-    flag: "FLAG{XSS_DOM_BYP4SS}",
-  },
-  {
-    id: "lab-03",
-    category: "web",
-    title: "Thao Túng JWT Token & Tấn Công Nhầm Lẫn Thuật Toán",
-    difficulty: "Advanced",
-    duration: "45 phút",
-    durationMinutes: 45,
-    mitre: "T1556",
-    points: 600,
-    tags: ["CWE-347", "JWT", "RSA-to-HMAC"],
-    description:
-      "Khai thác lỗi nhầm lẫn thuật toán RSA bất đối xứng sang HMAC đối xứng trong REST API để giả mạo token quản trị viên hệ thống.",
-    targetIp: "10.10.14.95",
-    targetPort: "5000",
-    flag: "FLAG{JWT_HM4C_F0RG3D}",
-  },
-  {
-    id: "lab-04",
-    category: "soc",
-    title: "Ứng Cứu Sự Cố: Điều Tra Pháp Chứng Bộ Nhớ Với Volatility",
-    difficulty: "Intermediate",
-    duration: "50 phút",
-    durationMinutes: 50,
-    mitre: "T1055",
-    points: 500,
-    tags: ["Dump RAM", "Volatility 3", "DLL Injection"],
-    description:
-      "Phân tích tệp dump RAM để truy tìm DLL độc hại tiêm vào tiến trình hệ thống, tách cây tiến trình ẩn và cô lập kênh beacon C2.",
-    targetIp: "10.10.14.101",
-    targetPort: "22",
-    flag: "FLAG{V0L4T1L1TY_M3M_C2}",
-  },
-  {
-    id: "lab-05",
-    category: "soc",
-    title: "Xây Dựng Quy Tắc Suricata & Nhận Diện Lưu Lượng C2",
-    difficulty: "Novice",
+    tags: ["OWASP Top 10", "Web Security"],
     duration: "30 phút",
     durationMinutes: 30,
+    targetIp: "10.10.14.89",
+    targetPort: "8080",
+  },
+  soc: {
     mitre: "T1071",
-    points: 350,
-    tags: ["IDS/IPS", "Pháp chứng PCAP", "Suricata"],
-    description:
-      "Viết quy tắc chữ ký phát hiện lưu lượng outbound bất thường và kênh truyền dữ liệu ngầm DNS Tunneling trong tệp bắt gói tin PCAP.",
-    targetIp: "10.10.14.105",
-    targetPort: "443",
-    flag: "FLAG{SURIC4T4_C2_RUL3}",
-  },
-  {
-    id: "lab-06",
-    category: "network",
-    title: "Phân Tích Gói Tin Mạng & Phòng Thủ Tấn Công Đầu Độc ARP",
-    difficulty: "Intermediate",
-    duration: "40 phút",
-    durationMinutes: 40,
-    mitre: "T1557.002",
-    points: 400,
-    tags: ["Wireshark", "ARP Spoofing", "Dynamic ARP Inspection"],
-    description:
-      "Phân tích lưu lượng mạng LAN chuyển mạch, phát hiện gói ARP Reply giả mạo và cấu hình cơ chế DAI trên Switch để ngăn chặn MITM.",
-    targetIp: "10.10.14.110",
-    targetPort: "80",
-    flag: "FLAG{4RP_SP00F_D3T3CT}",
-  },
-  {
-    id: "lab-07",
-    category: "cloud",
-    title: "Leo Thang Đặc Quyền AWS IAM & Khai Thác Cloud Metadata",
-    difficulty: "Advanced",
-    duration: "55 phút",
-    durationMinutes: 55,
-    mitre: "T1078.004",
-    points: 650,
-    tags: ["AWS STS", "IMDSv2", "Kiểm toán IAM"],
-    description:
-      "Khai thác lỗ hổng SSRF trên máy ảo EC2 để thu hoạch chứng chỉ phiên tạm thời từ IMDS và kiểm toán chính sách leo thang quyền IAM.",
-    targetIp: "10.10.14.120",
-    targetPort: "8000",
-    flag: "FLAG{CL0UD_IAM_PR1V3SC}",
-  },
-  {
-    id: "lab-08",
-    category: "network",
-    title: "Bắt Tay TLS 1.3 & Kiểm Toán Bộ Thuật Toán Mật Mã",
-    difficulty: "Intermediate",
+    tags: ["SOC", "DFIR"],
     duration: "35 phút",
     durationMinutes: 35,
-    mitre: "T1573",
-    points: 450,
-    tags: ["RFC 8446", "TLS 1.3", "OpenSSL"],
-    description:
-      "Kiểm tra tính năng Hoàn hảo Bảo mật Chuyển tiếp (PFS) của cipher suite, phân tích extension ServerHello và loại bỏ hạ cấp giao thức cũ.",
-    targetIp: "10.10.14.125",
+    targetIp: "10.10.14.101",
     targetPort: "443",
-    flag: "FLAG{TLS_13_F0RW4RD_S3C}",
   },
-]
+  network: {
+    mitre: "T1557",
+    tags: ["Network Security", "PCAP"],
+    duration: "35 phút",
+    durationMinutes: 35,
+    targetIp: "10.10.14.110",
+    targetPort: "80",
+  },
+  cloud: {
+    mitre: "T1078.004",
+    tags: ["Cloud Security", "IAM"],
+    duration: "45 phút",
+    durationMinutes: 45,
+    targetIp: "10.10.14.120",
+    targetPort: "8000",
+  },
+  crypto: {
+    mitre: "T1600",
+    tags: ["Cryptography", "CTF"],
+    duration: "35 phút",
+    durationMinutes: 35,
+    targetIp: "10.10.14.22",
+    targetPort: "443",
+  },
+  pwn: {
+    mitre: "T1203",
+    tags: ["Binary Exploitation", "CTF"],
+    duration: "45 phút",
+    durationMinutes: 45,
+    targetIp: "10.10.14.31",
+    targetPort: "9001",
+  },
+}
 
 const BACKEND_SLUG_META = {
   "classic-sql-injection": {
@@ -217,39 +139,25 @@ function normalizeDifficulty(raw) {
   return "Intermediate"
 }
 
-function mapChallengeToLab(ch, idx) {
-  const matched = LAB_DATA.find(
-    (item) => item.id === ch.slug || item.title?.toLowerCase() === ch.title?.toLowerCase()
-  )
-  if (matched) {
-    return {
-      ...matched,
-      backendId: ch.id,
-      points: ch.points || matched.points,
-      solvesCount: typeof ch.solvesCount === "number" ? ch.solvesCount : undefined,
-      solved: Boolean(ch.solved),
-      hintsCount: typeof ch.hintsCount === "number" ? ch.hintsCount : undefined,
-    }
-  }
-
+function mapChallengeToLab(ch) {
   const slugMeta = BACKEND_SLUG_META[ch.slug]
-  const fallback = LAB_DATA[idx % LAB_DATA.length]
-  const category = String(ch.category || fallback.category).toLowerCase()
+  const category = String(ch.category || "web").toLowerCase()
+  const defaults = CATEGORY_DEFAULTS[category] || CATEGORY_DEFAULTS.web
 
   return {
     id: ch.slug || `lab-${ch.id}`,
     backendId: ch.id,
-    title: ch.title || fallback.title,
+    title: ch.title || `Thử thách #${ch.id}`,
     category,
     difficulty: normalizeDifficulty(ch.difficulty),
-    duration: slugMeta?.duration || fallback.duration,
-    durationMinutes: slugMeta?.durationMinutes || fallback.durationMinutes,
-    mitre: slugMeta?.mitre || fallback.mitre,
+    duration: slugMeta?.duration || defaults.duration,
+    durationMinutes: slugMeta?.durationMinutes || defaults.durationMinutes,
+    mitre: slugMeta?.mitre || defaults.mitre,
     points: ch.points || 400,
-    tags: slugMeta?.tags || [category.toUpperCase(), "CTF"],
-    description: ch.description || fallback.description,
-    targetIp: slugMeta?.targetIp || fallback.targetIp,
-    targetPort: slugMeta?.targetPort || fallback.targetPort,
+    tags: slugMeta?.tags || defaults.tags,
+    description: ch.description || "Thử thách thực hành bảo mật trên hạ tầng CyberPath.",
+    targetIp: slugMeta?.targetIp || defaults.targetIp,
+    targetPort: slugMeta?.targetPort || defaults.targetPort,
     solvesCount: typeof ch.solvesCount === "number" ? ch.solvesCount : undefined,
     solved: Boolean(ch.solved),
     hintsCount: typeof ch.hintsCount === "number" ? ch.hintsCount : undefined,
@@ -257,14 +165,17 @@ function mapChallengeToLab(ch, idx) {
 }
 
 export function Labs() {
-  const [labs, setLabs] = useState(LAB_DATA)
-  const [dataMode, setDataMode] = useState("curated") // "curated" | "live"
+  const [labs, setLabs] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState("")
+  const [dataMode, setDataMode] = useState("loading") // "loading" | "live" | "empty" | "error"
   const [activeView, setActiveView] = useState("catalog") // "catalog" | "leaderboard"
   const [selectedCategory, setSelectedCategory] = useState("all")
   const [selectedDifficulty, setSelectedDifficulty] = useState("all")
   const [searchQuery, setSearchQuery] = useState("")
 
   const authCtx = useContext(AuthContext)
+  const isAuthenticated = Boolean(authCtx?.isAuthenticated)
   const currentUsername = authCtx?.user?.username || ""
 
   const {
@@ -276,49 +187,78 @@ export function Labs() {
     userPoints,
     setLabCatalog,
     syncSolvedLabs,
+    setUserPoints,
+    resetLabProgress,
   } = useLabStore()
   const { info } = useNotificationStore()
 
-  useEffect(() => {
-    setLabCatalog(LAB_DATA)
-  }, [setLabCatalog])
-
-  useEffect(() => {
-    let isMounted = true
-
-    async function loadChallenges() {
-      try {
-        const res = await challengeService.getChallenges()
-        if (!isMounted || !res?.success || !res.data) return
-
-        const rawItems = Array.isArray(res.data)
-          ? res.data
-          : Array.isArray(res.data.content)
-          ? res.data.content
-          : []
-
-        if (rawItems.length === 0) return
-
-        const liveLabs = rawItems.map(mapChallengeToLab)
-        setLabs(liveLabs)
-        setDataMode("live")
-        setLabCatalog(liveLabs)
-
-        const serverSolvedIds = liveLabs.filter((item) => item.solved).map((item) => item.id)
-        if (serverSolvedIds.length > 0) {
-          syncSolvedLabs(serverSolvedIds)
-        }
-      } catch (err) {
-        console.warn("Không thể tải danh mục thử thách từ máy chủ:", err)
+  const loadChallenges = useCallback(async () => {
+    setIsLoading(true)
+    setLoadError("")
+    try {
+      const res = await challengeService.getChallenges()
+      if (!res?.success) {
+        setLabs([])
+        setLabCatalog([])
+        setDataMode("error")
+        setLoadError(
+          res?.error || "Không thể tải danh mục thử thách từ máy chủ. Vui lòng thử lại."
+        )
+        if (!isAuthenticated) resetLabProgress()
+        return
       }
+
+      const rawItems = Array.isArray(res.data)
+        ? res.data
+        : Array.isArray(res.data?.content)
+        ? res.data.content
+        : []
+
+      if (rawItems.length === 0) {
+        setLabs([])
+        setLabCatalog([])
+        setDataMode("empty")
+        if (!isAuthenticated) resetLabProgress()
+        return
+      }
+
+      const liveLabs = rawItems.map(mapChallengeToLab)
+      setLabs(liveLabs)
+      setDataMode("live")
+      setLabCatalog(liveLabs)
+
+      if (isAuthenticated) {
+        const solvedLabs = liveLabs.filter((item) => item.solved)
+        if (solvedLabs.length > 0) {
+          syncSolvedLabs(solvedLabs.map((item) => item.id))
+          setUserPoints(
+            solvedLabs.reduce((sum, item) => sum + (Number(item.points) || 0), 0)
+          )
+        }
+      } else {
+        resetLabProgress()
+      }
+    } catch {
+      setLabs([])
+      setLabCatalog([])
+      setDataMode("error")
+      setLoadError("Không thể kết nối tới máy chủ để tải danh mục thử thách.")
+      if (!isAuthenticated) resetLabProgress()
+    } finally {
+      setIsLoading(false)
     }
+  }, [isAuthenticated, setLabCatalog, syncSolvedLabs, setUserPoints, resetLabProgress])
 
-    loadChallenges()
-
+  useEffect(() => {
+    let active = true
+    const run = async () => {
+      if (active) await loadChallenges()
+    }
+    run()
     return () => {
-      isMounted = false
+      active = false
     }
-  }, [setLabCatalog, syncSolvedLabs])
+  }, [loadChallenges])
 
   const categoriesWithCounts = useMemo(() => {
     const knownIds = new Set(CATEGORY_CATALOG.map((c) => c.id))
@@ -477,11 +417,28 @@ export function Labs() {
           </button>
         </div>
 
-        <div className="text-xs font-mono-tech text-t-text-3">
-          Nguồn danh mục:{" "}
-          <span className="font-medium text-t-text">
-            {dataMode === "live" ? "Máy chủ CyberPath API" : "Bộ thí nghiệm chuẩn hóa"}
+        <div className="text-xs font-mono-tech text-t-text-3 flex items-center gap-2">
+          <span>
+            Nguồn danh mục:{" "}
+            <span className="font-medium text-t-text">
+              {dataMode === "live"
+                ? "Máy chủ CyberPath API"
+                : dataMode === "error"
+                ? "Lỗi kết nối máy chủ"
+                : dataMode === "empty"
+                ? "Máy chủ chưa có thử thách"
+                : "Đang đồng bộ..."}
+            </span>
           </span>
+          <button
+            type="button"
+            onClick={loadChallenges}
+            disabled={isLoading}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-t-surface border border-t-border hover:border-t-accent text-t-text transition-colors cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3 h-3 ${isLoading ? "animate-spin" : ""}`} />
+            <span>Làm mới</span>
+          </button>
         </div>
       </div>
 
@@ -507,7 +464,61 @@ export function Labs() {
             difficulties={DIFFICULTIES}
           />
 
-          {filteredLabs.length === 0 ? (
+          {isLoading ? (
+            <div
+              aria-busy="true"
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
+            >
+              {Array.from({ length: 6 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="p-6 rounded-xl bg-t-surface border border-t-border space-y-4 animate-pulse"
+                >
+                  <div className="h-5 w-1/3 rounded bg-t-surface-2" />
+                  <div className="h-6 w-3/4 rounded bg-t-surface-2" />
+                  <div className="h-14 w-full rounded bg-t-surface-2" />
+                  <div className="h-20 w-full rounded bg-t-surface-2" />
+                </div>
+              ))}
+            </div>
+          ) : dataMode === "error" ? (
+            <div className="p-10 rounded-xl bg-t-crit-bg border border-t-crit/25 text-center space-y-3">
+              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-t-surface border border-t-crit/30 text-t-crit">
+                <AlertTriangle className="h-5 w-5" />
+              </div>
+              <p className="font-serif-editorial text-xl font-semibold text-t-text">
+                Không thể tải danh mục Phòng Thí Nghiệm
+              </p>
+              <p className="text-sm text-t-text-3 max-w-md mx-auto">
+                {loadError}
+              </p>
+              <button
+                type="button"
+                onClick={loadChallenges}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-t-accent hover:bg-t-accent-hover text-white transition-colors cursor-pointer"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Thử lại</span>
+              </button>
+            </div>
+          ) : dataMode === "empty" ? (
+            <div className="p-10 rounded-xl bg-t-surface border border-t-border text-center space-y-3">
+              <p className="font-serif-editorial text-xl font-semibold text-t-text">
+                Chưa có bài thí nghiệm CTF nào trên máy chủ
+              </p>
+              <p className="text-sm text-t-text-3 max-w-md mx-auto">
+                Máy chủ hiện chưa công bố thử thách nào trong danh mục. Vui lòng kiểm tra lại sau hoặc tải lại danh sách.
+              </p>
+              <button
+                type="button"
+                onClick={loadChallenges}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-t-surface-2 hover:bg-t-hover text-t-text border border-t-border transition-colors cursor-pointer"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Làm mới danh mục</span>
+              </button>
+            </div>
+          ) : filteredLabs.length === 0 ? (
             <div className="p-10 rounded-xl bg-t-surface border border-t-border text-center space-y-3">
               <p className="font-serif-editorial text-xl font-semibold text-t-text">
                 Không tìm thấy bài thí nghiệm phù hợp
@@ -618,8 +629,8 @@ export function Labs() {
                         onClick={() => handleLaunchLab(lab)}
                         className={`px-3.5 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
                           isCurrentActive
-                            ? "bg-t-accent hover:bg-t-accent-hover text-white"
-                            : "bg-[#0d1119] hover:bg-t-accent-hover dark:bg-t-surface-2 text-white border border-transparent dark:border-t-border"
+                            ? "bg-t-accent hover:bg-t-accent-hover text-t-on-accent"
+                            : "bg-t-surface-2 hover:bg-t-hover text-t-text border border-t-border hover:border-t-accent"
                         }`}
                       >
                         <Terminal className="h-3.5 w-3.5" />

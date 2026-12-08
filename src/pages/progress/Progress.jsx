@@ -620,7 +620,7 @@ export function Progress() {
                       />
                     </div>
 
-                    <div className="flex items-center justify-between text-[11px] text-t-text-3 font-mono-tech">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-t-text-3 font-mono-tech">
                       <span>
                         Lab hoàn thành: {domain.labsDone}/{domain.totalLabs}
                         {domain.lessonsTotal > 0
@@ -664,14 +664,14 @@ export function Progress() {
                 {activityDays.map((d) => {
                   const bgClass =
                     d.level === 0
-                      ? "bg-t-surface-2 text-t-text-3"
+                      ? "bg-t-surface-2 text-t-text-3 border border-t-border/60"
                       : d.level === 1
-                      ? "bg-t-accent-bg text-t-accent-hover dark:text-t-accent"
+                      ? "bg-t-accent-bg text-t-accent border border-t-accent/25"
                       : d.level === 2
-                      ? "bg-t-accent dark:bg-t-accent/80 text-t-text"
+                      ? "bg-t-accent dark:bg-t-accent-hover/85 text-white"
                       : d.level === 3
-                      ? "bg-t-accent text-white"
-                      : "bg-t-accent-hover dark:bg-t-accent text-white"
+                      ? "bg-t-accent-hover text-white"
+                      : "bg-t-accent-hover text-white ring-2 ring-t-accent/35"
 
                   return (
                     <div
@@ -688,11 +688,11 @@ export function Progress() {
               <div className="flex items-center justify-between text-[11px] text-t-text-3 pt-1 font-mono-tech">
                 <span>Ít hoạt động</span>
                 <div className="flex items-center gap-1.5">
-                  <div className="h-3 w-3 rounded bg-t-surface-2" />
-                  <div className="h-3 w-3 rounded bg-t-accent-bg" />
-                  <div className="h-3 w-3 rounded bg-t-accent dark:bg-t-accent/80" />
-                  <div className="h-3 w-3 rounded bg-t-accent" />
-                  <div className="h-3 w-3 rounded bg-t-accent-hover dark:bg-t-accent" />
+                  <div className="h-3 w-3 rounded bg-t-surface-2 border border-t-border/60" />
+                  <div className="h-3 w-3 rounded bg-t-accent-bg border border-t-accent/25" />
+                  <div className="h-3 w-3 rounded bg-t-accent dark:bg-t-accent-hover/85" />
+                  <div className="h-3 w-3 rounded bg-t-accent-hover" />
+                  <div className="h-3 w-3 rounded bg-t-accent-hover ring-1 ring-t-accent/50" />
                 </div>
                 <span>Cường độ cao</span>
               </div>
@@ -740,7 +740,7 @@ export function Progress() {
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between text-[11px] text-t-text-3 font-mono-tech">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-t-text-3 font-mono-tech">
                       <span className="px-1.5 py-0.5 rounded bg-t-surface border border-t-border text-t-text-3">
                         {flag.cve}
                       </span>

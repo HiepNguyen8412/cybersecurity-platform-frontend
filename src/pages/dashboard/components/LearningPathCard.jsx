@@ -49,7 +49,7 @@ export function LearningPathCard({ paths = [], className = "" }) {
           <div
             role="tablist"
             aria-label="Danh sách lộ trình đào tạo"
-            className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar"
+            className="flex flex-wrap items-center gap-1.5"
           >
             {paths.map((p) => {
               const isSelected = p.id === activePath.id
@@ -94,7 +94,7 @@ export function LearningPathCard({ paths = [], className = "" }) {
         <div className="rounded-xl border border-t-border bg-t-bg dark:bg-t-surface-2 p-4 space-y-3.5">
           {/* Tên lộ trình & % hoàn thành */}
           <div className="flex items-start justify-between gap-3">
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="font-serif-editorial text-lg font-medium text-t-text tracking-tight">
                   {activePath.title}
@@ -132,7 +132,7 @@ export function LearningPathCard({ paths = [], className = "" }) {
               variant="primary"
               size="md"
               label={`Tiến độ lộ trình ${activePath.title || ""}`}
-              className="[&_[role=progressbar]]:bg-t-surface-2 dark:[&_[role=progressbar]]:bg-white/[0.08] [&>div:first-child]:sr-only"
+              className="[&_[role=progressbar]]:bg-t-surface-2 dark:[&_[role=progressbar]]:bg-t-border-strong [&>div:first-child]:sr-only"
             />
 
             <div className="flex items-center justify-between gap-2 text-xs text-t-text-3 font-medium flex-wrap">
@@ -146,16 +146,16 @@ export function LearningPathCard({ paths = [], className = "" }) {
           </div>
 
           {/* Thông số cấu trúc lộ trình */}
-          <div className="grid grid-cols-3 gap-2 pt-2.5 border-t border-t-border text-center sm:text-left font-mono-tech">
-            <div className="flex items-center sm:justify-start justify-center gap-1.5 text-xs text-t-text-3">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2.5 border-t border-t-border font-mono-tech">
+            <div className="flex items-center gap-1.5 text-xs text-t-text-3">
               <Layers className="h-3.5 w-3.5 text-t-text-3 shrink-0" aria-hidden="true" />
               <span>{activePath.modulesCount || 12} học phần</span>
             </div>
-            <div className="flex items-center sm:justify-start justify-center gap-1.5 text-xs text-t-text-3">
+            <div className="flex items-center gap-1.5 text-xs text-t-text-3">
               <FlaskConical className="h-3.5 w-3.5 text-t-text-3 shrink-0" aria-hidden="true" />
               <span>{activePath.labsCount || 20} phòng Lab</span>
             </div>
-            <div className="flex items-center sm:justify-start justify-center gap-1.5 text-xs text-t-text-3">
+            <div className="flex items-center gap-1.5 text-xs text-t-text-3">
               <Clock className="h-3.5 w-3.5 text-t-text-3 shrink-0" aria-hidden="true" />
               <span>{activePath.estimatedHours || "18 giờ"}</span>
             </div>
@@ -167,7 +167,7 @@ export function LearningPathCard({ paths = [], className = "" }) {
               <p className="text-[11px] font-semibold font-mono-tech text-t-text-3 uppercase tracking-wider mb-2">
                 Các chặng trong lộ trình
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                 {activePath.stages.map((stage) => {
                   const isDone = stage.status === "completed"
                   const isCurrent = stage.status === "in-progress"

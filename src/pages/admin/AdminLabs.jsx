@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import {
   Plus,
   Search,
@@ -8,6 +8,8 @@ import {
   X,
   Save,
   RefreshCw,
+  AlertCircle,
+  FlaskConical,
 } from "lucide-react"
 import AdminHeader from "./components/AdminHeader"
 import { Card, Button } from "../../components/common"
@@ -88,7 +90,7 @@ const mapBackendChallenge = (ch) => ({
   containerImage: `cyberpath/ctf-${ch.slug || ch.id}:latest`,
   memoryLimit: "512 MB",
   cpuLimit: "0.5 vCPU",
-  flagSecret: "FLAG{BẢO_MẬT_TRONG_CSDL}",
+  flagSecret: "",
   description: ch.description || "Bài thực hành nghiệm thu cờ CTF trên hạ tầng Sandbox cô lập.",
   status: "published",
   instancesActive: ch.solvesCount || 0,
@@ -102,7 +104,7 @@ const EMPTY_LAB_FORM = {
   containerImage: "cyberpath/defense-lab:latest",
   memoryLimit: "512 MB",
   cpuLimit: "0.5 vCPU",
-  flagSecret: "FLAG{MAU_THU_THACH_CTF}",
+  flagSecret: "",
   description: "",
   status: "published",
 }
@@ -110,6 +112,7 @@ const EMPTY_LAB_FORM = {
 export function AdminLabs() {
   const [labs, setLabs] = useState([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState("")
   const [isLiveCatalog, setIsLiveCatalog] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
   const [trackFilter, setTrackFilter] = useState("all")
@@ -118,30 +121,42 @@ export function AdminLabs() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingLab, setEditingLab] = useState(null)
   const [saving, setSaving] = useState(false)
+  const [modalError, setModalError] = useState("")
   const [formData, setFormData] = useState(EMPTY_LAB_FORM)
+
+  const modalCloseBtnRef = useRef(null)
+  const previousFocusRef = useRef(null)
 
   const fetchChallengesCatalog = useCallback(async () => {
     const res = await challengeService.getChallenges()
     if (res.success && res.data) {
       const items = Array.isArray(res.data) ? res.data : res.data.content || []
-      return { items: items.map(mapBackendChallenge), isLive: true }
+      return { items: items.map(mapBackendChallenge), isLive: true, error: "" }
     }
-    return { items: [], isLive: false, error: res.error }
+    return {
+      items: [],
+      isLive: false,
+      error: res.error || "Không thể tải danh sách phòng Lab từ máy chủ.",
+    }
   }, [])
 
   const loadChallenges = useCallback(async () => {
     setLoading(true)
+    setLoadError("")
     try {
       const { items, isLive, error } = await fetchChallengesCatalog()
       setLabs(items)
       setIsLiveCatalog(isLive)
       if (!isLive && error) {
+        setLoadError(error)
         useNotificationStore.getState().error("Không thể tải danh sách phòng Lab", error)
       }
     } catch (err) {
+      const msg = parseApiError(err, "Không thể tải danh sách phòng Lab từ máy chủ.")
       setLabs([])
       setIsLiveCatalog(false)
-      useNotificationStore.getState().error("Không thể tải danh sách phòng Lab", parseApiError(err))
+      setLoadError(msg)
+      useNotificationStore.getState().error("Không thể tải danh sách phòng Lab", msg)
     } finally {
       setLoading(false)
     }
@@ -150,16 +165,22 @@ export function AdminLabs() {
   useEffect(() => {
     let ignore = false
     async function initChallenges() {
+      setLoading(true)
+      setLoadError("")
       try {
-        const { items, isLive } = await fetchChallengesCatalog()
+        const { items, isLive, error } = await fetchChallengesCatalog()
         if (!ignore) {
           setLabs(items)
           setIsLiveCatalog(isLive)
+          if (!isLive && error) {
+            setLoadError(error)
+          }
         }
-      } catch {
+      } catch (err) {
         if (!ignore) {
           setLabs([])
           setIsLiveCatalog(false)
+          setLoadError(parseApiError(err, "Không thể tải danh sách phòng Lab từ máy chủ."))
         }
       } finally {
         if (!ignore) setLoading(false)
@@ -170,6 +191,37 @@ export function AdminLabs() {
       ignore = true
     }
   }, [fetchChallengesCatalog])
+
+  const handleCloseModal = useCallback(() => {
+    if (saving) return
+    setIsModalOpen(false)
+    setEditingLab(null)
+    setModalError("")
+    setFormData({ ...EMPTY_LAB_FORM })
+  }, [saving])
+
+  useEffect(() => {
+    if (!isModalOpen) return
+    previousFocusRef.current = document.activeElement
+    const timer = window.setTimeout(() => {
+      modalCloseBtnRef.current?.focus()
+    }, 0)
+
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        handleCloseModal()
+      }
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener("keydown", onKeyDown)
+      const prev = previousFocusRef.current
+      if (prev && typeof prev.focus === "function") {
+        prev.focus()
+      }
+    }
+  }, [isModalOpen, handleCloseModal])
 
   const toggleFlagVisibility = (id) => {
     setVisibleFlags((prev) => ({ ...prev, [id]: !prev[id] }))
@@ -187,6 +239,7 @@ export function AdminLabs() {
   })
 
   const handleOpenEdit = (lab) => {
+    setModalError("")
     setEditingLab(lab)
     setFormData({
       title: lab.title || "",
@@ -204,6 +257,7 @@ export function AdminLabs() {
   }
 
   const handleOpenCreate = () => {
+    setModalError("")
     setEditingLab(null)
     setFormData({ ...EMPTY_LAB_FORM })
     setIsModalOpen(true)
@@ -213,15 +267,15 @@ export function AdminLabs() {
     e.preventDefault()
     if (!formData.title.trim() || saving) return
 
+    setModalError("")
     const trackMeta = TRACK_OPTIONS.find((t) => t.label === formData.track) || TRACK_OPTIONS[0]
     const diffMeta = DIFFICULTY_OPTIONS.find((d) => d.label === formData.difficulty) || DIFFICULTY_OPTIONS[1]
     const trimmedFlag = formData.flagSecret.trim()
 
     if (!editingLab && !trimmedFlag) {
-      useNotificationStore.getState().error(
-        "Thiếu cờ nghiệm thu (Flag)",
-        "Vui lòng nhập cờ nghiệm thu (Flag) khi tạo phòng Lab mới."
-      )
+      const msg = "Vui lòng nhập cờ nghiệm thu (Flag) khi tạo phòng Lab mới."
+      setModalError(msg)
+      useNotificationStore.getState().error("Thiếu cờ nghiệm thu (Flag)", msg)
       return
     }
 
@@ -244,6 +298,8 @@ export function AdminLabs() {
           `Cấu hình thử thách "${formData.title}" đã được cập nhật thành công.`
         )
         setIsModalOpen(false)
+        setEditingLab(null)
+        setFormData({ ...EMPTY_LAB_FORM })
       } else {
         await api.post("/challenges", {
           title: formData.title.trim(),
@@ -259,12 +315,13 @@ export function AdminLabs() {
           `Thử thách "${formData.title}" đã sẵn sàng trên hệ thống.`
         )
         setIsModalOpen(false)
+        setEditingLab(null)
+        setFormData({ ...EMPTY_LAB_FORM })
       }
     } catch (err) {
-      useNotificationStore.getState().error(
-        "Không thể lưu phòng Lab",
-        parseApiError(err, "Đã xảy ra lỗi khi lưu cấu hình phòng Lab lên máy chủ.")
-      )
+      const msg = parseApiError(err, "Đã xảy ra lỗi khi lưu cấu hình phòng Lab lên máy chủ.")
+      setModalError(msg)
+      useNotificationStore.getState().error("Không thể lưu phòng Lab", msg)
     } finally {
       setSaving(false)
     }
@@ -275,8 +332,14 @@ export function AdminLabs() {
       <AdminHeader
         title="Quản trị Phòng Lab & Thử thách CTF"
         subtitle="Quản lý ảnh container cô lập, thiết lập cờ nghiệm thu, định mức tài nguyên và trạng thái xuất bản."
-        statusLabel={isLiveCatalog ? "ĐỒNG BỘ DANH MỤC CTF TRỰC TIẾP" : "DANH MỤC MẪU NGOẠI TUYẾN"}
-        statusTone={isLiveCatalog ? "operational" : "sample"}
+        statusLabel={
+          loadError
+            ? "LỖI ĐỒNG BỘ MÁY CHỦ"
+            : isLiveCatalog
+              ? "ĐỒNG BỘ DANH MỤC CTF TRỰC TIẾP"
+              : "DANH MỤC CHƯA ĐỒNG BỘ"
+        }
+        statusTone={loadError ? "degraded" : isLiveCatalog ? "operational" : "sample"}
         actions={
           <div className="flex items-center gap-2">
             <Button
@@ -337,6 +400,31 @@ export function AdminLabs() {
         </div>
       </Card>
 
+      {/* Thông báo lỗi tải dữ liệu */}
+      {loadError && (
+        <div
+          role="alert"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-t-crit/25 dark:border-t-crit/30 bg-t-crit-bg text-xs text-t-crit"
+        >
+          <div className="flex items-start gap-2.5 min-w-0">
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="space-y-0.5 min-w-0">
+              <p className="font-semibold">Không thể tải danh sách phòng Lab</p>
+              <p className="text-t-text-3">{loadError}</p>
+            </div>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={loadChallenges}
+            leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
+            className="shrink-0"
+          >
+            Thử lại
+          </Button>
+        </div>
+      )}
+
       {/* Bảng danh mục Lab */}
       <Card variant="flat" padding="none" className="bg-t-surface border-t-border">
         <div className="overflow-x-auto">
@@ -354,95 +442,157 @@ export function AdminLabs() {
               </tr>
             </thead>
             <tbody className="divide-y divide-t-border">
-              {filteredLabs.map((l) => (
-                <tr
-                  key={l.id}
-                  className="hover:bg-t-hover dark:hover:bg-t-hover/60 transition-colors"
-                >
-                  <td className="py-3.5 px-4 max-w-[260px]">
-                    <div className="font-semibold text-t-text leading-snug">
-                      {l.title}
-                    </div>
-                    <div className="text-[11px] text-t-accent font-medium mt-0.5">
-                      {l.track}
-                    </div>
-                  </td>
+              {loading ? (
+                [0, 1, 2, 3].map((idx) => (
+                  <tr key={idx} aria-busy="true" className="animate-pulse">
+                    <td className="py-3.5 px-4">
+                      <div className="h-4 w-44 rounded bg-t-surface-2 mb-1.5" />
+                      <div className="h-3 w-28 rounded bg-t-surface-2" />
+                    </td>
+                    <td className="py-3.5 px-4"><div className="h-5 w-16 rounded bg-t-surface-2" /></td>
+                    <td className="py-3.5 px-4"><div className="h-4 w-14 rounded bg-t-surface-2" /></td>
+                    <td className="py-3.5 px-4"><div className="h-4 w-36 rounded bg-t-surface-2" /></td>
+                    <td className="py-3.5 px-4"><div className="h-4 w-24 rounded bg-t-surface-2" /></td>
+                    <td className="py-3.5 px-4"><div className="h-4 w-28 rounded bg-t-surface-2" /></td>
+                    <td className="py-3.5 px-4"><div className="h-4 w-20 rounded bg-t-surface-2" /></td>
+                    <td className="py-3.5 px-4 text-right"><div className="h-7 w-16 rounded-lg bg-t-surface-2 ml-auto" /></td>
+                  </tr>
+                ))
+              ) : (
+                filteredLabs.map((l) => (
+                  <tr
+                    key={l.id}
+                    className="hover:bg-t-hover dark:hover:bg-t-hover/60 transition-colors"
+                  >
+                    <td className="py-3.5 px-4 max-w-[260px] min-w-0">
+                      <div className="font-semibold text-t-text leading-snug break-words">
+                        {l.title}
+                      </div>
+                      <div className="text-[11px] text-t-accent font-medium mt-0.5 truncate">
+                        {l.track}
+                      </div>
+                    </td>
 
-                  <td className="py-3.5 px-4 whitespace-nowrap">
-                    <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold font-mono-tech border ${getDifficultyBadgeStyle(l.difficulty)}`}
-                    >
-                      {l.difficulty}
-                    </span>
-                  </td>
-
-                  <td className="py-3.5 px-4 font-mono-tech font-semibold text-t-warn whitespace-nowrap">
-                    +{l.points} XP
-                  </td>
-
-                  <td className="py-3.5 px-4 font-mono-tech text-[11px] text-t-text-3">
-                    <div className="flex items-center gap-1.5">
-                      <Server className="h-3.5 w-3.5 text-t-text-3 shrink-0" aria-hidden="true" />
-                      <span className="truncate max-w-[180px]" title={l.containerImage}>
-                        {l.containerImage}
+                    <td className="py-3.5 px-4 whitespace-nowrap">
+                      <span
+                        className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold font-mono-tech border ${getDifficultyBadgeStyle(l.difficulty)}`}
+                      >
+                        {l.difficulty}
                       </span>
-                    </div>
-                  </td>
+                    </td>
 
-                  <td className="py-3.5 px-4 font-mono-tech text-[11px] text-t-text-3 whitespace-nowrap">
-                    {l.cpuLimit} &middot; {l.memoryLimit}
-                  </td>
+                    <td className="py-3.5 px-4 font-mono-tech font-semibold text-t-warn whitespace-nowrap">
+                      +{l.points} XP
+                    </td>
 
-                  <td className="py-3.5 px-4 font-mono-tech text-[11px] whitespace-nowrap">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-t-text font-medium">
-                        {visibleFlags[l.id] ? l.flagSecret : "FLAG{••••••••••••••••}"}
-                      </span>
+                    <td className="py-3.5 px-4 font-mono-tech text-[11px] text-t-text-3">
+                      <div className="flex items-center gap-1.5">
+                        <Server className="h-3.5 w-3.5 text-t-text-3 shrink-0" aria-hidden="true" />
+                        <span className="truncate max-w-[180px]" title={l.containerImage}>
+                          {l.containerImage}
+                        </span>
+                      </div>
+                    </td>
+
+                    <td className="py-3.5 px-4 font-mono-tech text-[11px] text-t-text-3 whitespace-nowrap">
+                      {l.cpuLimit} &middot; {l.memoryLimit}
+                    </td>
+
+                    <td className="py-3.5 px-4 font-mono-tech text-[11px] whitespace-nowrap">
+                      {l.isBackendRecord && !l.flagSecret ? (
+                        <span
+                          className="text-t-text-3"
+                          title="Cờ nghiệm thu đã được băm một chiều trên máy chủ"
+                        >
+                          Đã băm bảo mật (BCrypt)
+                        </span>
+                      ) : (
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-t-text font-medium">
+                            {visibleFlags[l.id] ? l.flagSecret : "FLAG{••••••••••••••••}"}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => toggleFlagVisibility(l.id)}
+                            className="p-1 rounded text-t-text-3 hover:text-t-text cursor-pointer"
+                            aria-label={visibleFlags[l.id] ? "Ẩn cờ xác thực" : "Hiển thị cờ xác thực"}
+                            title={visibleFlags[l.id] ? "Ẩn cờ" : "Hiện cờ"}
+                          >
+                            {visibleFlags[l.id] ? (
+                              <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                            ) : (
+                              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                            )}
+                          </button>
+                        </div>
+                      )}
+                    </td>
+
+                    <td className="py-3.5 px-4 whitespace-nowrap">
+                      {l.status === "published" ? (
+                        <span className="inline-flex items-center gap-1.5 text-[11px] text-t-ok font-medium font-mono-tech">
+                          <span className="w-1.5 h-1.5 rounded-full bg-t-ok" aria-hidden="true" />
+                          <span>Đã xuất bản</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 text-[11px] text-t-text-3 font-medium font-mono-tech">
+                          <span className="w-1.5 h-1.5 rounded-full bg-t-text-3" aria-hidden="true" />
+                          <span>Bản nháp</span>
+                        </span>
+                      )}
+                    </td>
+
+                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       <button
                         type="button"
-                        onClick={() => toggleFlagVisibility(l.id)}
-                        className="p-1 rounded text-t-text-3 hover:text-t-text cursor-pointer"
-                        aria-label={visibleFlags[l.id] ? "Ẩn cờ xác thực" : "Hiển thị cờ xác thực"}
-                        title={visibleFlags[l.id] ? "Ẩn cờ" : "Hiện cờ"}
+                        onClick={() => handleOpenEdit(l)}
+                        className="px-2.5 py-1 rounded-lg text-[11px] font-medium text-t-accent hover:bg-t-accent-bg transition-colors border border-t-accent/25 cursor-pointer"
                       >
-                        {visibleFlags[l.id] ? (
-                          <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
-                        ) : (
-                          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                        )}
+                        Cấu hình
                       </button>
-                    </div>
-                  </td>
-
-                  <td className="py-3.5 px-4 whitespace-nowrap">
-                    {l.status === "published" ? (
-                      <span className="inline-flex items-center gap-1.5 text-[11px] text-t-ok font-medium font-mono-tech">
-                        <span className="w-1.5 h-1.5 rounded-full bg-t-ok" aria-hidden="true" />
-                        <span>Đã xuất bản</span>
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5 text-[11px] text-t-text-3 font-medium font-mono-tech">
-                        <span className="w-1.5 h-1.5 rounded-full bg-slate-400" aria-hidden="true" />
-                        <span>Bản nháp</span>
-                      </span>
-                    )}
-                  </td>
-
-                  <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                    <button
-                      type="button"
-                      onClick={() => handleOpenEdit(l)}
-                      className="px-2.5 py-1 rounded-lg text-[11px] font-medium text-t-accent hover:bg-t-accent-bg transition-colors border border-t-accent/25 cursor-pointer"
-                    >
-                      Cấu hình
-                    </button>
-                  </td>
-                </tr>
-              ))}
-              {filteredLabs.length === 0 && (
+                    </td>
+                  </tr>
+                ))
+              )}
+              {!loading && filteredLabs.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="py-10 text-center text-t-text-3">
-                    Không tìm thấy bài Lab nào khớp với bộ lọc hiện tại.
+                  <td colSpan={8} className="py-10 px-4 text-center">
+                    <div className="max-w-md mx-auto space-y-3">
+                      <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-t-surface-2 border border-t-border text-t-accent">
+                        <FlaskConical className="h-5 w-5" aria-hidden="true" />
+                      </div>
+                      <p className="text-xs sm:text-sm text-t-text-3">
+                        {labs.length === 0
+                          ? loadError
+                            ? "Chưa thể tải danh mục phòng Lab từ máy chủ."
+                            : "Chưa có phòng Lab CTF nào trên hệ thống."
+                          : "Không tìm thấy bài Lab nào khớp với bộ lọc hiện tại."}
+                      </p>
+                      <div className="flex flex-wrap items-center justify-center gap-2">
+                        {labs.length === 0 ? (
+                          loadError ? (
+                            <Button variant="outline" size="sm" onClick={loadChallenges} leftIcon={<RefreshCw className="h-3.5 w-3.5" />}>
+                              Thử lại
+                            </Button>
+                          ) : (
+                            <Button variant="primary" size="sm" onClick={handleOpenCreate} leftIcon={<Plus className="h-3.5 w-3.5" />}>
+                              Thêm phòng Lab mới
+                            </Button>
+                          )
+                        ) : (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              setSearchQuery("")
+                              setTrackFilter("all")
+                            }}
+                          >
+                            Xóa bộ lọc
+                          </Button>
+                        )}
+                      </div>
+                    </div>
                   </td>
                 </tr>
               )}
@@ -457,7 +607,10 @@ export function AdminLabs() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="lab-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) handleCloseModal()
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/75 backdrop-blur-xs"
         >
           <div className="w-full max-w-lg bg-t-surface rounded-2xl border border-t-border p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-t-border">
@@ -468,16 +621,29 @@ export function AdminLabs() {
                 {editingLab ? "Cấu hình Phòng Lab & Cờ nghiệm thu" : "Thêm Phòng Lab mới"}
               </h3>
               <button
+                ref={modalCloseBtnRef}
                 type="button"
                 aria-label="Đóng hộp thoại cấu hình phòng Lab"
-                onClick={() => setIsModalOpen(false)}
-                className="p-1 rounded-lg text-t-text-3 hover:text-t-text hover:bg-t-hover cursor-pointer"
+                onClick={handleCloseModal}
+                disabled={saving}
+                className="p-1 rounded-lg text-t-text-3 hover:text-t-text hover:bg-t-hover cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-t-accent"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveLab} className="space-y-3.5 text-xs">
+            {modalError && (
+              <div
+                role="alert"
+                className="flex items-start gap-2 p-3 rounded-xl border border-t-crit/25 dark:border-t-crit/30 bg-t-crit-bg text-xs text-t-crit"
+              >
+                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{modalError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSaveLab} className="text-xs">
+              <fieldset disabled={saving} className="space-y-3.5">
               <div>
                 <label
                   htmlFor="lab-form-title"
@@ -664,7 +830,8 @@ export function AdminLabs() {
                   variant="outline"
                   size="sm"
                   type="button"
-                  onClick={() => setIsModalOpen(false)}
+                  disabled={saving}
+                  onClick={handleCloseModal}
                 >
                   Hủy bỏ
                 </Button>
@@ -672,12 +839,14 @@ export function AdminLabs() {
                   variant="primary"
                   size="sm"
                   type="submit"
+                  disabled={saving}
                   isLoading={saving}
                   leftIcon={<Save className="h-3.5 w-3.5" />}
                 >
-                  {editingLab ? "Lưu cấu hình" : "Tạo phòng Lab"}
+                  {saving ? "Đang lưu..." : editingLab ? "Lưu cấu hình" : "Tạo phòng Lab"}
                 </Button>
               </div>
+              </fieldset>
             </form>
           </div>
         </div>

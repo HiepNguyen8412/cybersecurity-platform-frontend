@@ -46,13 +46,13 @@ export function PasswordStrength({ password = "" }) {
           <div
             key={req.label}
             className={`flex items-center gap-1.5 ${
-              req.met ? "text-t-ok" : "text-slate-400"
+              req.met ? "text-t-ok" : "text-t-text-3"
             }`}
           >
             {req.met ? (
               <Check className="h-3 w-3 stroke-[3] shrink-0 text-t-ok" aria-hidden="true" />
             ) : (
-              <X className="h-3 w-3 shrink-0 text-slate-300" aria-hidden="true" />
+              <X className="h-3 w-3 shrink-0 text-t-border-strong dark:text-t-text-3" aria-hidden="true" />
             )}
             <span>{req.label}</span>
           </div>

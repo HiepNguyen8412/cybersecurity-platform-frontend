@@ -1,90 +1,98 @@
-import { useState } from "react"
+import { useState, useContext } from "react"
 import { Flag, CheckCircle2, Send, Award, AlertCircle, Loader2 } from "lucide-react"
 import useLabStore from "../../../stores/useLabStore"
 import useNotificationStore from "../../../stores/useNotificationStore"
 import challengeService from "../../../services/challengeService"
+import AuthContext from "../../../context/AuthContext"
 
 export function FlagSubmissionCard({ lab }) {
   const [flagText, setFlagText] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [feedback, setFeedback] = useState(null)
 
-  const { submitFlag, recordServerSolve, completedLabs } = useLabStore()
+  const authCtx = useContext(AuthContext)
+  const isAuthenticated = Boolean(authCtx?.isAuthenticated)
+  const { recordServerSolve, completedLabs } = useLabStore()
   const { success, error } = useNotificationStore()
 
   const isCompleted = completedLabs.includes(lab.id)
   const inputId = `flag-input-${lab.id}`
   const inputName = `flag_${String(lab.id).replace(/[^a-zA-Z0-9_-]/g, "_")}`
 
-  const handleLocalFallback = (cleanFlag, wasBackendFallback) => {
-    const localRes = submitFlag(lab.id, cleanFlag, lab)
-    if (localRes.success) {
-      const text = wasBackendFallback
-        ? `${localRes.message} (Kiểm chứng cục bộ — đăng nhập để đồng bộ Bảng Xếp Hạng)`
-        : localRes.message
-      setFeedback({ type: "success", text })
-      success("Xác thực Flag thành công", localRes.message)
-      setFlagText("")
-    } else {
-      setFeedback({ type: "error", text: localRes.message })
-      error("Flag không hợp lệ", localRes.message)
-    }
-  }
-
   const handleSubmit = async (e) => {
     e.preventDefault()
     const cleanFlag = flagText.trim()
     if (!cleanFlag || isSubmitting || isCompleted) return
 
+    if (!/^FLAG\{.+\}$/.test(cleanFlag)) {
+      const fmtMsg = "Sai định dạng! Flag phải tuân theo chuẩn FLAG{...}"
+      setFeedback({ type: "error", text: fmtMsg })
+      error("Flag không hợp lệ", fmtMsg)
+      return
+    }
+
+    if (!isAuthenticated || !lab.backendId) {
+      const authMsg = "Vui lòng đăng nhập và kết nối máy chủ để xác thực Flag chính thức."
+      setFeedback({ type: "error", text: authMsg })
+      error("Yêu cầu xác thực máy chủ", authMsg)
+      return
+    }
+
     setIsSubmitting(true)
     setFeedback(null)
 
     try {
-      if (lab.backendId) {
-        const apiRes = await challengeService.submitFlag(lab.backendId, cleanFlag)
+      const apiRes = await challengeService.submitFlag(lab.backendId, cleanFlag)
 
-        if (apiRes?.success && apiRes.data) {
-          if (apiRes.data.correct) {
-            const earnedPoints = apiRes.data.alreadySolved
-              ? 0
-              : (apiRes.data.awardedPoints ?? lab.points ?? 0)
-            recordServerSolve(lab.id, earnedPoints)
+      if (apiRes?.success && apiRes.data) {
+        if (apiRes.data.correct) {
+          const earnedPoints = apiRes.data.alreadySolved
+            ? 0
+            : (apiRes.data.awardedPoints ?? lab.points ?? 0)
+          recordServerSolve(lab.id, earnedPoints)
 
-            const serverMsg = apiRes.data.alreadySolved
-              ? "Thử thách này đã được xác nhận hoàn thành trên máy chủ."
-              : apiRes.data.firstBlood
-              ? `First Blood — Bạn là người giải đầu tiên! (+${earnedPoints} XP)`
-              : `Xác thực Flag thành công trên máy chủ (+${earnedPoints} XP).`
+          const serverMsg = apiRes.data.alreadySolved
+            ? "Thử thách này đã được xác nhận hoàn thành trên máy chủ."
+            : apiRes.data.firstBlood
+            ? `First Blood — Bạn là người giải đầu tiên! (+${earnedPoints} XP)`
+            : `Xác thực Flag thành công trên máy chủ (+${earnedPoints} XP).`
 
-            setFeedback({ type: "success", text: serverMsg })
-            success("Xác thực Flag thành công", serverMsg)
-            setFlagText("")
-            return
-          }
-
-          const wrongMsg =
-            "Flag chưa chính xác. Hãy kiểm tra lại kết quả khai thác trong Terminal."
-          setFeedback({ type: "error", text: wrongMsg })
-          error("Flag không hợp lệ", wrongMsg)
+          setFeedback({ type: "success", text: serverMsg })
+          success("Xác thực Flag thành công", serverMsg)
+          setFlagText("")
           return
         }
 
-        if (apiRes?.status === 429) {
-          const rateMsg =
-            apiRes.error || "Bạn đang gửi cờ quá nhanh. Vui lòng thử lại sau giây lát."
-          setFeedback({ type: "error", text: rateMsg })
-          error("Giới hạn tần suất", rateMsg)
-          return
-        }
-
-        // Auth required (401/403) or backend unavailable -> seamless local fallback
-        handleLocalFallback(cleanFlag, true)
+        const wrongMsg =
+          "Flag chưa chính xác. Hãy kiểm tra lại kết quả khai thác trong Terminal."
+        setFeedback({ type: "error", text: wrongMsg })
+        error("Flag không hợp lệ", wrongMsg)
         return
       }
 
-      handleLocalFallback(cleanFlag, false)
+      if (apiRes?.status === 429) {
+        const rateMsg =
+          apiRes.error || "Bạn đang gửi cờ quá nhanh. Vui lòng thử lại sau giây lát."
+        setFeedback({ type: "error", text: rateMsg })
+        error("Giới hạn tần suất", rateMsg)
+        return
+      }
+
+      if (apiRes?.status === 401 || apiRes?.status === 403) {
+        const authMsg = "Vui lòng đăng nhập để xác thực Flag chính thức trên máy chủ."
+        setFeedback({ type: "error", text: authMsg })
+        error("Phiên đăng nhập không hợp lệ", authMsg)
+        return
+      }
+
+      const errMsg =
+        apiRes?.error || "Không thể kết nối máy chủ để xác thực Flag. Vui lòng thử lại."
+      setFeedback({ type: "error", text: errMsg })
+      error("Xác thực Flag thất bại", errMsg)
     } catch {
-      handleLocalFallback(cleanFlag, Boolean(lab.backendId))
+      const errMsg = "Không thể kết nối máy chủ để xác thực Flag. Vui lòng thử lại."
+      setFeedback({ type: "error", text: errMsg })
+      error("Xác thực Flag thất bại", errMsg)
     } finally {
       setIsSubmitting(false)
     }

@@ -147,7 +147,7 @@ export class ErrorBoundary extends Component {
               </button>
 
               {showDetails && (
-                <div className="mt-3 p-3.5 rounded-xl bg-t-surface-2 dark:bg-[#0d1119] border border-t-border text-left space-y-2.5 animate-in fade-in duration-150">
+                <div className="mt-3 p-3.5 rounded-xl bg-t-surface-2 border border-t-border text-left space-y-2.5 animate-in fade-in duration-150">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] font-mono-tech text-t-crit dark:text-t-warn font-medium break-all">
                       {error?.name || "Lỗi giao diện"}: {error?.message || "Không xác định"}

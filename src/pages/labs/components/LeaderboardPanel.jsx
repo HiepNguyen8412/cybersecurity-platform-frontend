@@ -1,54 +1,6 @@
 import { useState, useEffect, useCallback } from "react"
-import { RefreshCw, Trophy, ShieldCheck, Info, Award, CheckCircle2 } from "lucide-react"
+import { RefreshCw, Trophy, ShieldCheck, Info, Award, CheckCircle2, AlertTriangle } from "lucide-react"
 import challengeService from "../../../services/challengeService"
-
-const DEMO_LEADERBOARD = [
-  {
-    rank: 1,
-    userId: 101,
-    username: "minh.tran_sec",
-    totalPoints: 3450,
-    challengesSolved: 8,
-    lastSolvedAt: "2026-11-24T19:40:00",
-    accuracy: 94,
-  },
-  {
-    rank: 2,
-    userId: 102,
-    username: "linh.pham_dfir",
-    totalPoints: 2950,
-    challengesSolved: 7,
-    lastSolvedAt: "2026-11-24T16:15:00",
-    accuracy: 91,
-  },
-  {
-    rank: 3,
-    userId: 103,
-    username: "hiep.nguyen",
-    totalPoints: 2450,
-    challengesSolved: 6,
-    lastSolvedAt: "2026-11-23T21:05:00",
-    accuracy: 88,
-  },
-  {
-    rank: 4,
-    userId: 104,
-    username: "khang.le_cloud",
-    totalPoints: 1950,
-    challengesSolved: 5,
-    lastSolvedAt: "2026-11-22T14:50:00",
-    accuracy: 85,
-  },
-  {
-    rank: 5,
-    userId: 105,
-    username: "thao.vu_appsec",
-    totalPoints: 1450,
-    challengesSolved: 4,
-    lastSolvedAt: "2026-11-21T10:20:00",
-    accuracy: 82,
-  },
-]
 
 function resolveResearchTier(totalPoints) {
   if (totalPoints >= 2500) {
@@ -114,7 +66,8 @@ export function LeaderboardPanel({
   currentUsername = "",
 }) {
   const [entries, setEntries] = useState([])
-  const [dataSource, setDataSource] = useState("loading") // "loading" | "live" | "demo-empty" | "demo-offline"
+  const [dataSource, setDataSource] = useState("loading") // "loading" | "live" | "empty" | "error"
+  const [errorMessage, setErrorMessage] = useState("")
   const [isLoading, setIsLoading] = useState(true)
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [lastSyncedAt, setLastSyncedAt] = useState(null)
@@ -127,21 +80,25 @@ export function LeaderboardPanel({
           return {
             rows: normalizeEntries(res.data),
             source: "live",
+            error: "",
           }
         }
         return {
-          rows: normalizeEntries(DEMO_LEADERBOARD),
-          source: "demo-empty",
+          rows: [],
+          source: "empty",
+          error: "",
         }
       }
       return {
-        rows: normalizeEntries(DEMO_LEADERBOARD),
-        source: "demo-offline",
+        rows: [],
+        source: "error",
+        error: res.error || "Không thể kết nối tới API bảng xếp hạng trực tiếp.",
       }
     } catch {
       return {
-        rows: normalizeEntries(DEMO_LEADERBOARD),
-        source: "demo-offline",
+        rows: [],
+        source: "error",
+        error: "Không thể kết nối tới API bảng xếp hạng trực tiếp.",
       }
     }
   }, [])
@@ -154,6 +111,7 @@ export function LeaderboardPanel({
       if (!isMounted) return
       setEntries(result.rows)
       setDataSource(result.source)
+      setErrorMessage(result.error)
       setLastSyncedAt(new Date())
       setIsLoading(false)
     }
@@ -170,6 +128,7 @@ export function LeaderboardPanel({
     const result = await loadLeaderboardData()
     setEntries(result.rows)
     setDataSource(result.source)
+    setErrorMessage(result.error)
     setLastSyncedAt(new Date())
     setIsRefreshing(false)
   }
@@ -215,9 +174,9 @@ export function LeaderboardPanel({
               <span>
                 {isLive
                   ? "Đồng bộ Máy chủ Trực tiếp"
-                  : dataSource === "demo-empty"
-                  ? "Dữ liệu Mẫu (Chưa có lượt nộp)"
-                  : "Dữ liệu Mẫu Học Thuật (Ngoại tuyến)"}
+                  : dataSource === "empty"
+                  ? "Chưa có dữ liệu xếp hạng"
+                  : "Lỗi kết nối API"}
               </span>
             </span>
           )}
@@ -234,18 +193,37 @@ export function LeaderboardPanel({
         </div>
       </div>
 
-      {/* Offline / Empty Fallback Notice */}
-      {!isLoading && !isLive && (
+      {/* Empty / Error Notice */}
+      {!isLoading && dataSource === "empty" && (
         <div className="flex items-start gap-3 p-4 rounded-xl bg-t-surface-2 border border-t-border text-xs text-t-text-3">
           <Info className="w-4 h-4 text-t-accent shrink-0 mt-0.5" />
           <div className="leading-relaxed">
             <span className="font-semibold text-t-text">
-              {dataSource === "demo-empty"
-                ? "Máy chủ chưa ghi nhận lượt giải thử thách nào."
-                : "Không thể kết nối tới API xếp hạng trực tiếp."}
+              Máy chủ chưa ghi nhận lượt giải thử thách nào.
             </span>{" "}
-            Bảng dưới đây hiển thị bộ dữ liệu mẫu học thuật để minh họa cấu trúc đánh giá (hạng, học hàm nghiên cứu, tổng XP và thời điểm xác thực gần nhất).
+            Hãy đăng nhập và hoàn thành thử thách đầu tiên để ghi tên vào Bảng Xếp Hạng Cyber Range.
           </div>
+        </div>
+      )}
+
+      {!isLoading && dataSource === "error" && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-t-crit-bg border border-t-crit/25 text-xs text-t-crit">
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+            <div className="leading-relaxed">
+              <span className="font-semibold">Không thể tải bảng xếp hạng:</span>{" "}
+              {errorMessage || "Lỗi kết nối máy chủ."}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={handleRefresh}
+            disabled={isRefreshing}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-t-surface border border-t-border text-t-text font-semibold hover:border-t-accent transition-colors cursor-pointer shrink-0 self-start sm:self-auto"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
+            <span>Thử lại</span>
+          </button>
         </div>
       )}
 
@@ -344,6 +322,14 @@ export function LeaderboardPanel({
                     </td>
                   </tr>
                 ))
+              ) : entries.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-10 px-4 text-center text-xs text-t-text-3">
+                    {dataSource === "error"
+                      ? "Không có dữ liệu hiển thị do lỗi kết nối máy chủ."
+                      : "Chưa có nghiên cứu viên nào ghi nhận điểm CTF trên máy chủ."}
+                  </td>
+                </tr>
               ) : (
                 entries.map((entry) => {
                   const tier = resolveResearchTier(entry.totalPoints)

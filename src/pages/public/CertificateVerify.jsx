@@ -21,6 +21,7 @@ import {
   ArrowRight,
   BookOpen,
   FileCheck2,
+  RefreshCw,
 } from "lucide-react"
 import certificationService from "../../services/certificationService"
 import { parseApiError } from "../../services/api"
@@ -96,6 +97,17 @@ function getCertificateStatusMeta(record) {
     }
   }
 
+  if (status === "ERROR") {
+    return {
+      key: "ERROR",
+      badgeText: "Lỗi kết nối máy chủ",
+      Icon: AlertTriangle,
+      badgeClass:
+        "bg-t-crit-bg text-t-crit border-t-crit/25 dark:border-t-crit/30",
+      accentBorder: "border-t-crit/25 dark:border-t-crit/30",
+    }
+  }
+
   return {
     key: "NOT_FOUND",
     badgeText: "Không tìm thấy",
@@ -106,13 +118,23 @@ function getCertificateStatusMeta(record) {
   }
 }
 
+function sanitizeSafeErrorMessage(err) {
+  const parsed = parseApiError(
+    err,
+    "Không thể kết nối tới cổng xác thực chính thức của máy chủ. Vui lòng thử lại sau."
+  )
+  if (/beancreation|unsatisfieddependency|jar:|nested:|exception|invocation of init/i.test(parsed)) {
+    return "Cổng xác thực chứng chỉ trên máy chủ đang gặp sự cố tạm thời. Vui lòng thử lại sau."
+  }
+  return parsed
+}
+
 export function CertificateVerify() {
   const { certificateCode: paramCode } = useParams()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
 
   const decodedParam = (paramCode ?? searchParams.get("code") ?? "").trim()
-  const [prevParam, setPrevParam] = useState(decodedParam)
   const [inputCode, setInputCode] = useState(decodedParam)
   const [isVerifying, setIsVerifying] = useState(() => Boolean(decodedParam))
   const [verificationResult, setVerificationResult] = useState(null)
@@ -121,19 +143,6 @@ export function CertificateVerify() {
   const [copiedKey, setCopiedKey] = useState(null)
 
   const verifySeqRef = useRef(0)
-
-  if (decodedParam !== prevParam) {
-    setPrevParam(decodedParam)
-    setInputCode(decodedParam)
-    if (decodedParam) {
-      setIsVerifying(true)
-      setIsSignatureExpanded(false)
-    } else {
-      setIsVerifying(false)
-      setVerificationResult(null)
-      setSourceMode(null)
-    }
-  }
 
   const fetchVerificationResult = useCallback(async (rawCode, seq, isCancelled = () => false) => {
     const cleanCode = String(rawCode || "").trim()
@@ -186,17 +195,14 @@ export function CertificateVerify() {
         setVerificationResult({
           valid: false,
           revoked: false,
-          verificationStatus: "NOT_FOUND",
+          verificationStatus: "ERROR",
           certificateCode: cleanCode,
           recipientName: null,
           courseTitle: null,
           issueDate: null,
           sha256Hash: null,
           signature: null,
-          statusMessage: parseApiError(
-            err,
-            "Không thể kết nối tới cổng xác thực chính thức của máy chủ. Vui lòng thử lại sau."
-          ),
+          statusMessage: sanitizeSafeErrorMessage(err),
         })
         setSourceMode("offline_error")
       }
@@ -221,10 +227,28 @@ export function CertificateVerify() {
 
   // Tự động xác thực khi mở trang có :certificateCode hoặc khi URL thay đổi
   useEffect(() => {
-    if (!decodedParam) return undefined
     let cancelled = false
-    const seq = ++verifySeqRef.current
-    fetchVerificationResult(decodedParam, seq, () => cancelled)
+
+    const syncAndVerify = async () => {
+      await Promise.resolve()
+      if (cancelled) return
+
+      setInputCode(decodedParam)
+      if (!decodedParam) {
+        setIsVerifying(false)
+        setVerificationResult(null)
+        setSourceMode(null)
+        return
+      }
+
+      const seq = ++verifySeqRef.current
+      setIsVerifying(true)
+      setIsSignatureExpanded(false)
+      await fetchVerificationResult(decodedParam, seq, () => cancelled)
+    }
+
+    syncAndVerify()
+
     return () => {
       cancelled = true
     }
@@ -358,13 +382,6 @@ export function CertificateVerify() {
 
         {!isVerifying && verificationResult && (
           <div className="space-y-4">
-            {sourceMode === "offline_error" && (
-              <div className="rounded-xl bg-t-crit-bg border border-t-crit/25 dark:border-t-crit/30 px-4 py-3.5 flex items-start gap-3 text-t-crit">
-                <AlertTriangle className="h-4 w-4 text-t-crit shrink-0 mt-0.5" />
-                <p className="text-xs leading-relaxed">{verificationResult.statusMessage}</p>
-              </div>
-            )}
-
             {/* THẺ CHỨNG CHỈ LƯU TRỮ (ARCHIVAL ACADEMIC FOLIO CARD) */}
             <article
               className={`rounded-2xl bg-t-surface border ${statusMeta.accentBorder} p-2 sm:p-3 shadow-sm`}
@@ -415,7 +432,30 @@ export function CertificateVerify() {
                 </div>
 
                 {/* Nội dung chính của chứng chỉ */}
-                {statusMeta.key === "NOT_FOUND" ? (
+                {statusMeta.key === "ERROR" ? (
+                  <div className="py-6 text-center space-y-4 max-w-lg mx-auto">
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-t-crit-bg border border-t-crit/25 dark:border-t-crit/30 text-t-crit">
+                      <AlertTriangle className="h-6 w-6" />
+                    </div>
+                    <h2 className="font-serif-editorial text-2xl font-medium text-t-text">
+                      Không thể xác minh chứng chỉ lúc này
+                    </h2>
+                    <p className="text-sm text-t-text-3 leading-relaxed">
+                      {verificationResult.statusMessage ||
+                        "Không thể kết nối tới cổng xác thực chính thức của máy chủ. Vui lòng thử lại sau."}
+                    </p>
+                    <div className="pt-1">
+                      <button
+                        type="button"
+                        onClick={() => executeVerification(decodedParam || inputCode)}
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-t-accent hover:bg-t-accent-hover text-white font-semibold text-xs transition-colors cursor-pointer"
+                      >
+                        <RefreshCw className="h-3.5 w-3.5" />
+                        <span>Thử lại</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : statusMeta.key === "NOT_FOUND" ? (
                   <div className="py-6 text-center space-y-3 max-w-lg mx-auto">
                     <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-t-warn-bg border border-t-warn/25 dark:border-t-warn/30 text-t-warn">
                       <SearchX className="h-6 w-6" />
@@ -567,8 +607,8 @@ export function CertificateVerify() {
                         </div>
 
                         {isSignatureExpanded && (
-                          <div className="p-4 border-t border-t-border bg-[#0d1119]">
-                            <pre className="m-0 font-mono-tech text-[11px] leading-relaxed text-slate-100 overflow-x-auto whitespace-pre-wrap break-all">
+                          <div className="p-4 border-t border-t-border bg-t-terminal-bg">
+                            <pre className="m-0 font-mono-tech text-[11px] leading-relaxed text-t-terminal-text overflow-x-auto whitespace-pre-wrap break-all">
                               {verificationResult.signature}
                             </pre>
                           </div>

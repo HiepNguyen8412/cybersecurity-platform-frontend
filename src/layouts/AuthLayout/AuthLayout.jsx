@@ -76,7 +76,7 @@ export function AuthLayout({ children }) {
   const currentDoc = activePolicy ? POLICY_CONTENT[activePolicy] : null
 
   return (
-    <div className="min-h-screen bg-t-bg text-t-text flex flex-col justify-between relative overflow-x-hidden font-sans transition-colors duration-200">
+    <div className="min-h-screen bg-t-bg text-t-text flex flex-col justify-between relative overflow-x-hidden font-sans">
       {/* Persistent Public Header */}
       <PublicHeader />
 

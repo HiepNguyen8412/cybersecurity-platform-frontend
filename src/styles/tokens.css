@@ -37,6 +37,11 @@
   --color-t-warn-bg: var(--t-warn-bg);
   --color-t-crit-bg: var(--t-crit-bg);
   --color-t-purple-bg: var(--t-purple-bg);
+  --color-t-terminal-bg: var(--t-terminal-bg);
+  --color-t-terminal-text: var(--t-terminal-text);
+  --color-t-log-bg: var(--t-log-bg);
+  --color-t-log-text: var(--t-log-text);
+  --color-t-log-muted: var(--t-log-muted);
 }
 
 :root {
