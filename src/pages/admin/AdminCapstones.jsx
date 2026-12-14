@@ -102,10 +102,10 @@ function clampScore(value, max) {
 }
 
 const INITIAL_RUBRIC_FORM = {
-  rubricReconScore: 16,
-  rubricExploitScore: 28,
-  rubricRemediationScore: 24,
-  rubricReportScore: 12,
+  rubricReconScore: "",
+  rubricExploitScore: "",
+  rubricRemediationScore: "",
+  rubricReportScore: "",
   feedback: "",
 }
 
@@ -125,66 +125,41 @@ export function AdminCapstones() {
   const modalCloseBtnRef = useRef(null)
   const previousFocusRef = useRef(null)
 
-  const fetchSubmissionsByFilter = useCallback(async (filterKey) => {
-    const res =
-      filterKey === "PENDING"
-        ? await adminService.getPendingCapstones()
-        : await adminService.getCapstoneSubmissions(filterKey === "ALL" ? undefined : filterKey)
-
-    if (res.success) {
-      const items = Array.isArray(res.data) ? res.data : res.data?.content || []
-      return { items, error: "" }
-    }
-    return { items: null, error: res.error || "Không thể tải danh sách đồ án Capstone." }
-  }, [])
-
-  const loadSubmissions = useCallback(
-    async (filterKey = statusFilter) => {
-      setLoading(true)
-      setLoadError("")
-      try {
-        const { items, error } = await fetchSubmissionsByFilter(filterKey)
-        if (items !== null) {
-          setSubmissions(items)
-        } else {
-          setSubmissions([])
-          setLoadError(error)
-          useNotificationStore.getState().error("Không thể tải danh sách đồ án", error)
-        }
-      } catch (err) {
-        const message = parseApiError(err, "Đã xảy ra lỗi khi tải danh sách đồ án Capstone.")
-        setSubmissions([])
-        setLoadError(message)
-        useNotificationStore.getState().error("Không thể tải danh sách đồ án", message)
-      } finally {
-        setLoading(false)
+  const [minScore, setMinScore] = useState(null)
+  const loadSubmissions = useCallback(async (cancelled = () => false) => {
+    setLoading(true)
+    setLoadError("")
+    try {
+      const [res, policy] = await Promise.all([
+        adminService.getCapstoneSubmissions(),
+        adminService.getSettings(),
+      ])
+      if (cancelled()) return
+      if (!res.success || !Array.isArray(res.data) || !Number.isInteger(policy.capstoneMinScore)) {
+        throw new Error(res.error || "Không thể xác nhận hồ sơ và quy định chấm điểm.")
       }
-    },
-    [fetchSubmissionsByFilter, statusFilter]
-  )
+      setSubmissions(res.data)
+      setMinScore(policy.capstoneMinScore)
+    } catch (err) {
+      if (cancelled()) return
+      setSubmissions([])
+      setMinScore(null)
+      setLoadError(parseApiError(err, "Không thể tải hồ sơ và quy định chấm điểm."))
+    } finally {
+      if (!cancelled()) setLoading(false)
+    }
+  }, [])
 
   useEffect(() => {
     let ignore = false
-    async function init() {
-      setLoading(true)
-      setLoadError("")
-      const { items, error } = await fetchSubmissionsByFilter(statusFilter)
-      if (ignore) return
-      if (items !== null) {
-        setSubmissions(items)
-      } else {
-        setSubmissions([])
-        setLoadError(error)
-      }
-      setLoading(false)
-    }
+    async function init() { await loadSubmissions(() => ignore) }
     init()
-    return () => {
-      ignore = true
-    }
-  }, [fetchSubmissionsByFilter, statusFilter])
+    return () => { ignore = true }
+  }, [loadSubmissions])
 
   const filteredSubmissions = submissions.filter((sub) => {
+    if (statusFilter === "PENDING" && !isPendingStatus(sub.status)) return false
+    if (!["PENDING", "ALL"].includes(statusFilter) && sub.status !== statusFilter) return false
     const query = searchQuery.trim().toLowerCase()
     if (!query) return true
     return (
@@ -206,17 +181,17 @@ export function AdminCapstones() {
     Number(rubricForm.rubricRemediationScore || 0) +
     Number(rubricForm.rubricReportScore || 0)
 
-  const isPassingScore = calculatedTotalScore >= 80
+  const complete = minScore != null && RUBRIC_CRITERIA.every(({ key, max }) =>
+    Number.isInteger(rubricForm[key]) && rubricForm[key] >= 0 && rubricForm[key] <= max
+  )
+  const isPassingScore = complete && calculatedTotalScore >= minScore
 
   const handleOpenEvaluateModal = (submission) => {
     setModalError("")
     setActiveSubmission(submission)
-    setRubricForm({
-      rubricReconScore: submission.rubricReconScore ?? 16,
-      rubricExploitScore: submission.rubricExploitScore ?? 28,
-      rubricRemediationScore: submission.rubricRemediationScore ?? 24,
-      rubricReportScore: submission.rubricReportScore ?? 12,
-      feedback: submission.feedback || "",
+    setRubricForm(isPendingStatus(submission.status) ? INITIAL_RUBRIC_FORM : {
+      ...Object.fromEntries(RUBRIC_CRITERIA.map(({ key }) => [key, submission[key] ?? ""])),
+      feedback: submission.feedback ?? "",
     })
   }
 
@@ -251,15 +226,16 @@ export function AdminCapstones() {
   }, [activeSubmission, handleCloseModal])
 
   const handleInsertFeedbackTemplate = () => {
+    if (!complete) return
     const template = isPassingScore
-      ? `Hồ sơ đồ án đạt chuẩn Rubric NIST NICE (${calculatedTotalScore}/100 điểm). Phân tích bề mặt tấn công đầy đủ, bằng chứng khai thác có kiểm soát và đề xuất bản vá khả thi.`
-      : `Hồ sơ hiện đạt ${calculatedTotalScore}/100 điểm (yêu cầu tối thiểu 80/100). Vui lòng bổ sung chi tiết phân tích nguyên nhân gốc rễ và bằng chứng kiểm thử hồi quy sau khi vá lỗi.`
+      ? `Đạt yêu cầu với ${calculatedTotalScore}/100 điểm.`
+      : `Đồ án đạt ${calculatedTotalScore}/100 điểm. Ngưỡng yêu cầu là ${minScore}/100.`
     setRubricForm((prev) => ({ ...prev, feedback: template }))
   }
 
   const handleSubmitEvaluation = async (e) => {
     e.preventDefault()
-    if (!activeSubmission?.id) return
+    if (!activeSubmission?.id || !complete || evaluating) return
 
     setModalError("")
     const payload = {
@@ -270,7 +246,7 @@ export function AdminCapstones() {
       feedback:
         rubricForm.feedback.trim() ||
         (isPassingScore
-          ? `Đạt chuẩn NIST NICE (${calculatedTotalScore}/100 điểm).`
+          ? `Kết quả thẩm định ${calculatedTotalScore}/100 điểm.`
           : `Chưa đạt ngưỡng chuẩn (${calculatedTotalScore}/100 điểm). Cần bổ sung tài liệu khắc phục.`),
     }
 
@@ -284,9 +260,13 @@ export function AdminCapstones() {
         return
       }
 
-      const evaluated = res.data || {}
-      const finalScore = evaluated.totalScore ?? calculatedTotalScore
-      const finalStatus = evaluated.status || (isPassingScore ? "PASSED" : "REJECTED")
+      const evaluated = res.data
+      if (evaluated?.id !== activeSubmission.id || !Number.isInteger(evaluated.totalScore) ||
+          !["PASSED", "REJECTED"].includes(evaluated.status)) {
+        throw new Error("Máy chủ chưa xác nhận kết quả.")
+      }
+      const finalScore = evaluated.totalScore
+      const finalStatus = evaluated.status
 
       useNotificationStore.getState().success(
         "Đã ghi nhận thẩm định NIST Rubric",
@@ -296,7 +276,7 @@ export function AdminCapstones() {
       )
       setActiveSubmission(null)
       setModalError("")
-      await loadSubmissions(statusFilter)
+      await loadSubmissions()
     } catch (err) {
       const message = parseApiError(err, "Đã xảy ra lỗi khi gửi kết quả chấm điểm.")
       setModalError(message)
@@ -311,13 +291,13 @@ export function AdminCapstones() {
       <AdminHeader
         title="Thẩm định Đồ án Capstone"
         subtitle="Xem danh sách đồ án Capstone học viên đã nộp, kiểm tra báo cáo và chấm điểm theo 4 tiêu chí NIST NICE Rubric"
-        statusLabel={loadError ? "LỖI ĐỒNG BỘ MÁY CHỦ" : "DỮ LIỆU ĐỒNG BỘ TỪ MÁY CHỦ"}
+        statusLabel={loading ? "ĐANG TẢI" : loadError ? "LỖI ĐỒNG BỘ MÁY CHỦ" : "DỮ LIỆU ĐỒNG BỘ TỪ MÁY CHỦ"}
         statusTone={loadError ? "degraded" : "operational"}
         actions={
           <Button
             variant="outline"
             size="sm"
-            onClick={() => loadSubmissions(statusFilter)}
+            onClick={() => loadSubmissions()}
             isLoading={loading}
             leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
           >
@@ -330,10 +310,10 @@ export function AdminCapstones() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Card variant="flat" className="p-4 bg-t-surface border-t-border">
           <div className="text-[11px] font-mono-tech uppercase text-t-text-3">
-            Hồ sơ trong danh sách
+            Tổng hồ sơ
           </div>
           <div className="mt-1 text-2xl font-bold font-mono-tech text-t-text">
-            {submissions.length}
+            {loading || loadError ? "—" : submissions.length}
           </div>
         </Card>
         <Card variant="flat" className="p-4 bg-t-surface border-t-border">
@@ -341,15 +321,15 @@ export function AdminCapstones() {
             Đang chờ duyệt
           </div>
           <div className="mt-1 text-2xl font-bold font-mono-tech text-t-warn">
-            {pendingCount}
+            {loading || loadError ? "—" : pendingCount}
           </div>
         </Card>
         <Card variant="flat" className="p-4 bg-t-surface border-t-border">
           <div className="text-[11px] font-mono-tech uppercase text-t-text-3">
-            Đã duyệt (&ge; 80 điểm)
+            Đã duyệt
           </div>
           <div className="mt-1 text-2xl font-bold font-mono-tech text-t-ok">
-            {passedCount}
+            {loading || loadError ? "—" : passedCount}
           </div>
         </Card>
         <Card variant="flat" className="p-4 bg-t-surface border-t-border">
@@ -357,7 +337,7 @@ export function AdminCapstones() {
             Từ chối / Bổ sung
           </div>
           <div className="mt-1 text-2xl font-bold font-mono-tech text-t-crit">
-            {rejectedCount}
+            {loading || loadError ? "—" : rejectedCount}
           </div>
         </Card>
       </div>
@@ -428,7 +408,7 @@ export function AdminCapstones() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => loadSubmissions(statusFilter)}
+            onClick={() => loadSubmissions()}
             leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
             className="shrink-0"
           >
@@ -480,7 +460,7 @@ export function AdminCapstones() {
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => loadSubmissions(statusFilter)}
+                            onClick={() => loadSubmissions()}
                             leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
                           >
                             Thử lại
@@ -500,7 +480,7 @@ export function AdminCapstones() {
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => loadSubmissions(statusFilter)}
+                            onClick={() => loadSubmissions()}
                             leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
                           >
                             Làm mới danh sách
@@ -702,10 +682,10 @@ export function AdminCapstones() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2 pb-2 border-b border-t-border">
                   <span className="font-semibold text-t-text">
-                    Bảng điểm NIST NICE Rubric (Ngưỡng duyệt: &ge; 80/100)
+                    Bảng điểm NIST NICE Rubric (Ngưỡng duyệt ≥ {minScore}/100)
                   </span>
                   <Badge variant={isPassingScore ? "success" : "danger"} size="sm" dot>
-                    {calculatedTotalScore} / 100 &middot; {isPassingScore ? "Đạt chuẩn (Duyệt)" : "Chưa đạt (Từ chối)"}
+                    {complete ? `${calculatedTotalScore} / 100 · ${isPassingScore ? "Đạt" : "Chưa đạt"}` : "Chưa nhập đủ điểm"}
                   </Badge>
                 </div>
 
@@ -732,7 +712,7 @@ export function AdminCapstones() {
                         onChange={(e) =>
                           setRubricForm((prev) => ({
                             ...prev,
-                            [criterion.key]: clampScore(e.target.value, criterion.max),
+                            [criterion.key]: e.target.value === "" ? "" : Number(e.target.value),
                           }))
                         }
                         className="w-20 px-2.5 py-1 rounded-lg text-right font-mono-tech font-semibold bg-t-surface border border-t-border text-t-text"
@@ -745,7 +725,7 @@ export function AdminCapstones() {
                       min={0}
                       max={criterion.max}
                       aria-label={criterion.ariaLabel}
-                      value={rubricForm[criterion.key]}
+                      value={rubricForm[criterion.key] || 0}
                       onChange={(e) =>
                         setRubricForm((prev) => ({
                           ...prev,
@@ -769,6 +749,7 @@ export function AdminCapstones() {
                   </label>
                   <button
                     type="button"
+                    disabled={!complete}
                     onClick={handleInsertFeedbackTemplate}
                     className="text-[11px] font-medium text-t-accent hover:underline cursor-pointer"
                   >
@@ -800,13 +781,13 @@ export function AdminCapstones() {
                   variant="primary"
                   size="sm"
                   type="submit"
-                  disabled={evaluating}
+                  disabled={evaluating || !complete}
                   isLoading={evaluating}
                   leftIcon={<ClipboardCheck className="h-3.5 w-3.5" />}
                 >
                   {evaluating
                     ? "Đang gửi thẩm định..."
-                    : `Xác nhận thẩm định (${calculatedTotalScore}/100)`}
+                    : complete ? `Xác nhận thẩm định (${calculatedTotalScore}/100)` : "Nhập đủ bốn tiêu chí"}
                 </Button>
               </div>
               </fieldset>

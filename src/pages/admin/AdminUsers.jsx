@@ -1,3 +1,5 @@
+import AdminPager from "./components/AdminPager"
+import { readPages } from "../../services/adminPages"
 import { useState, useEffect, useCallback } from "react"
 import {
   Search,
@@ -63,8 +65,6 @@ function mapBackendUser(u) {
     roleLabel: getRoleLabel(roleCode),
     enabled: u.enabled !== false,
     status: u.enabled === false ? "suspended" : "active",
-    xp: Number(u.xp || 0),
-    labsCompleted: Number(u.labsCompleted || 0),
     createdAt: u.createdAt
       ? new Date(u.createdAt).toLocaleDateString("vi-VN")
       : "—",
@@ -95,43 +95,26 @@ export function AdminUsers() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [newUserData, setNewUserData] = useState(EMPTY_CREATE_FORM)
 
+  const [failed, setFailed] = useState(false)
   const loadUsers = useCallback(async () => {
     setLoading(true)
-    const res = await adminService.getUsers({ page: 0, size: 100 })
-    if (res.success && res.data) {
-      const items = Array.isArray(res.data) ? res.data : res.data.content || []
-      setUsers(items.map(mapBackendUser))
-    } else {
-      setUsers([])
-      useNotificationStore.getState().error(
-        "Không thể tải danh sách người dùng",
-        res.error || "Vui lòng kiểm tra kết nối máy chủ."
-      )
-    }
+    const res = await readPages(adminService.getUsers)
+    setFailed(!res.success)
+    setUsers(res.success ? res.data.map(mapBackendUser) : [])
+    if (!res.success) useNotificationStore.getState().error("Không thể tải danh sách người dùng", res.error)
     setLoading(false)
   }, [])
 
   useEffect(() => {
     let ignore = false
-    async function initUsers() {
-      const res = await adminService.getUsers({ page: 0, size: 100 })
+    readPages(adminService.getUsers).then((res) => {
       if (ignore) return
-      if (res.success && res.data) {
-        const items = Array.isArray(res.data) ? res.data : res.data.content || []
-        setUsers(items.map(mapBackendUser))
-      } else {
-        setUsers([])
-        useNotificationStore.getState().error(
-          "Không thể tải danh sách người dùng",
-          res.error || "Vui lòng kiểm tra kết nối máy chủ."
-        )
-      }
+      setFailed(!res.success)
+      setUsers(res.success ? res.data.map(mapBackendUser) : [])
+      if (!res.success) useNotificationStore.getState().error("Không thể tải danh sách người dùng", res.error)
       setLoading(false)
-    }
-    initUsers()
-    return () => {
-      ignore = true
-    }
+    })
+    return () => { ignore = true }
   }, [])
 
   const filteredUsers = users.filter((u) => {
@@ -147,6 +130,10 @@ export function AdminUsers() {
 
     return matchSearch && matchRole && matchStatus
   })
+  const [pageIndex, setPageIndex] = useState(0)
+  const pageSize = 25
+  const page = Math.min(pageIndex, Math.max(0, Math.ceil(filteredUsers.length / pageSize) - 1))
+  const pageRows = filteredUsers.slice(page * pageSize, (page + 1) * pageSize)
 
   const totalActive = users.filter((u) => u.status === "active").length
   const totalSuspended = users.filter((u) => u.status === "suspended").length
@@ -290,8 +277,8 @@ export function AdminUsers() {
       <AdminHeader
         title="Quản lý Người dùng & Phân quyền SOC"
         subtitle="Danh bạ học viên và chuyên viên an ninh mạng, kiểm soát vai trò truy cập và trạng thái tài khoản."
-        statusLabel="ĐỒNG BỘ DANH BẠ TRỰC TIẾP"
-        statusTone="operational"
+        statusLabel={loading ? "ĐANG TẢI" : failed ? "KHÔNG TẢI ĐƯỢC DANH BẠ" : "ĐÃ ĐỒNG BỘ DANH BẠ"}
+        statusTone={failed ? "degraded" : "operational"}
         actions={
           <div className="flex items-center gap-2">
             <Button
@@ -325,7 +312,7 @@ export function AdminUsers() {
             Tổng tài khoản
           </div>
           <div className="mt-1 text-2xl font-bold font-mono-tech text-t-text">
-            {users.length}
+            {loading || failed ? "—" : users.length}
           </div>
         </Card>
         <Card variant="flat" className="p-4 bg-t-surface border-t-border">
@@ -333,7 +320,7 @@ export function AdminUsers() {
             Đang hoạt động
           </div>
           <div className="mt-1 text-2xl font-bold font-mono-tech text-t-ok">
-            {totalActive}
+            {loading || failed ? "—" : totalActive}
           </div>
         </Card>
         <Card variant="flat" className="p-4 bg-t-surface border-t-border">
@@ -341,7 +328,7 @@ export function AdminUsers() {
             Đang tạm khóa
           </div>
           <div className="mt-1 text-2xl font-bold font-mono-tech text-t-crit">
-            {totalSuspended}
+            {loading || failed ? "—" : totalSuspended}
           </div>
         </Card>
       </div>
@@ -358,7 +345,7 @@ export function AdminUsers() {
               aria-label="Tìm kiếm người dùng theo tên, username hoặc email"
               placeholder="Tìm kiếm theo họ tên, username hoặc địa chỉ email..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => { setSearchQuery(e.target.value); setPageIndex(0) }}
               className="w-full pl-10 pr-4 py-2 rounded-xl text-xs bg-t-surface-2 border border-t-border text-t-text placeholder:text-t-text-3 focus:outline-none focus:border-t-accent"
             />
           </div>
@@ -369,7 +356,7 @@ export function AdminUsers() {
               name="adminUsersRoleFilter"
               aria-label="Lọc theo vai trò"
               value={roleFilter}
-              onChange={(e) => setRoleFilter(e.target.value)}
+              onChange={(e) => { setRoleFilter(e.target.value); setPageIndex(0) }}
               className="px-3 py-2 rounded-xl text-xs bg-t-surface-2 border border-t-border text-t-text focus:outline-none focus:border-t-accent cursor-pointer"
             >
               <option value="all">Tất cả vai trò</option>
@@ -385,7 +372,7 @@ export function AdminUsers() {
               name="adminUsersStatusFilter"
               aria-label="Lọc theo trạng thái tài khoản"
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
+              onChange={(e) => { setStatusFilter(e.target.value); setPageIndex(0) }}
               className="px-3 py-2 rounded-xl text-xs bg-t-surface-2 border border-t-border text-t-text focus:outline-none focus:border-t-accent cursor-pointer"
             >
               <option value="all">Tất cả trạng thái</option>
@@ -410,7 +397,7 @@ export function AdminUsers() {
               </tr>
             </thead>
             <tbody className="divide-y divide-t-border">
-              {filteredUsers.map((u) => (
+              {pageRows.map((u) => (
                 <tr
                   key={u.id}
                   className="hover:bg-t-hover dark:hover:bg-t-hover/60 transition-colors"
@@ -516,6 +503,7 @@ export function AdminUsers() {
             </tbody>
           </table>
         </div>
+        <AdminPager page={page} size={pageSize} total={filteredUsers.length} onChange={setPageIndex} />
       </Card>
 
       {/* Hộp thoại chỉnh sửa quyền */}

@@ -1,3 +1,4 @@
+import { totalRecords } from "../../services/adminPages"
 import { useState, useEffect, useCallback } from "react"
 import { Link } from "react-router-dom"
 import {
@@ -11,7 +12,7 @@ import {
   ArrowRight,
 } from "lucide-react"
 import AdminHeader from "./components/AdminHeader"
-import { Card, Badge, Button, ProgressBar, CountUp } from "../../components/common"
+import { Card, Badge, Button, ProgressBar } from "../../components/common"
 import adminService from "../../services/adminService"
 import courseService from "../../services/courseService"
 import challengeService from "../../services/challengeService"
@@ -32,14 +33,6 @@ function formatBytesToMb(bytes) {
   return Math.round(bytes / (1024 * 1024))
 }
 
-function extractCount(data) {
-  if (Array.isArray(data)) return data.length
-  if (data && typeof data === "object") {
-    if (typeof data.totalElements === "number") return data.totalElements
-    if (Array.isArray(data.content)) return data.content.length
-  }
-  return 0
-}
 
 function mapCircuitBreakerLabel(state) {
   switch (state) {
@@ -70,7 +63,7 @@ function mapAuditItem(item) {
             : "INFO",
     eventType: item.action || item.entityType || "KIỂM_TOÁN",
     user: item.adminUsername || "Hệ thống",
-    ip: item.ipAddress || "127.0.0.1",
+    ip: item.ipAddress || "—",
     action: item.details || item.action || "Hoạt động quản trị hệ thống",
   }
 }
@@ -130,7 +123,7 @@ export function AdminDashboard() {
         usersRes.status === "fulfilled" &&
           usersRes.value?.success &&
           usersRes.value.data != null
-          ? extractCount(usersRes.value.data)
+          ? totalRecords(usersRes.value.data)
           : null
       )
 
@@ -138,7 +131,7 @@ export function AdminDashboard() {
         coursesRes.status === "fulfilled" &&
           coursesRes.value?.success &&
           coursesRes.value.data != null
-          ? extractCount(coursesRes.value.data)
+          ? totalRecords(coursesRes.value.data)
           : null
       )
 
@@ -146,7 +139,7 @@ export function AdminDashboard() {
         labsRes.status === "fulfilled" &&
           labsRes.value?.success &&
           labsRes.value.data != null
-          ? extractCount(labsRes.value.data)
+          ? totalRecords(labsRes.value.data)
           : null
       )
 
@@ -154,7 +147,7 @@ export function AdminDashboard() {
         capstonesRes.status === "fulfilled" &&
           capstonesRes.value?.success &&
           capstonesRes.value.data != null
-          ? extractCount(capstonesRes.value.data)
+          ? totalRecords(capstonesRes.value.data)
           : null
       )
 
@@ -165,7 +158,7 @@ export function AdminDashboard() {
         metricsRes.status === "fulfilled" &&
         Boolean(metricsRes.value?.success && metricsRes.value.data)
 
-      setIsLiveTelemetry(hasStatus || hasMetrics)
+      setIsLiveTelemetry(hasStatus && hasMetrics)
       setServerStatus(hasStatus ? statusRes.value.data : null)
       setServerMetrics(hasMetrics ? metricsRes.value.data : null)
 
@@ -268,7 +261,7 @@ export function AdminDashboard() {
       <AdminHeader
         title="Trung tâm Điều hành SOC & Giám sát Hạ tầng"
         subtitle="Theo dõi tổng quan người dùng, học liệu, sức khỏe máy chủ và các sự kiện kiểm toán bảo mật."
-        statusLabel={headerStatusLabel}
+        statusLabel={loading ? "ĐANG ĐỒNG BỘ" : headerStatusLabel}
         statusTone={headerStatusTone}
         actions={
           <Button
@@ -299,11 +292,7 @@ export function AdminDashboard() {
           </div>
           <div className="mt-3 flex items-baseline gap-2 flex-wrap">
             <span className="text-2xl font-bold font-mono-tech text-t-text">
-              {totalUsers !== null ? (
-                <CountUp key={totalUsers} end={totalUsers} duration={900} />
-              ) : (
-                "—"
-              )}
+              {totalUsers ?? "—"}
             </span>
           </div>
           <p className="mt-1.5 text-[11px] text-t-text-3">
@@ -325,11 +314,7 @@ export function AdminDashboard() {
           </div>
           <div className="mt-3 flex items-baseline gap-2 flex-wrap">
             <span className="text-2xl font-bold font-mono-tech text-t-text">
-              {totalCourses !== null ? (
-                <CountUp key={totalCourses} end={totalCourses} duration={900} />
-              ) : (
-                "—"
-              )}
+              {totalCourses ?? "—"}
             </span>
           </div>
           <p className="mt-1.5 text-[11px] text-t-text-3">
@@ -351,11 +336,7 @@ export function AdminDashboard() {
           </div>
           <div className="mt-3 flex items-baseline gap-2 flex-wrap">
             <span className="text-2xl font-bold font-mono-tech text-t-text">
-              {totalLabs !== null ? (
-                <CountUp key={totalLabs} end={totalLabs} duration={900} />
-              ) : (
-                "—"
-              )}
+              {totalLabs ?? "—"}
             </span>
           </div>
           <p className="mt-1.5 text-[11px] text-t-text-3">
@@ -377,11 +358,7 @@ export function AdminDashboard() {
           </div>
           <div className="mt-3 flex items-baseline gap-2.5 flex-wrap">
             <span className="text-2xl font-bold font-mono-tech text-t-text">
-              {pendingCapstones !== null ? (
-                <CountUp key={pendingCapstones} end={pendingCapstones} duration={700} />
-              ) : (
-                "—"
-              )}
+              {pendingCapstones ?? "—"}
             </span>
             {pendingCapstones !== null && pendingCapstones > 0 && (
               <Badge variant="warning" size="sm" dot>

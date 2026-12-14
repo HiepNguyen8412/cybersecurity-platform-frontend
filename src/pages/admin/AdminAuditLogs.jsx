@@ -1,3 +1,5 @@
+import AdminPager from "./components/AdminPager"
+import { readPages, auditReport } from "../../services/adminPages"
 import { useState, useEffect, useCallback } from "react"
 import { Search, Download, RefreshCw, AlertCircle } from "lucide-react"
 import AdminHeader from "./components/AdminHeader"
@@ -71,18 +73,16 @@ export function AdminAuditLogs() {
   const [searchQuery, setSearchQuery] = useState("")
 
   const fetchAuditLogsSnapshot = useCallback(async () => {
-    const res = await adminService.getAuditLogs({ size: 100 })
+    const res = await readPages(adminService.getAuditLogs, { sort: "id,asc" })
     if (res.success && res.data) {
-      const rawContent = Array.isArray(res.data)
-        ? res.data
-        : res.data.content || []
+      const rawContent = res.data.slice().reverse()
       const mapped = rawContent.map((item) => ({
         id: item.id,
         timestamp: formatAuditTimestamp(item.createdAt),
         severity: mapAuditSeverity(item.status),
         eventType: item.action || item.entityType || "KIỂM_TOÁN",
         user: item.adminUsername || "Hệ thống",
-        ip: item.ipAddress || "127.0.0.1",
+        ip: item.ipAddress || "—",
         action: item.details || item.action || "Hoạt động quản trị hệ thống",
       }))
       return { items: mapped, isLive: true, error: "" }
@@ -163,32 +163,31 @@ export function AdminAuditLogs() {
     return matchSeverity && matchSearch
   })
 
-  const handleExportLogs = () => {
-    const dataStr =
-      "data:text/json;charset=utf-8," +
-      encodeURIComponent(JSON.stringify(filteredLogs, null, 2))
-    const downloadAnchor = document.createElement("a")
-    downloadAnchor.setAttribute("href", dataStr)
-    downloadAnchor.setAttribute("download", `nhat_ky_kiem_toan_soc_${Date.now()}.json`)
-    document.body.appendChild(downloadAnchor)
-    downloadAnchor.click()
-    downloadAnchor.remove()
+  const [pageIndex, setPageIndex] = useState(0)
+  const pageSize = 25
+  const page = Math.min(pageIndex, Math.max(0, Math.ceil(filteredLogs.length / pageSize) - 1))
+  const pageRows = filteredLogs.slice(page * pageSize, (page + 1) * pageSize)
 
-    useNotificationStore.getState().success(
-      "Xuất báo cáo kiểm toán thành công",
-      `Đã tải xuống ${filteredLogs.length} bản ghi nhật ký bảo mật định dạng JSON.`
-    )
+  const handleExportLogs = (rows) => {
+    const url = URL.createObjectURL(auditReport(rows))
+    const anchor = document.createElement("a")
+    anchor.href = url
+    anchor.download = `nhat_ky_kiem_toan_soc_${Date.now()}.json`
+    document.body.appendChild(anchor)
+    anchor.click()
+    anchor.remove()
+    window.setTimeout(() => URL.revokeObjectURL(url), 60000)
   }
 
   return (
     <div className="space-y-6 pb-12 animate-fade-in-up">
       <AdminHeader
         title="Nhật ký Kiểm toán & Truy vết Hệ thống"
-        subtitle="Lưu trữ bất biến mọi thao tác quản trị, kiểm định phòng Lab, sự kiện xác thực và cảnh báo WAF."
-        statusLabel={isLiveLogs ? "LUỒNG KIỂM TOÁN TRỰC TIẾP" : "MẤT KẾT NỐI MÁY CHỦ"}
+        subtitle="Tra cứu các sự kiện quản trị đã ghi nhận. Làm mới để tải các sự kiện mới nhất."
+        statusLabel={loading ? "ĐANG TẢI" : isLiveLogs ? "ĐÃ ĐỒNG BỘ NHẬT KÝ" : "MẤT KẾT NỐI MÁY CHỦ"}
         statusTone={isLiveLogs ? "operational" : "degraded"}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               variant="outline"
               size="sm"
@@ -201,12 +200,17 @@ export function AdminAuditLogs() {
             <Button
               variant="outline"
               size="sm"
-              onClick={handleExportLogs}
+              onClick={() => handleExportLogs(filteredLogs)}
               disabled={loading || filteredLogs.length === 0}
               leftIcon={<Download className="h-3.5 w-3.5" />}
             >
-              Xuất báo cáo JSON
+              Xuất JSON theo bộ lọc ({filteredLogs.length})
             </Button>
+            {filteredLogs.length > pageSize && (
+              <Button variant="outline" size="sm" disabled={loading} onClick={() => handleExportLogs(pageRows)}>
+                Xuất JSON trang này ({pageRows.length})
+              </Button>
+            )}
           </div>
         }
       />
@@ -223,7 +227,7 @@ export function AdminAuditLogs() {
               aria-label="Tìm kiếm nhật ký kiểm toán"
               placeholder="Tìm kiếm theo nội dung thao tác, địa chỉ IP, tài khoản hoặc mã sự kiện..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => { setSearchQuery(e.target.value); setPageIndex(0) }}
               className="w-full pl-10 pr-4 py-2 rounded-xl text-xs bg-t-surface-2 border border-t-border text-t-text placeholder:text-t-text-3 focus:outline-none focus:border-t-accent"
             />
           </div>
@@ -234,7 +238,7 @@ export function AdminAuditLogs() {
               name="adminAuditSeverity"
               aria-label="Lọc theo mức độ sự kiện"
               value={severityFilter}
-              onChange={(e) => setSeverityFilter(e.target.value)}
+              onChange={(e) => { setSeverityFilter(e.target.value); setPageIndex(0) }}
               className="px-3 py-2 rounded-xl text-xs bg-t-surface-2 border border-t-border text-t-text focus:outline-none focus:border-t-accent cursor-pointer"
             >
               <option value="all">Tất cả mức độ ({logs.length})</option>
@@ -299,7 +303,7 @@ export function AdminAuditLogs() {
                   </tr>
                 ))
               ) : (
-                filteredLogs.map((log) => (
+                pageRows.map((log) => (
                   <tr
                     key={log.id}
                     className="hover:bg-t-hover dark:hover:bg-t-hover/60 transition-colors"
@@ -370,6 +374,7 @@ export function AdminAuditLogs() {
             </tbody>
           </table>
         </div>
+        <AdminPager page={page} size={pageSize} total={filteredLogs.length} onChange={setPageIndex} />
       </Card>
     </div>
   )

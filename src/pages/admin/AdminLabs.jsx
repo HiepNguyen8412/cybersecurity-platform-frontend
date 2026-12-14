@@ -2,9 +2,6 @@ import { useState, useEffect, useCallback, useRef } from "react"
 import {
   Plus,
   Search,
-  Eye,
-  EyeOff,
-  Server,
   X,
   Save,
   RefreshCw,
@@ -30,7 +27,7 @@ const DIFFICULTY_OPTIONS = [
   { label: "Cơ bản", value: "EASY" },
   { label: "Trung cấp", value: "MEDIUM" },
   { label: "Nâng cao", value: "HARD" },
-  { label: "Chuyên gia", value: "HARD" },
+  { label: "Chuyên gia", value: "EXPERT" },
 ]
 
 function mapCategoryToTrack(category) {
@@ -46,8 +43,10 @@ function mapCategoryToTrack(category) {
       return "Điều tra Mạng & Gói tin"
     case "CLOUD":
       return "Bảo mật Đám mây & Hạ tầng"
-    default:
+    case "NETWORK":
       return "Vận hành SOC & Giám sát SIEM"
+    default:
+      return category || "Chưa phân loại"
   }
 }
 
@@ -56,6 +55,7 @@ function mapDifficultyLabel(difficulty) {
     case "EASY":
     case "BEGINNER":
       return "Cơ bản"
+    case "ADVANCED":
     case "HARD":
       return "Nâng cao"
     case "EXPERT":
@@ -80,20 +80,17 @@ function getDifficultyBadgeStyle(difficulty) {
 
 const mapBackendChallenge = (ch) => ({
   id: ch.id,
-  isBackendRecord: true,
   title: ch.title,
   slug: ch.slug,
-  category: ch.category || "WEB",
+  category: ch.category,
   track: mapCategoryToTrack(ch.category),
+  rawDifficulty: ch.difficulty,
   difficulty: mapDifficultyLabel(ch.difficulty),
-  points: ch.points || 100,
-  containerImage: `cyberpath/ctf-${ch.slug || ch.id}:latest`,
-  memoryLimit: "512 MB",
-  cpuLimit: "0.5 vCPU",
-  flagSecret: "",
-  description: ch.description || "Bài thực hành nghiệm thu cờ CTF trên hạ tầng Sandbox cô lập.",
-  status: "published",
-  instancesActive: ch.solvesCount || 0,
+  points: ch.points,
+  description: ch.description ?? "",
+  status: ch.active ? "published" : "draft",
+  solvesCount: ch.solvesCount,
+  hintsCount: ch.hintsCount,
 })
 
 const EMPTY_LAB_FORM = {
@@ -101,12 +98,9 @@ const EMPTY_LAB_FORM = {
   track: "Phòng thủ Ứng dụng Web",
   difficulty: "Trung cấp",
   points: 400,
-  containerImage: "cyberpath/defense-lab:latest",
-  memoryLimit: "512 MB",
-  cpuLimit: "0.5 vCPU",
   flagSecret: "",
   description: "",
-  status: "published",
+  status: "draft",
 }
 
 export function AdminLabs() {
@@ -116,7 +110,6 @@ export function AdminLabs() {
   const [isLiveCatalog, setIsLiveCatalog] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
   const [trackFilter, setTrackFilter] = useState("all")
-  const [visibleFlags, setVisibleFlags] = useState({})
 
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingLab, setEditingLab] = useState(null)
@@ -131,6 +124,9 @@ export function AdminLabs() {
     const res = await challengeService.getChallenges()
     if (res.success && res.data) {
       const items = Array.isArray(res.data) ? res.data : res.data.content || []
+      if (items.some((item) => typeof item.active !== "boolean")) {
+        return { items: [], isLive: false, error: "Máy chủ chưa cung cấp trạng thái xuất bản." }
+      }
       return { items: items.map(mapBackendChallenge), isLive: true, error: "" }
     }
     return {
@@ -223,16 +219,12 @@ export function AdminLabs() {
     }
   }, [isModalOpen, handleCloseModal])
 
-  const toggleFlagVisibility = (id) => {
-    setVisibleFlags((prev) => ({ ...prev, [id]: !prev[id] }))
-  }
-
   const filteredLabs = labs.filter((l) => {
     const query = searchQuery.trim().toLowerCase()
     const matchSearch =
       !query ||
       l.title.toLowerCase().includes(query) ||
-      l.containerImage.toLowerCase().includes(query) ||
+      l.slug.toLowerCase().includes(query) ||
       l.track.toLowerCase().includes(query)
     const matchTrack = trackFilter === "all" || l.track === trackFilter
     return matchSearch && matchTrack
@@ -245,11 +237,8 @@ export function AdminLabs() {
       title: lab.title || "",
       track: lab.track || "Phòng thủ Ứng dụng Web",
       difficulty: lab.difficulty || "Trung cấp",
-      points: lab.points || 100,
-      containerImage: lab.containerImage || "cyberpath/defense-lab:latest",
-      memoryLimit: lab.memoryLimit || "512 MB",
-      cpuLimit: lab.cpuLimit || "0.5 vCPU",
-      flagSecret: lab.isBackendRecord ? "" : lab.flagSecret || "",
+      points: lab.points,
+      flagSecret: "",
       description: lab.description || "",
       status: lab.status || "published",
     })
@@ -284,9 +273,9 @@ export function AdminLabs() {
       if (editingLab) {
         const payload = {
           title: formData.title.trim(),
-          category: trackMeta.category,
-          difficulty: diffMeta.value,
-          points: Math.max(10, Number(formData.points) || 100),
+          category: editingLab.track === formData.track ? editingLab.category : trackMeta.category,
+          difficulty: editingLab.difficulty === formData.difficulty ? editingLab.rawDifficulty : diffMeta.value,
+          points: Number(formData.points),
           description: formData.description.trim() || editingLab.description || formData.title.trim(),
           active: formData.status === "published",
           ...(trimmedFlag ? { flag: trimmedFlag } : {}),
@@ -305,14 +294,15 @@ export function AdminLabs() {
           title: formData.title.trim(),
           category: trackMeta.category,
           difficulty: diffMeta.value,
-          points: Math.max(10, Number(formData.points) || 100),
-          description: formData.description.trim() || `Bài thực hành chuyên sâu: ${formData.title.trim()}`,
+          points: Number(formData.points),
+          active: formData.status === "published",
+          description: formData.description.trim() || formData.title.trim(),
           flag: trimmedFlag,
         })
         await loadChallenges()
         useNotificationStore.getState().success(
           "Đã tạo phòng Lab mới trên máy chủ",
-          `Thử thách "${formData.title}" đã sẵn sàng trên hệ thống.`
+          `Thử thách "${formData.title}" đã được lưu.`
         )
         setIsModalOpen(false)
         setEditingLab(null)
@@ -331,7 +321,7 @@ export function AdminLabs() {
     <div className="space-y-6 pb-12 animate-fade-in-up">
       <AdminHeader
         title="Quản trị Phòng Lab & Thử thách CTF"
-        subtitle="Quản lý ảnh container cô lập, thiết lập cờ nghiệm thu, định mức tài nguyên và trạng thái xuất bản."
+        subtitle="Quản lý thử thách, điểm thưởng và trạng thái xuất bản. Theo dõi số lượt giải và gợi ý."
         statusLabel={
           loadError
             ? "LỖI ĐỒNG BỘ MÁY CHỦ"
@@ -372,8 +362,8 @@ export function AdminLabs() {
               id="admin-labs-search"
               name="adminLabsSearch"
               type="text"
-              aria-label="Tìm kiếm phòng lab theo tiêu đề hoặc ảnh container"
-              placeholder="Tìm kiếm bài lab theo tiêu đề, chuyên đề hoặc ảnh Docker..."
+              aria-label="Tìm kiếm phòng lab theo tiêu đề hoặc mã Lab"
+              placeholder="Tìm kiếm bài lab theo tiêu đề, chuyên đề hoặc mã Lab..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-10 pr-4 py-2 rounded-xl text-xs bg-t-surface-2 border border-t-border text-t-text placeholder:text-t-text-3 focus:outline-none focus:border-t-accent"
@@ -434,9 +424,8 @@ export function AdminLabs() {
                 <th className="py-3 px-4">Phòng Lab & Chuyên đề</th>
                 <th className="py-3 px-4">Độ khó</th>
                 <th className="py-3 px-4">Điểm XP</th>
-                <th className="py-3 px-4">Ảnh Container</th>
-                <th className="py-3 px-4">Định mức</th>
-                <th className="py-3 px-4">Cờ xác thực</th>
+                <th className="py-3 px-4">Lượt giải</th>
+                <th className="py-3 px-4">Gợi ý</th>
                 <th className="py-3 px-4">Trạng thái</th>
                 <th className="py-3 px-4 text-right">Thao tác</th>
               </tr>
@@ -453,7 +442,6 @@ export function AdminLabs() {
                     <td className="py-3.5 px-4"><div className="h-4 w-14 rounded bg-t-surface-2" /></td>
                     <td className="py-3.5 px-4"><div className="h-4 w-36 rounded bg-t-surface-2" /></td>
                     <td className="py-3.5 px-4"><div className="h-4 w-24 rounded bg-t-surface-2" /></td>
-                    <td className="py-3.5 px-4"><div className="h-4 w-28 rounded bg-t-surface-2" /></td>
                     <td className="py-3.5 px-4"><div className="h-4 w-20 rounded bg-t-surface-2" /></td>
                     <td className="py-3.5 px-4 text-right"><div className="h-7 w-16 rounded-lg bg-t-surface-2 ml-auto" /></td>
                   </tr>
@@ -485,49 +473,8 @@ export function AdminLabs() {
                       +{l.points} XP
                     </td>
 
-                    <td className="py-3.5 px-4 font-mono-tech text-[11px] text-t-text-3">
-                      <div className="flex items-center gap-1.5">
-                        <Server className="h-3.5 w-3.5 text-t-text-3 shrink-0" aria-hidden="true" />
-                        <span className="truncate max-w-[180px]" title={l.containerImage}>
-                          {l.containerImage}
-                        </span>
-                      </div>
-                    </td>
-
-                    <td className="py-3.5 px-4 font-mono-tech text-[11px] text-t-text-3 whitespace-nowrap">
-                      {l.cpuLimit} &middot; {l.memoryLimit}
-                    </td>
-
-                    <td className="py-3.5 px-4 font-mono-tech text-[11px] whitespace-nowrap">
-                      {l.isBackendRecord && !l.flagSecret ? (
-                        <span
-                          className="text-t-text-3"
-                          title="Cờ nghiệm thu đã được băm một chiều trên máy chủ"
-                        >
-                          Đã băm bảo mật (BCrypt)
-                        </span>
-                      ) : (
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-t-text font-medium">
-                            {visibleFlags[l.id] ? l.flagSecret : "FLAG{••••••••••••••••}"}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => toggleFlagVisibility(l.id)}
-                            className="p-1 rounded text-t-text-3 hover:text-t-text cursor-pointer"
-                            aria-label={visibleFlags[l.id] ? "Ẩn cờ xác thực" : "Hiển thị cờ xác thực"}
-                            title={visibleFlags[l.id] ? "Ẩn cờ" : "Hiện cờ"}
-                          >
-                            {visibleFlags[l.id] ? (
-                              <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
-                            ) : (
-                              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                            )}
-                          </button>
-                        </div>
-                      )}
-                    </td>
-
+                    <td className="py-3.5 px-4 font-mono-tech">{l.solvesCount ?? "—"}</td>
+                    <td className="py-3.5 px-4 font-mono-tech">{l.hintsCount ?? "—"}</td>
                     <td className="py-3.5 px-4 whitespace-nowrap">
                       {l.status === "published" ? (
                         <span className="inline-flex items-center gap-1.5 text-[11px] text-t-ok font-medium font-mono-tech">
@@ -556,7 +503,7 @@ export function AdminLabs() {
               )}
               {!loading && filteredLabs.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="py-10 px-4 text-center">
+                  <td colSpan={7} className="py-10 px-4 text-center">
                     <div className="max-w-md mx-auto space-y-3">
                       <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-t-surface-2 border border-t-border text-t-accent">
                         <FlaskConical className="h-5 w-5" aria-hidden="true" />
@@ -678,6 +625,7 @@ export function AdminLabs() {
                     onChange={(e) => setFormData({ ...formData, track: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl bg-t-surface-2 border border-t-border text-t-text focus:outline-none focus:border-t-accent"
                   >
+                    {!TRACK_OPTIONS.some((t) => t.label === formData.track) && <option>{formData.track}</option>}
                     {TRACK_OPTIONS.map((t) => (
                       <option key={t.label} value={t.label}>
                         {t.label}
@@ -710,42 +658,6 @@ export function AdminLabs() {
               </div>
 
               <div>
-                <label
-                  htmlFor="lab-form-image"
-                  className="block text-t-text font-medium mb-1.5"
-                >
-                  Định danh ảnh Docker Container
-                </label>
-                <input
-                  id="lab-form-image"
-                  name="labContainerImage"
-                  type="text"
-                  required
-                  value={formData.containerImage}
-                  onChange={(e) => setFormData({ ...formData, containerImage: e.target.value })}
-                  placeholder="cyberpath/ssti-node-hardened:v1.0"
-                  className="w-full px-3 py-2 rounded-xl bg-t-surface-2 border border-t-border text-t-text font-mono-tech focus:outline-none focus:border-t-accent"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label
-                    htmlFor="lab-form-memory"
-                    className="block text-t-text font-medium mb-1.5"
-                  >
-                    Giới hạn RAM
-                  </label>
-                  <input
-                    id="lab-form-memory"
-                    name="labMemoryLimit"
-                    type="text"
-                    value={formData.memoryLimit}
-                    onChange={(e) => setFormData({ ...formData, memoryLimit: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-t-surface-2 border border-t-border text-t-text font-mono-tech focus:outline-none focus:border-t-accent"
-                  />
-                </div>
-
                 <div>
                   <label
                     htmlFor="lab-form-points"
@@ -757,7 +669,7 @@ export function AdminLabs() {
                     id="lab-form-points"
                     name="labPoints"
                     type="number"
-                    min={10}
+                    required min={10}
                     value={formData.points}
                     onChange={(e) => setFormData({ ...formData, points: Number(e.target.value) })}
                     className="w-full px-3 py-2 rounded-xl bg-t-surface-2 border border-t-border text-t-text font-mono-tech focus:outline-none focus:border-t-accent"
@@ -776,11 +688,11 @@ export function AdminLabs() {
                   id="lab-form-flag"
                   name="labFlagSecret"
                   type="text"
-                  required={!editingLab?.isBackendRecord}
+                  required={!editingLab}
                   value={formData.flagSecret}
                   onChange={(e) => setFormData({ ...formData, flagSecret: e.target.value })}
                   placeholder={
-                    editingLab?.isBackendRecord
+                    editingLab
                       ? "Để trống nếu giữ nguyên cờ hiện tại trên CSDL"
                       : "FLAG{...}"
                   }

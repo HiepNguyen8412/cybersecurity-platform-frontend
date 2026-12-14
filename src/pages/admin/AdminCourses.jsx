@@ -7,16 +7,12 @@ import {
   RefreshCw,
   Layers,
   ClipboardCheck,
-  ExternalLink,
-  BookOpen,
-  FileCheck2,
   Trash2,
-  AlertTriangle,
 } from "lucide-react"
 import AdminHeader from "./components/AdminHeader"
 import { Card, Badge, Button } from "../../components/common"
 import courseService from "../../services/courseService"
-import certificationService from "../../services/certificationService"
+import { Link } from "react-router-dom"
 import api, { parseApiError } from "../../services/api"
 import useNotificationStore from "../../stores/useNotificationStore"
 
@@ -31,7 +27,7 @@ const LEVEL_TO_BACKEND = {
   "Cơ bản": "BEGINNER",
   "Trung cấp": "MEDIUM",
   "Nâng cao": "HARD",
-  "Chuyên gia": "HARD",
+  "Chuyên gia": "EXPERT",
 }
 
 function mapDifficultyToLevel(difficulty) {
@@ -49,90 +45,25 @@ function mapDifficultyToLevel(difficulty) {
   }
 }
 
-function mapDifficultyToCvss(difficulty) {
-  switch (String(difficulty || "").toUpperCase()) {
-    case "HARD":
-    case "ADVANCED":
-      return "9.0 NGHIÊM TRỌNG"
-    case "BEGINNER":
-    case "EASY":
-      return "5.4 TRUNG BÌNH"
-    default:
-      return "7.5 CAO"
-  }
-}
-
-function mapDifficultyToTrack(difficulty) {
-  switch (String(difficulty || "").toUpperCase()) {
-    case "BEGINNER":
-      return "Phòng thủ Ứng dụng Web"
-    case "HARD":
-      return "Bảo mật Đám mây & Hạ tầng"
-    default:
-      return "Vận hành SOC & Giám sát SIEM"
-  }
-}
-
-const mapBackendCourse = (c) => ({
-  id: c.id,
-  isBackendRecord: true,
-  code: c.slug ? c.slug.toUpperCase().slice(0, 8) : `KH-${c.id}`,
-  title: c.title,
-  slug: c.slug || `khoa-hoc-${c.id}`,
-  description: c.description || "Giáo trình an toàn thông tin chuyên sâu theo chuẩn NIST NICE.",
-  track: mapDifficultyToTrack(c.difficulty),
-  level: mapDifficultyToLevel(c.difficulty),
-  difficulty: c.difficulty || "MEDIUM",
-  cvssBase: mapDifficultyToCvss(c.difficulty),
-  status: c.published ? "published" : "draft",
-  lessonsCount: 6,
-  enrolledCount: 24,
-  updatedAt: new Date().toLocaleDateString("vi-VN"),
-  modules: [],
+const mapBackendCourse = (course) => ({
+  ...course,
+  code: `#${course.id}`,
+  track: course.track ?? "",
+  level: mapDifficultyToLevel(course.difficulty),
+  status: course.published ? "published" : "draft",
 })
 
-function isSafeHttpUrl(url) {
-  if (!url || typeof url !== "string") return false
-  try {
-    const parsed = new URL(url)
-    return parsed.protocol === "http:" || parsed.protocol === "https:"
-  } catch {
-    return false
-  }
-}
-
-function formatDateTime(value) {
-  if (!value) return "Chưa có dữ liệu"
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return String(value)
-  return date.toLocaleString("vi-VN")
-}
-
-function getCapstoneStatusMeta(status) {
-  switch (String(status || "").toUpperCase()) {
-    case "PASSED":
-      return { label: "Đạt chuẩn NIST", variant: "success", dot: "bg-t-ok" }
-    case "REJECTED":
-      return { label: "Cần bổ sung", variant: "danger", dot: "bg-t-crit" }
-    default:
-      return { label: "Chờ thẩm định", variant: "warning", dot: "bg-t-warn" }
-  }
-}
-
 const EMPTY_COURSE_FORM = {
-  code: "SEC-305",
   slug: "",
   title: "",
   description: "",
-  track: "Phòng thủ Ứng dụng Web",
+  track: "",
   level: "Trung cấp",
-  cvssBase: "7.5 CAO",
-  status: "published",
-  lessonsCount: 6,
+  cvssBase: "",
+  status: "draft",
 }
 
 export function AdminCourses() {
-  const [activeTab, setActiveTab] = useState("courses")
 
   // Danh sách khóa học & học phần
   const [courses, setCourses] = useState([])
@@ -158,30 +89,10 @@ export function AdminCourses() {
     position: 1,
   })
 
-  // Hàng đợi thẩm định Đồ án Capstone (NIST Rubric Review)
-  const [capstoneQueue, setCapstoneQueue] = useState([])
-  const [loadingCapstones, setLoadingCapstones] = useState(true)
-  const [capstoneError, setCapstoneError] = useState("")
-  const [capstoneSearch, setCapstoneSearch] = useState("")
-  const [capstoneStatusFilter, setCapstoneStatusFilter] = useState("all")
-  const [activeSubmission, setActiveSubmission] = useState(null)
-  const [evaluatingCapstone, setEvaluatingCapstone] = useState(false)
-  const [rubricForm, setRubricForm] = useState({
-    submissionId: "",
-    rubricReconScore: 16,
-    rubricExploitScore: 28,
-    rubricRemediationScore: 24,
-    rubricReportScore: 12,
-    feedback: "",
-  })
-
   const fetchCoursesCatalog = useCallback(async () => {
-    const res = await courseService.getCourses()
-    if (res.success && res.data) {
-      const items = Array.isArray(res.data) ? res.data : res.data.content || []
-      return { items: items.map(mapBackendCourse), isLive: true }
-    }
-    return { items: [], isLive: false, error: res.error }
+    const { data } = await api.get("/courses/admin/catalog")
+    if (!Array.isArray(data)) throw new Error("Danh sách khóa học không hợp lệ.")
+    return { items: data.map(mapBackendCourse), isLive: true }
   }, [])
 
   const loadCourses = useCallback(async () => {
@@ -202,23 +113,6 @@ export function AdminCourses() {
     }
   }, [fetchCoursesCatalog])
 
-  const loadCapstones = useCallback(async () => {
-    setLoadingCapstones(true)
-    setCapstoneError("")
-    try {
-      const data = await certificationService.getCapstoneSubmissions()
-      const items = Array.isArray(data) ? data : data?.content || []
-      setCapstoneQueue(items)
-    } catch (err) {
-      setCapstoneQueue([])
-      setCapstoneError(
-        parseApiError(err, "Không thể tải danh sách hồ sơ Capstone từ máy chủ.")
-      )
-    } finally {
-      setLoadingCapstones(false)
-    }
-  }, [])
-
   useEffect(() => {
     let ignore = false
     async function initCourses() {
@@ -237,27 +131,7 @@ export function AdminCourses() {
         if (!ignore) setLoading(false)
       }
     }
-    async function initCapstones() {
-      try {
-        const data = await certificationService.getCapstoneSubmissions()
-        if (!ignore) {
-          const items = Array.isArray(data) ? data : data?.content || []
-          setCapstoneQueue(items)
-          setCapstoneError("")
-        }
-      } catch (err) {
-        if (!ignore) {
-          setCapstoneQueue([])
-          setCapstoneError(
-            parseApiError(err, "Không thể tải danh sách hồ sơ Capstone từ máy chủ.")
-          )
-        }
-      } finally {
-        if (!ignore) setLoadingCapstones(false)
-      }
-    }
     initCourses()
-    initCapstones()
     return () => {
       ignore = true
     }
@@ -269,39 +143,22 @@ export function AdminCourses() {
       !query ||
       c.title.toLowerCase().includes(query) ||
       c.code.toLowerCase().includes(query) ||
+      c.slug.toLowerCase().includes(query) ||
       c.track.toLowerCase().includes(query)
     const matchLevel = levelFilter === "all" || c.level === levelFilter
     return matchSearch && matchLevel
   })
 
-  const filteredCapstones = capstoneQueue.filter((sub) => {
-    const query = capstoneSearch.trim().toLowerCase()
-    const matchSearch =
-      !query ||
-      String(sub.id).includes(query) ||
-      (sub.learnerName || sub.username || "").toLowerCase().includes(query) ||
-      (sub.courseTitle || "").toLowerCase().includes(query)
-    const matchStatus =
-      capstoneStatusFilter === "all" || sub.status === capstoneStatusFilter
-    return matchSearch && matchStatus
-  })
-
-  const pendingCapstoneCount = capstoneQueue.filter((s) => s.status === "SUBMITTED").length
-  const passedCapstoneCount = capstoneQueue.filter((s) => s.status === "PASSED").length
-  const rejectedCapstoneCount = capstoneQueue.filter((s) => s.status === "REJECTED").length
-
   const handleOpenEditCourse = (course) => {
     setSelectedCourse(course)
     setFormData({
-      code: course.code || "",
       slug: course.slug || "",
       title: course.title || "",
       description: course.description || "",
-      track: course.track || TRACK_OPTIONS[0],
+      track: course.track,
       level: course.level || "Trung cấp",
-      cvssBase: course.cvssBase || "7.5 CAO",
-      status: course.status || "published",
-      lessonsCount: course.lessonsCount || 6,
+      cvssBase: course.cvssBase ?? "",
+      status: course.status,
     })
     setIsCourseModalOpen(true)
   }
@@ -317,21 +174,22 @@ export function AdminCourses() {
     if (!formData.title.trim() || savingCourse) return
     setSavingCourse(true)
 
-    const generatedSlug =
-      formData.slug.trim() ||
-      formData.code.toLowerCase().replace(/[^a-z0-9]+/g, "-") ||
-      `khoa-hoc-${Date.now().toString().slice(-4)}`
-    const backendDifficulty = LEVEL_TO_BACKEND[formData.level] || "MEDIUM"
+    const payload = {
+      title: formData.title.trim(),
+      slug: formData.slug.trim(),
+      description: formData.description.trim(),
+      difficulty: selectedCourse?.level === formData.level
+        ? selectedCourse.difficulty : LEVEL_TO_BACKEND[formData.level],
+      published: formData.status === "published",
+      metadata: {
+        track: formData.track.trim() || null,
+        cvssBase: formData.cvssBase === "" ? null : Number(formData.cvssBase),
+      },
+    }
 
     try {
       if (selectedCourse) {
-        await api.put(`/courses/${selectedCourse.id}`, {
-          title: formData.title.trim(),
-          slug: generatedSlug,
-          description: formData.description.trim() || selectedCourse.description,
-          difficulty: backendDifficulty,
-          published: formData.status === "published",
-        })
+        await api.put(`/courses/${selectedCourse.id}`, payload)
         await loadCourses()
         useNotificationStore.getState().success(
           "Đã cập nhật khóa học lên máy chủ",
@@ -339,13 +197,7 @@ export function AdminCourses() {
         )
         setIsCourseModalOpen(false)
       } else {
-        await api.post("/courses", {
-          title: formData.title.trim(),
-          slug: generatedSlug,
-          description: formData.description.trim() || `Giáo trình chuyên đề ${formData.track}`,
-          difficulty: backendDifficulty,
-          published: formData.status === "published",
-        })
+        await api.post("/courses", payload)
         await loadCourses()
         useNotificationStore.getState().success(
           "Đã tạo khóa học mới trên máy chủ",
@@ -367,37 +219,18 @@ export function AdminCourses() {
   const handleOpenModulesDrawer = async (course) => {
     setModulesCourse(course)
     setLoadingModules(true)
-    setNewModuleForm({
-      title: "",
-      description: "",
-      position: (course.modules?.length || 0) + 1,
-    })
-
-    if (course.isBackendRecord && typeof course.id === "number") {
-      try {
-        const res = await courseService.getModulesByCourseId(course.id)
-        if (res.success && Array.isArray(res.data)) {
-          setCourseModules(res.data)
-          setNewModuleForm({
-            title: "",
-            description: "",
-            position: res.data.length + 1,
-          })
-          setLoadingModules(false)
-          return
-        }
-      } catch {
-        // Fallback xuống danh sách học phần cục bộ
-      }
+    setCourseModules([])
+    const res = await courseService.getModulesByCourseId(course.id)
+    if (!res.success || !Array.isArray(res.data)) {
+      setModulesCourse(null)
+      useNotificationStore.getState().error("Không thể tải học phần", res.error || "Vui lòng thử lại.")
+    } else {
+      setCourseModules(res.data)
+      setNewModuleForm({
+        title: "", description: "",
+        position: Math.max(0, ...res.data.map((item) => item.position)) + 1,
+      })
     }
-
-    const fallbackList = course.modules || []
-    setCourseModules(fallbackList)
-    setNewModuleForm({
-      title: "",
-      description: "",
-      position: fallbackList.length + 1,
-    })
     setLoadingModules(false)
   }
 
@@ -417,7 +250,7 @@ export function AdminCourses() {
       if (res.data) {
         const updated = [...courseModules, res.data].sort((a, b) => a.position - b.position)
         setCourseModules(updated)
-        setNewModuleForm({ title: "", description: "", position: updated.length + 1 })
+        setNewModuleForm({ title: "", description: "", position: Math.max(...updated.map((item) => item.position)) + 1 })
         useNotificationStore.getState().success(
           "Đã thêm học phần mới",
           `Học phần "${payload.title}" đã được lưu vào khóa học.`
@@ -434,15 +267,12 @@ export function AdminCourses() {
   }
 
   const handleDeleteModule = async (mod) => {
+    if (!window.confirm(`Gỡ học phần "${mod.title}" và các bài học bên trong?`)) return
     try {
       await api.delete(`/modules/${mod.id}`)
       const nextModules = courseModules.filter((m) => m.id !== mod.id)
       setCourseModules(nextModules)
-      if (modulesCourse) {
-        setCourses((prev) =>
-          prev.map((c) => (c.id === modulesCourse.id ? { ...c, modules: nextModules } : c))
-        )
-      }
+      await loadCourses()
       useNotificationStore.getState().warning(
         "Đã gỡ học phần",
         `Học phần "${mod.title}" đã được xóa khỏi cấu trúc khóa học.`
@@ -455,128 +285,13 @@ export function AdminCourses() {
     }
   }
 
-  // Mở ngăn kéo thẩm định Capstone NIST Rubric
-  const handleOpenCapstoneReview = (submission = null) => {
-    if (submission) {
-      setActiveSubmission(submission)
-      setRubricForm({
-        submissionId: String(submission.id),
-        rubricReconScore: submission.rubricReconScore ?? 16,
-        rubricExploitScore: submission.rubricExploitScore ?? 28,
-        rubricRemediationScore: submission.rubricRemediationScore ?? 24,
-        rubricReportScore: submission.rubricReportScore ?? 12,
-        feedback: submission.feedback || "",
-      })
-    } else {
-      const manualStub = {
-        id: "",
-        courseTitle: "Thẩm định trực tiếp theo Mã hồ sơ máy chủ",
-        learnerName: "Học viên nộp trên hệ thống",
-        username: "submission-direct",
-        solutionUrl: "",
-        reportContent:
-          "Nhập chính xác Mã hồ sơ (Submission ID) từ cơ sở dữ liệu máy chủ để gửi kết quả chấm điểm NIST NICE Rubric qua API POST /api/courses/capstone/{submissionId}/evaluate.",
-        status: "SUBMITTED",
-        isManualLookup: true,
-      }
-      setActiveSubmission(manualStub)
-      setRubricForm({
-        submissionId: "",
-        rubricReconScore: 18,
-        rubricExploitScore: 30,
-        rubricRemediationScore: 26,
-        rubricReportScore: 13,
-        feedback: "",
-      })
-    }
-  }
-
-  const calculatedTotalScore =
-    Number(rubricForm.rubricReconScore || 0) +
-    Number(rubricForm.rubricExploitScore || 0) +
-    Number(rubricForm.rubricRemediationScore || 0) +
-    Number(rubricForm.rubricReportScore || 0)
-
-  const isPassingScore = calculatedTotalScore >= 80
-
-  const handleInsertFeedbackTemplate = () => {
-    const template = isPassingScore
-      ? `Hồ sơ đồ án đạt chuẩn Rubric NIST NICE (${calculatedTotalScore}/100 điểm). Phân tích bề mặt tấn công đầy đủ, bằng chứng khai thác có kiểm soát và đề xuất vá lỗi khả thi.`
-      : `Hồ sơ hiện đạt ${calculatedTotalScore}/100 điểm (yêu cầu tối thiểu 80/100). Vui lòng bổ sung chi tiết phân tích nguyên nhân gốc rễ và bằng chứng kiểm thử hồi quy sau khi vá lỗi.`
-    setRubricForm((prev) => ({ ...prev, feedback: template }))
-  }
-
-  const handleSubmitCapstoneEvaluation = async (e) => {
-    e.preventDefault()
-    const targetId = String(rubricForm.submissionId || activeSubmission?.id || "").trim()
-    if (!targetId) {
-      useNotificationStore.getState().warning(
-        "Thiếu mã hồ sơ Capstone",
-        "Vui lòng nhập Mã hồ sơ (Submission ID) hợp lệ trước khi gửi đánh giá."
-      )
-      return
-    }
-
-    const payload = {
-      rubricReconScore: Math.min(20, Math.max(0, Number(rubricForm.rubricReconScore) || 0)),
-      rubricExploitScore: Math.min(35, Math.max(0, Number(rubricForm.rubricExploitScore) || 0)),
-      rubricRemediationScore: Math.min(30, Math.max(0, Number(rubricForm.rubricRemediationScore) || 0)),
-      rubricReportScore: Math.min(15, Math.max(0, Number(rubricForm.rubricReportScore) || 0)),
-      feedback:
-        rubricForm.feedback.trim() ||
-        (isPassingScore
-          ? `Đạt chuẩn NIST NICE (${calculatedTotalScore}/100 điểm).`
-          : `Chưa đạt ngưỡng chuẩn (${calculatedTotalScore}/100 điểm). Cần bổ sung tài liệu khắc phục.`),
-    }
-
-    setEvaluatingCapstone(true)
-    try {
-      const response = await api.post(`/courses/capstone/${targetId}/evaluate`, payload)
-      const evaluated = response.data
-      setCapstoneQueue((prev) => {
-        const exists = prev.some((item) => String(item.id) === String(evaluated.id))
-        if (exists) {
-          return prev.map((item) =>
-            String(item.id) === String(evaluated.id)
-              ? { ...item, ...evaluated, isMockSample: false }
-              : item
-          )
-        }
-        return [{ ...evaluated, isMockSample: false }, ...prev]
-      })
-      useNotificationStore.getState().success(
-        "Đã ghi nhận thẩm định NIST Rubric",
-        `Hồ sơ #${evaluated.id} đạt ${evaluated.totalScore}/100 điểm (${
-          evaluated.status === "PASSED" ? "ĐẠT CHUẨN" : "CẦN BỔ SUNG"
-        }).`
-      )
-      setActiveSubmission(null)
-    } catch (err) {
-      const httpStatus = err?.response?.status
-      if (activeSubmission?.isManualLookup && httpStatus === 404) {
-        useNotificationStore.getState().error(
-          "Không tìm thấy hồ sơ trên máy chủ",
-          `Mã hồ sơ Capstone #${targetId} chưa tồn tại trong cơ sở dữ liệu.`
-        )
-        return
-      }
-
-      useNotificationStore.getState().error(
-        "Không thể lưu kết quả thẩm định",
-        parseApiError(err, "Đã xảy ra lỗi khi gửi đánh giá Capstone lên máy chủ.")
-      )
-    } finally {
-      setEvaluatingCapstone(false)
-    }
-  }
-
   return (
     <div className="space-y-6 pb-12 animate-fade-in-up">
       <AdminHeader
         title="Quản trị Khóa học, Học phần & Thẩm định Capstone"
         subtitle="Quản lý danh mục giáo trình, cấu trúc học phần chuyên đề và chấm điểm đồ án Capstone theo khung chuẩn NIST NICE."
-        statusLabel={isLiveCourses ? "ĐỒNG BỘ GIÁO TRÌNH TRỰC TIẾP" : "GIÁO TRÌNH MẪU NGOẠI TUYẾN"}
-        statusTone={isLiveCourses ? "operational" : "sample"}
+        statusLabel={loading ? "ĐANG TẢI" : isLiveCourses ? "ĐÃ ĐỒNG BỘ" : "KHÔNG TẢI ĐƯỢC DỮ LIỆU"}
+        statusTone={isLiveCourses ? "operational" : "degraded"}
         actions={
           <div className="flex items-center gap-2 flex-wrap">
             <Button
@@ -588,7 +303,6 @@ export function AdminCourses() {
             >
               Làm mới
             </Button>
-            {activeTab === "courses" ? (
               <Button
                 variant="primary"
                 size="sm"
@@ -597,66 +311,13 @@ export function AdminCourses() {
               >
                 Thêm khóa học mới
               </Button>
-            ) : (
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => handleOpenCapstoneReview(null)}
-                leftIcon={<ClipboardCheck className="h-3.5 w-3.5" />}
-              >
-                Thẩm định theo Mã hồ sơ
-              </Button>
-            )}
           </div>
         }
       />
 
-      {/* Thanh chuyển đổi 2 phân khu: Khóa học & Học phần / Thẩm định Capstone */}
-      <div
-        role="tablist"
-        aria-label="Phân khu quản trị đào tạo"
-        className="inline-flex items-center gap-1.5 p-1 rounded-xl bg-t-surface-2 border border-t-border"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "courses"}
-          onClick={() => setActiveTab("courses")}
-          className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-            activeTab === "courses"
-              ? "bg-t-surface text-t-text shadow-2xs border border-t-border font-semibold"
-              : "text-t-text-3 hover:text-t-text border border-transparent"
-          }`}
-        >
-          <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Khóa học & Học phần ({courses.length})</span>
-        </button>
-
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "capstone"}
-          onClick={() => setActiveTab("capstone")}
-          className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-            activeTab === "capstone"
-              ? "bg-t-surface text-t-text shadow-2xs border border-t-border font-semibold"
-              : "text-t-text-3 hover:text-t-text border border-transparent"
-          }`}
-        >
-          <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Thẩm định Đồ án Capstone (NIST Rubric)</span>
-          {pendingCapstoneCount > 0 && (
-            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono-tech font-semibold bg-t-warn-bg text-t-warn">
-              {pendingCapstoneCount}
-            </span>
-          )}
-        </button>
-      </div>
-
-      {/* ====================================================================
-          TAB 1: QUẢN TRỊ KHÓA HỌC & HỌC PHẦN (MODULES)
-         ==================================================================== */}
-      {activeTab === "courses" && (
+      <Link to="/admin/capstones" className="inline-flex items-center gap-2 text-sm text-t-accent">
+        <ClipboardCheck className="h-4 w-4" /> Thẩm định đồ án Capstone
+      </Link>
         <div className="space-y-4">
           <Card variant="flat" className="p-4 bg-t-surface border-t-border">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
@@ -726,7 +387,7 @@ export function AdminCourses() {
                       </td>
 
                       <td className="py-3.5 px-4 text-t-text-3 whitespace-nowrap">
-                        {c.track}
+                        {c.track || "Chưa phân loại"}
                       </td>
 
                       <td className="py-3.5 px-4 whitespace-nowrap">
@@ -736,7 +397,7 @@ export function AdminCourses() {
                       </td>
 
                       <td className="py-3.5 px-4 font-mono-tech text-[11px] font-medium text-t-crit whitespace-nowrap">
-                        CVSS {c.cvssBase}
+                        {c.cvssBase == null ? "—" : `CVSS ${c.cvssBase}`}
                       </td>
 
                       <td className="py-3.5 px-4 font-mono-tech text-[11px] text-t-text-3 whitespace-nowrap">
@@ -786,7 +447,9 @@ export function AdminCourses() {
                   {filteredCourses.length === 0 && (
                     <tr>
                       <td colSpan={7} className="py-10 text-center text-t-text-3">
-                        Không có khóa học nào khớp với tiêu chí tìm kiếm.
+                        {loading ? "Đang tải khóa học..." : isLiveCourses
+                          ? "Không có khóa học nào khớp với tiêu chí tìm kiếm."
+                          : "Không tải được danh sách khóa học. Hãy thử làm mới."}
                       </td>
                     </tr>
                   )}
@@ -795,227 +458,6 @@ export function AdminCourses() {
             </div>
           </Card>
         </div>
-      )}
-
-      {/* ====================================================================
-          TAB 2: THẨM ĐỊNH ĐỒ ÁN CAPSTONE (NIST RUBRIC REVIEW)
-         ==================================================================== */}
-      {activeTab === "capstone" && (
-        <div className="space-y-4">
-          {/* Tóm tắt hàng đợi thẩm định */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <Card variant="flat" className="p-4 bg-t-surface border-t-border">
-              <div className="text-[11px] font-mono-tech uppercase text-t-text-3">
-                Tổng hồ sơ Capstone
-              </div>
-              <div className="mt-1 text-2xl font-bold font-mono-tech text-t-text">
-                {capstoneQueue.length}
-              </div>
-            </Card>
-            <Card variant="flat" className="p-4 bg-t-surface border-t-border">
-              <div className="text-[11px] font-mono-tech uppercase text-t-text-3">
-                Đang chờ chấm điểm
-              </div>
-              <div className="mt-1 text-2xl font-bold font-mono-tech text-t-warn">
-                {pendingCapstoneCount}
-              </div>
-            </Card>
-            <Card variant="flat" className="p-4 bg-t-surface border-t-border">
-              <div className="text-[11px] font-mono-tech uppercase text-t-text-3">
-                Đạt chuẩn (&ge; 80 điểm)
-              </div>
-              <div className="mt-1 text-2xl font-bold font-mono-tech text-t-ok">
-                {passedCapstoneCount}
-              </div>
-            </Card>
-            <Card variant="flat" className="p-4 bg-t-surface border-t-border">
-              <div className="text-[11px] font-mono-tech uppercase text-t-text-3">
-                Yêu cầu bổ sung
-              </div>
-              <div className="mt-1 text-2xl font-bold font-mono-tech text-t-crit">
-                {rejectedCapstoneCount}
-              </div>
-            </Card>
-          </div>
-
-          {/* Thanh lọc hàng đợi Capstone */}
-          <Card variant="flat" className="p-4 bg-t-surface border-t-border">
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-              <div className="relative flex-1">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-t-text-3" aria-hidden="true" />
-                <input
-                  id="capstone-search"
-                  name="capstoneSearch"
-                  type="text"
-                  aria-label="Tìm hồ sơ Capstone theo mã, học viên hoặc khóa học"
-                  placeholder="Tìm kiếm theo mã hồ sơ, tên học viên hoặc khóa học..."
-                  value={capstoneSearch}
-                  onChange={(e) => setCapstoneSearch(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 rounded-xl text-xs bg-t-surface-2 border border-t-border text-t-text placeholder:text-t-text-3 focus:outline-none focus:border-t-accent"
-                />
-              </div>
-
-              <div className="flex items-center gap-2 flex-wrap">
-                <select
-                  id="capstone-status-filter"
-                  name="capstoneStatusFilter"
-                  aria-label="Lọc hồ sơ Capstone theo trạng thái"
-                  value={capstoneStatusFilter}
-                  onChange={(e) => setCapstoneStatusFilter(e.target.value)}
-                  className="px-3 py-2 rounded-xl text-xs bg-t-surface-2 border border-t-border text-t-text focus:outline-none focus:border-t-accent cursor-pointer"
-                >
-                  <option value="all">Tất cả trạng thái</option>
-                  <option value="SUBMITTED">Chờ thẩm định</option>
-                  <option value="PASSED">Đạt chuẩn NIST</option>
-                  <option value="REJECTED">Cần bổ sung</option>
-                </select>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={loadCapstones}
-                  disabled={loadingCapstones}
-                  leftIcon={
-                    <RefreshCw
-                      className={`h-3.5 w-3.5 ${loadingCapstones ? "animate-spin" : ""}`}
-                    />
-                  }
-                >
-                  Làm mới
-                </Button>
-              </div>
-            </div>
-          </Card>
-
-          {capstoneError && (
-            <div className="rounded-xl bg-t-crit-bg border border-t-crit/25 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-t-crit">
-              <div className="flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4 shrink-0" />
-                <span>{capstoneError}</span>
-              </div>
-              <Button variant="outline" size="sm" onClick={loadCapstones}>
-                Thử lại
-              </Button>
-            </div>
-          )}
-
-          {/* Bảng hàng đợi thẩm định Đồ án Capstone */}
-          <Card variant="flat" padding="none" className="bg-t-surface border-t-border">
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-left text-[13px]">
-                <thead>
-                  <tr className="bg-t-surface-2 border-b border-t-border text-t-text-3 font-semibold">
-                    <th className="py-3 px-4">Mã & Học viên</th>
-                    <th className="py-3 px-4">Khóa học Capstone</th>
-                    <th className="py-3 px-4">Hồ sơ đính kèm</th>
-                    <th className="py-3 px-4">Điểm Rubric (100)</th>
-                    <th className="py-3 px-4">Trạng thái</th>
-                    <th className="py-3 px-4 text-right">Thao tác</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-t-border">
-                  {loadingCapstones ? (
-                    Array.from({ length: 4 }).map((_, idx) => (
-                      <tr key={idx}>
-                        <td className="py-4 px-4"><div className="h-4 w-32 rounded bg-t-surface-2" /></td>
-                        <td className="py-4 px-4"><div className="h-4 w-44 rounded bg-t-surface-2" /></td>
-                        <td className="py-4 px-4"><div className="h-4 w-24 rounded bg-t-surface-2" /></td>
-                        <td className="py-4 px-4"><div className="h-4 w-20 rounded bg-t-surface-2" /></td>
-                        <td className="py-4 px-4"><div className="h-5 w-24 rounded bg-t-surface-2" /></td>
-                        <td className="py-4 px-4"><div className="h-7 w-28 ml-auto rounded bg-t-surface-2" /></td>
-                      </tr>
-                    ))
-                  ) : filteredCapstones.map((sub) => {
-                    const meta = getCapstoneStatusMeta(sub.status)
-                    return (
-                      <tr
-                        key={sub.id}
-                        className="hover:bg-t-hover dark:hover:bg-t-hover/60 transition-colors"
-                      >
-                        <td className="py-3.5 px-4 whitespace-nowrap">
-                          <div className="flex items-center gap-2">
-                            <span className="font-mono-tech text-[11px] font-semibold text-t-accent">
-                              #{sub.id}
-                            </span>
-                            <span className="font-semibold text-t-text">
-                              {sub.learnerName || sub.username}
-                            </span>
-                          </div>
-                          <div className="text-[10px] font-mono-tech text-t-text-3 mt-0.5">
-                            Nộp lúc: {formatDateTime(sub.submittedAt)}
-                          </div>
-                        </td>
-
-                        <td className="py-3.5 px-4 max-w-[240px]">
-                          <div className="font-medium text-t-text truncate" title={sub.courseTitle}>
-                            {sub.courseTitle}
-                          </div>
-                          <div className="text-[11px] text-t-text-3 line-clamp-1">
-                            {sub.reportContent}
-                          </div>
-                        </td>
-
-                        <td className="py-3.5 px-4 whitespace-nowrap">
-                          {isSafeHttpUrl(sub.solutionUrl) ? (
-                            <a
-                              href={sub.solutionUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-[11px] font-mono-tech text-t-accent hover:underline"
-                            >
-                              <span>Kho báo cáo</span>
-                              <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                            </a>
-                          ) : (
-                            <span className="text-[11px] text-t-text-3">Báo cáo nội tuyến</span>
-                          )}
-                        </td>
-
-                        <td className="py-3.5 px-4 font-mono-tech text-[11px] whitespace-nowrap">
-                          <div className="font-semibold text-t-text">
-                            {sub.totalScore ?? 0} / 100 điểm
-                          </div>
-                          <div className="text-[10px] text-t-text-3">
-                            TS:{sub.rubricReconScore ?? 0}/20 &middot; KT:{sub.rubricExploitScore ?? 0}/35 &middot; Vá:{sub.rubricRemediationScore ?? 0}/30 &middot; BC:{sub.rubricReportScore ?? 0}/15
-                          </div>
-                        </td>
-
-                        <td className="py-3.5 px-4 whitespace-nowrap">
-                          <Badge variant={meta.variant} size="sm" dot>
-                            {meta.label}
-                          </Badge>
-                        </td>
-
-                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                          <button
-                            type="button"
-                            onClick={() => handleOpenCapstoneReview(sub)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium text-t-accent hover:bg-t-accent-bg border border-t-accent/25 transition-colors cursor-pointer"
-                          >
-                            <ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Thẩm định Rubric</span>
-                          </button>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                  {!loadingCapstones && filteredCapstones.length === 0 && (
-                    <tr>
-                      <td colSpan={6} className="py-10 text-center text-t-text-3">
-                        {capstoneError
-                          ? "Không thể hiển thị danh sách do lỗi kết nối máy chủ."
-                          : capstoneQueue.length === 0
-                          ? "Hiện chưa có hồ sơ đồ án Capstone nào được nộp lên hệ thống."
-                          : "Không có hồ sơ Capstone nào khớp với bộ lọc hiện tại."}
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </Card>
-        </div>
-      )}
-
       {/* ====================================================================
           MODAL: TẠO / CHỈNH SỬA KHÓA HỌC
          ==================================================================== */}
@@ -1051,15 +493,15 @@ export function AdminCourses() {
                     htmlFor="course-form-code"
                     className="block text-t-text font-medium mb-1.5"
                   >
-                    Mã khóa học
+                    Mã đường dẫn (slug)
                   </label>
                   <input
                     id="course-form-code"
                     name="courseCode"
                     type="text"
                     required
-                    value={formData.code}
-                    onChange={(e) => setFormData({ ...formData, code: e.target.value })}
+                    value={formData.slug}
+                    onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl bg-t-surface-2 border border-t-border text-t-text font-mono-tech focus:outline-none focus:border-t-accent"
                   />
                 </div>
@@ -1111,19 +553,20 @@ export function AdminCourses() {
                 >
                   Chuyên đề đào tạo
                 </label>
-                <select
+                <input list="course-track-options" maxLength={160}
                   id="course-form-track"
                   name="courseTrack"
                   value={formData.track}
                   onChange={(e) => setFormData({ ...formData, track: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl bg-t-surface-2 border border-t-border text-t-text focus:outline-none focus:border-t-accent"
-                >
+                />
+                <datalist id="course-track-options">
                   {TRACK_OPTIONS.map((t) => (
                     <option key={t} value={t}>
                       {t}
                     </option>
                   ))}
-                </select>
+                </datalist>
               </div>
 
               <div>
@@ -1144,7 +587,7 @@ export function AdminCourses() {
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label
                     htmlFor="course-form-cvss"
@@ -1155,26 +598,9 @@ export function AdminCourses() {
                   <input
                     id="course-form-cvss"
                     name="courseCvss"
-                    type="text"
+                    type="number" min={0} max={10} step={0.1}
                     value={formData.cvssBase}
                     onChange={(e) => setFormData({ ...formData, cvssBase: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-t-surface-2 border border-t-border text-t-text font-mono-tech focus:outline-none focus:border-t-accent"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="course-form-lessons"
-                    className="block text-t-text font-medium mb-1.5"
-                  >
-                    Số bài học
-                  </label>
-                  <input
-                    id="course-form-lessons"
-                    name="courseLessonsCount"
-                    type="number"
-                    min={1}
-                    value={formData.lessonsCount}
-                    onChange={(e) => setFormData({ ...formData, lessonsCount: Number(e.target.value) })}
                     className="w-full px-3 py-2 rounded-xl bg-t-surface-2 border border-t-border text-t-text font-mono-tech focus:outline-none focus:border-t-accent"
                   />
                 </div>
@@ -1398,329 +824,6 @@ export function AdminCourses() {
         </div>
       )}
 
-      {/* ====================================================================
-          DRAWER: THẨM ĐỊNH ĐỒ ÁN CAPSTONE (NIST NICE RUBRIC)
-         ==================================================================== */}
-      {activeSubmission && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="capstone-drawer-title"
-          className="fixed inset-0 z-50 flex justify-end bg-slate-950/60 backdrop-blur-xs"
-        >
-          <div className="w-full max-w-2xl h-full bg-t-surface border-l border-t-border flex flex-col shadow-2xl">
-            <div className="p-5 border-b border-t-border flex items-start justify-between gap-3">
-              <div className="space-y-1 min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-mono-tech text-[10px] font-semibold uppercase px-2 py-0.5 rounded bg-t-surface-2 text-t-accent border border-t-border">
-                    HỘI ĐỒNG THẨM ĐỊNH NIST NICE
-                  </span>
-                  {!activeSubmission.isManualLookup && (
-                    <span className="font-mono-tech text-[11px] text-t-text-3">
-                      Hồ sơ #{activeSubmission.id}
-                    </span>
-                  )}
-                </div>
-                <h3
-                  id="capstone-drawer-title"
-                  className="font-serif-editorial text-lg font-semibold text-t-text"
-                >
-                  {activeSubmission.courseTitle}
-                </h3>
-                <p className="text-xs text-t-text-3">
-                  Học viên: <strong className="text-t-text">{activeSubmission.learnerName || activeSubmission.username}</strong>
-                  {activeSubmission.submittedAt && ` · Nộp lúc ${formatDateTime(activeSubmission.submittedAt)}`}
-                </p>
-              </div>
-              <button
-                type="button"
-                aria-label="Đóng ngăn kéo thẩm định Capstone"
-                onClick={() => setActiveSubmission(null)}
-                className="p-1.5 rounded-lg text-t-text-3 hover:text-t-text hover:bg-t-hover cursor-pointer"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-
-            <form
-              onSubmit={handleSubmitCapstoneEvaluation}
-              className="flex-1 overflow-y-auto p-5 space-y-5 text-xs"
-            >
-              {/* Nội dung hồ sơ học viên nộp */}
-              <div className="p-4 rounded-xl bg-t-surface-2 border border-t-border space-y-2.5">
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span className="font-semibold text-t-text">
-                    Báo cáo kỹ thuật của học viên
-                  </span>
-                  {isSafeHttpUrl(activeSubmission.solutionUrl) && (
-                    <a
-                      href={activeSubmission.solutionUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-mono-tech text-[11px] text-t-accent hover:underline"
-                    >
-                      <span>Mở kho mã nguồn / bằng chứng</span>
-                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                    </a>
-                  )}
-                </div>
-                <pre className="whitespace-pre-wrap font-sans text-xs text-t-text-3 leading-relaxed">
-                  {activeSubmission.reportContent}
-                </pre>
-              </div>
-
-              {/* Nhập mã hồ sơ nếu thẩm định trực tiếp */}
-              {activeSubmission.isManualLookup && (
-                <div>
-                  <label
-                    htmlFor="capstone-submission-id"
-                    className="block text-t-text font-medium mb-1.5"
-                  >
-                    Mã hồ sơ trên máy chủ (Submission ID)
-                  </label>
-                  <input
-                    id="capstone-submission-id"
-                    name="capstoneSubmissionId"
-                    type="number"
-                    min={1}
-                    required
-                    placeholder="Ví dụ: 1"
-                    value={rubricForm.submissionId}
-                    onChange={(e) =>
-                      setRubricForm({ ...rubricForm, submissionId: e.target.value })
-                    }
-                    className="w-full px-3 py-2 rounded-xl bg-t-surface-2 border border-t-border text-t-text font-mono-tech focus:outline-none focus:border-t-accent"
-                  />
-                </div>
-              )}
-
-              {/* 4 Tiêu chí NIST NICE Rubric (Tổng 100 điểm) */}
-              <div className="space-y-4">
-                <div className="flex items-center justify-between gap-2 pb-2 border-b border-t-border">
-                  <span className="font-semibold text-t-text">
-                    Bảng điểm NIST NICE Rubric (Ngưỡng đạt: &ge; 80/100)
-                  </span>
-                  <Badge variant={isPassingScore ? "success" : "danger"} size="sm" dot>
-                    {calculatedTotalScore} / 100 &middot; {isPassingScore ? "Đạt chuẩn" : "Chưa đạt"}
-                  </Badge>
-                </div>
-
-                {/* 1. Trinh sát (0 - 20) */}
-                <div className="p-3.5 rounded-xl border border-t-border bg-t-bg space-y-2">
-                  <div className="flex items-center justify-between gap-3">
-                    <label
-                      htmlFor="capstone-recon-input"
-                      className="font-medium text-t-text"
-                    >
-                      1. Trinh sát & Lập bản đồ bề mặt (Tối đa 20)
-                    </label>
-                    <input
-                      id="capstone-recon-input"
-                      name="rubricReconScore"
-                      type="number"
-                      min={0}
-                      max={20}
-                      required
-                      value={rubricForm.rubricReconScore}
-                      onChange={(e) =>
-                        setRubricForm({
-                          ...rubricForm,
-                          rubricReconScore: Math.min(20, Math.max(0, Number(e.target.value) || 0)),
-                        })
-                      }
-                      className="w-20 px-2.5 py-1 rounded-lg text-right font-mono-tech font-semibold bg-t-surface border border-t-border text-t-text"
-                    />
-                  </div>
-                  <input
-                    id="capstone-recon-range"
-                    name="rubricReconScoreRange"
-                    type="range"
-                    min={0}
-                    max={20}
-                    aria-label="Thanh trượt điểm Trinh sát"
-                    value={rubricForm.rubricReconScore}
-                    onChange={(e) =>
-                      setRubricForm({ ...rubricForm, rubricReconScore: Number(e.target.value) })
-                    }
-                    className="w-full accent-t-accent cursor-pointer"
-                  />
-                </div>
-
-                {/* 2. Khai thác (0 - 35) */}
-                <div className="p-3.5 rounded-xl border border-t-border bg-t-bg space-y-2">
-                  <div className="flex items-center justify-between gap-3">
-                    <label
-                      htmlFor="capstone-exploit-input"
-                      className="font-medium text-t-text"
-                    >
-                      2. Phân tích & Khai thác lỗ hổng (Tối đa 35)
-                    </label>
-                    <input
-                      id="capstone-exploit-input"
-                      name="rubricExploitScore"
-                      type="number"
-                      min={0}
-                      max={35}
-                      required
-                      value={rubricForm.rubricExploitScore}
-                      onChange={(e) =>
-                        setRubricForm({
-                          ...rubricForm,
-                          rubricExploitScore: Math.min(35, Math.max(0, Number(e.target.value) || 0)),
-                        })
-                      }
-                      className="w-20 px-2.5 py-1 rounded-lg text-right font-mono-tech font-semibold bg-t-surface border border-t-border text-t-text"
-                    />
-                  </div>
-                  <input
-                    id="capstone-exploit-range"
-                    name="rubricExploitScoreRange"
-                    type="range"
-                    min={0}
-                    max={35}
-                    aria-label="Thanh trượt điểm Khai thác lỗ hổng"
-                    value={rubricForm.rubricExploitScore}
-                    onChange={(e) =>
-                      setRubricForm({ ...rubricForm, rubricExploitScore: Number(e.target.value) })
-                    }
-                    className="w-full accent-t-accent cursor-pointer"
-                  />
-                </div>
-
-                {/* 3. Vá lỗi & Gia cố (0 - 30) */}
-                <div className="p-3.5 rounded-xl border border-t-border bg-t-bg space-y-2">
-                  <div className="flex items-center justify-between gap-3">
-                    <label
-                      htmlFor="capstone-remediation-input"
-                      className="font-medium text-t-text"
-                    >
-                      3. Vá lỗi & Gia cố kiến trúc (Tối đa 30)
-                    </label>
-                    <input
-                      id="capstone-remediation-input"
-                      name="rubricRemediationScore"
-                      type="number"
-                      min={0}
-                      max={30}
-                      required
-                      value={rubricForm.rubricRemediationScore}
-                      onChange={(e) =>
-                        setRubricForm({
-                          ...rubricForm,
-                          rubricRemediationScore: Math.min(30, Math.max(0, Number(e.target.value) || 0)),
-                        })
-                      }
-                      className="w-20 px-2.5 py-1 rounded-lg text-right font-mono-tech font-semibold bg-t-surface border border-t-border text-t-text"
-                    />
-                  </div>
-                  <input
-                    id="capstone-remediation-range"
-                    name="rubricRemediationScoreRange"
-                    type="range"
-                    min={0}
-                    max={30}
-                    aria-label="Thanh trượt điểm Vá lỗi và Gia cố"
-                    value={rubricForm.rubricRemediationScore}
-                    onChange={(e) =>
-                      setRubricForm({ ...rubricForm, rubricRemediationScore: Number(e.target.value) })
-                    }
-                    className="w-full accent-t-accent cursor-pointer"
-                  />
-                </div>
-
-                {/* 4. Báo cáo kỹ thuật (0 - 15) */}
-                <div className="p-3.5 rounded-xl border border-t-border bg-t-bg space-y-2">
-                  <div className="flex items-center justify-between gap-3">
-                    <label
-                      htmlFor="capstone-report-input"
-                      className="font-medium text-t-text"
-                    >
-                      4. Chất lượng báo cáo & Bằng chứng (Tối đa 15)
-                    </label>
-                    <input
-                      id="capstone-report-input"
-                      name="rubricReportScore"
-                      type="number"
-                      min={0}
-                      max={15}
-                      required
-                      value={rubricForm.rubricReportScore}
-                      onChange={(e) =>
-                        setRubricForm({
-                          ...rubricForm,
-                          rubricReportScore: Math.min(15, Math.max(0, Number(e.target.value) || 0)),
-                        })
-                      }
-                      className="w-20 px-2.5 py-1 rounded-lg text-right font-mono-tech font-semibold bg-t-surface border border-t-border text-t-text"
-                    />
-                  </div>
-                  <input
-                    id="capstone-report-range"
-                    name="rubricReportScoreRange"
-                    type="range"
-                    min={0}
-                    max={15}
-                    aria-label="Thanh trượt điểm Báo cáo kỹ thuật"
-                    value={rubricForm.rubricReportScore}
-                    onChange={(e) =>
-                      setRubricForm({ ...rubricForm, rubricReportScore: Number(e.target.value) })
-                    }
-                    className="w-full accent-t-accent cursor-pointer"
-                  />
-                </div>
-              </div>
-
-              {/* Nhận xét thẩm định */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label
-                    htmlFor="capstone-feedback"
-                    className="font-medium text-t-text"
-                  >
-                    Nhận xét của Hội đồng thẩm định
-                  </label>
-                  <button
-                    type="button"
-                    onClick={handleInsertFeedbackTemplate}
-                    className="text-[11px] font-medium text-t-accent hover:underline cursor-pointer"
-                  >
-                    Chèn nhận xét chuẩn theo điểm
-                  </button>
-                </div>
-                <textarea
-                  id="capstone-feedback"
-                  name="capstoneFeedback"
-                  rows={3}
-                  value={rubricForm.feedback}
-                  onChange={(e) => setRubricForm({ ...rubricForm, feedback: e.target.value })}
-                  placeholder="Ghi nhận điểm mạnh, lỗ hổng cần bổ sung bằng chứng hoặc khuyến nghị phòng thủ..."
-                  className="w-full px-3 py-2 rounded-xl bg-t-surface-2 border border-t-border text-t-text placeholder:text-t-text-3 focus:outline-none focus:border-t-accent"
-                />
-              </div>
-
-              <div className="pt-3 flex items-center justify-end gap-2 border-t border-t-border">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  type="button"
-                  onClick={() => setActiveSubmission(null)}
-                >
-                  Đóng
-                </Button>
-                <Button
-                  variant="primary"
-                  size="sm"
-                  type="submit"
-                  isLoading={evaluatingCapstone}
-                  leftIcon={<ClipboardCheck className="h-3.5 w-3.5" />}
-                >
-                  Xác nhận thẩm định ({calculatedTotalScore}/100)
-                </Button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   )
 }

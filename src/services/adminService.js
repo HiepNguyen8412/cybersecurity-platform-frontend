@@ -1,6 +1,14 @@
 import api, { parseApiError } from "./api"
 
 export const adminService = {
+  async getSettings() {
+    return (await api.get("/admin/settings")).data
+  },
+
+  async updateSettings(settings) {
+    return (await api.put("/admin/settings", settings)).data
+  },
+
   /**
    * Get paginated admin audit logs
    */

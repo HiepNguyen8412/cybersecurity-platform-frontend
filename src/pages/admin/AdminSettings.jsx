@@ -1,302 +1,107 @@
-import { useState } from "react"
-import {
-  Server,
-  Lock,
-  Bell,
-  Save,
-  RotateCcw,
-} from "lucide-react"
+import { useEffect, useState } from "react"
+import { RefreshCw, Save } from "lucide-react"
 import AdminHeader from "./components/AdminHeader"
-import { Card, Button } from "../../components/common"
-import useNotificationStore from "../../stores/useNotificationStore"
+import { Button, Card } from "../../components/common"
+import adminService from "../../services/adminService"
+import { parseApiError } from "../../services/api"
 
-const STORAGE_KEY = "cyber_admin_settings"
+const fields = [
+  ["capstoneMinScore", "Điểm tối thiểu để duyệt đồ án", 100, "Áp dụng khi chấm hoặc chấm lại. Kết quả đã lưu được giữ nguyên."],
+  ["loginPerMinute", "Lượt đăng nhập mỗi phút trên một IP", 100, "Giới hạn số yêu cầu đăng nhập trong một phút."],
+  ["aiPerMinute", "Yêu cầu AI mỗi phút trên một IP", 1000, "Áp dụng cho các dịch vụ AI trên máy chủ."],
+]
 
-const DEFAULT_SETTINGS = {
-  sandboxTimeout: "45",
-  maxContainers: "64",
-  enforceMfa: true,
-  ipWhitelist: "10.0.0.0/8, 192.168.1.0/24",
-  rateLimitRequests: "120",
-  webhookUrl: "https://siem.soc-center.internal/alerts",
-  capstonePassThreshold: "80",
-}
-
-function loadSavedSettings() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return DEFAULT_SETTINGS
-    return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) }
-  } catch {
-    return DEFAULT_SETTINGS
+function validate(data) {
+  if (!Number.isInteger(data?.revision) || fields.some(([key]) => !Number.isInteger(data[key]))) {
+    throw new Error("Cấu hình máy chủ không hợp lệ.")
   }
+  return data
 }
 
 export function AdminSettings() {
-  const [settings, setSettings] = useState(loadSavedSettings)
+  const [settings, setSettings] = useState(null)
+  const [busy, setBusy] = useState(true)
+  const [error, setError] = useState("")
+  const [saved, setSaved] = useState(false)
+  const [reload, setReload] = useState(0)
 
-  const handleSave = (e) => {
-    e.preventDefault()
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(settings))
-    } catch {
-      // Bỏ qua lỗi lưu trữ cục bộ
-    }
-    useNotificationStore.getState().success(
-      "Đã lưu cấu hình cục bộ",
-      "Các tham số hạ tầng Sandbox, chính sách bảo mật và ngưỡng thẩm định đã được lưu cục bộ trên trình duyệt (localStorage)."
-    )
-  }
+  useEffect(() => {
+    let cancelled = false
+    adminService.getSettings().then(validate).then((policy) => {
+      if (!cancelled) setSettings(policy)
+    }).catch((err) => {
+      if (!cancelled) setError(parseApiError(err, "Không tải được cấu hình."))
+    }).finally(() => {
+      if (!cancelled) setBusy(false)
+    })
+    return () => { cancelled = true }
+  }, [reload])
 
-  const handleResetDefaults = () => {
-    setSettings(DEFAULT_SETTINGS)
+  async function save(event) {
+    event.preventDefault()
+    if (!settings || busy) return
+    setError("")
+    setBusy(true)
+    setSaved(false)
     try {
-      localStorage.removeItem(STORAGE_KEY)
-    } catch {
-      // Bỏ qua lỗi lưu trữ cục bộ
+      const updated = validate(await adminService.updateSettings(settings))
+      const current = validate(await adminService.getSettings())
+      if (updated.revision !== current.revision || fields.some(([key]) => current[key] !== settings[key])) {
+        setError("Cấu hình đã thay đổi. Hãy kiểm tra lại các giá trị hiện tại.")
+      } else {
+        setSaved(true)
+      }
+      setSettings(current)
+    } catch (err) {
+      setError(parseApiError(err, "Chưa xác nhận được cấu hình. Hãy tải lại trước khi thử lại."))
+    } finally {
+      setBusy(false)
     }
-    useNotificationStore.getState().info(
-      "Đã khôi phục mặc định",
-      "Các tham số cấu hình đã quay về tiêu chuẩn xuất xưởng của CyberPath."
-    )
   }
 
   return (
-    <div className="space-y-6 pb-12 animate-fade-in-up">
-      <AdminHeader
-        title="Cấu hình Hạ tầng & Chính sách An ninh"
-        subtitle="Thiết lập tham số vòng đời Sandbox Kubernetes, yêu cầu xác thực hai lớp, giới hạn lưu lượng và tích hợp SIEM (lưu cục bộ trên trình duyệt - localStorage)."
-        statusLabel="LƯU CỤC BỘ TRÊN TRÌNH DUYỆT (LOCALSTORAGE)"
-        statusTone="sample"
+    <div className="space-y-6 pb-12">
+      <AdminHeader title="Chính sách máy chủ"
+        subtitle="Quản lý điều kiện duyệt đồ án và giới hạn truy cập trên toàn hệ thống."
+        statusLabel={busy ? "ĐANG ĐỒNG BỘ" : error ? "CẦN KIỂM TRA" : "ĐÃ KẾT NỐI"}
+        statusTone={error ? "degraded" : "operational"}
+        actions={<Button variant="outline" size="sm" disabled={busy}
+          leftIcon={<RefreshCw className="h-4 w-4" />}
+          onClick={() => {
+            setError("")
+            setSaved(false)
+            setBusy(true)
+            setSettings(null)
+            setReload((value) => value + 1)
+          }}>Tải lại</Button>}
       />
-
-      <form onSubmit={handleSave} className="space-y-6 max-w-4xl">
-        {/* Phần 1: Cụm Container Sandbox */}
-        <Card variant="flat" className="p-6 bg-t-surface border-t-border space-y-4">
-          <div className="flex items-center gap-3 pb-3 border-b border-t-border">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-t-surface-2 text-t-accent border border-t-border">
-              <Server className="h-4 w-4" aria-hidden="true" />
-            </div>
-            <div>
-              <h2 className="text-sm font-semibold text-t-text">
-                Cụm Container Sandbox & Học thuật
-              </h2>
-              <p className="text-xs text-t-text-3">
-                Quy định thời lượng sống tối đa, số lượng phiên song song và ngưỡng đạt đồ án Capstone
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-            <div>
-              <label
-                htmlFor="admin-setting-sandbox-timeout"
-                className="block text-t-text font-medium mb-1.5"
-              >
-                Thời hạn tự động thu hồi (Phút)
-              </label>
-              <select
-                id="admin-setting-sandbox-timeout"
-                name="sandboxTimeout"
-                value={settings.sandboxTimeout}
-                onChange={(e) =>
-                  setSettings({ ...settings, sandboxTimeout: e.target.value })
-                }
-                className="w-full px-3 py-2 rounded-xl bg-t-surface-2 border border-t-border text-t-text focus:outline-none focus:border-t-accent"
-              >
-                <option value="15">15 phút (Bài thực hành ngắn)</option>
-                <option value="30">30 phút (Tiêu chuẩn)</option>
-                <option value="45">45 phút (Mặc định)</option>
-                <option value="60">60 phút (Kiểm tra chuyên sâu)</option>
-                <option value="120">120 phút (Diễn tập đội ngũ)</option>
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="admin-setting-max-containers"
-                className="block text-t-text font-medium mb-1.5"
-              >
-                Số container tối đa toàn hệ thống
-              </label>
-              <input
-                id="admin-setting-max-containers"
-                name="maxContainers"
-                type="number"
-                min={8}
-                max={512}
-                value={settings.maxContainers}
-                onChange={(e) =>
-                  setSettings({ ...settings, maxContainers: e.target.value })
-                }
-                className="w-full px-3 py-2 rounded-xl bg-t-surface-2 border border-t-border text-t-text font-mono-tech focus:outline-none focus:border-t-accent"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="admin-setting-capstone-threshold"
-                className="block text-t-text font-medium mb-1.5"
-              >
-                Ngưỡng đạt chuẩn NIST Rubric
-              </label>
-              <input
-                id="admin-setting-capstone-threshold"
-                name="capstonePassThreshold"
-                type="number"
-                min={60}
-                max={100}
-                value={settings.capstonePassThreshold}
-                onChange={(e) =>
-                  setSettings({ ...settings, capstonePassThreshold: e.target.value })
-                }
-                className="w-full px-3 py-2 rounded-xl bg-t-surface-2 border border-t-border text-t-text font-mono-tech focus:outline-none focus:border-t-accent"
-              />
-            </div>
-          </div>
-        </Card>
-
-        {/* Phần 2: Chính sách an ninh & Xác thực */}
-        <Card variant="flat" className="p-6 bg-t-surface border-t-border space-y-4">
-          <div className="flex items-center gap-3 pb-3 border-b border-t-border">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-t-surface-2 text-t-accent border border-t-border">
-              <Lock className="h-4 w-4" aria-hidden="true" />
-            </div>
-            <div>
-              <h2 className="text-sm font-semibold text-t-text">
-                Chính sách An ninh & Kiểm soát Truy cập
-              </h2>
-              <p className="text-xs text-t-text-3">
-                Bảo vệ cổng quản trị trước tấn công dò mật khẩu và truy cập ngoài vùng tin cậy
-              </p>
-            </div>
-          </div>
-
-          <div className="space-y-4 text-xs">
-            <div className="flex items-center justify-between gap-4 p-3.5 rounded-xl bg-t-surface-2 border border-t-border">
+      {error && <p role="alert" className="text-sm text-t-crit">{error}</p>}
+      {saved && <p role="status" className="text-sm text-t-ok">Máy chủ đã xác nhận cấu hình mới.</p>}
+      {settings && <Card variant="flat" className="p-6">
+        <form onSubmit={save} className="divide-y divide-t-border">
+          {fields.map(([key, label, max, help]) => (
+            <div key={key} className="flex flex-wrap items-center justify-between gap-4 py-5">
               <div>
-                <label
-                  htmlFor="admin-setting-enforce-mfa"
-                  className="font-semibold text-t-text cursor-pointer"
-                >
-                  Bắt buộc xác thực hai lớp (2FA/MFA) cho toàn bộ chuyên viên
-                </label>
-                <p className="text-[11px] text-t-text-3 mt-0.5">
-                  Áp dụng cho vai trò Chuyên viên phân tích, Trưởng ca SOC và Quản trị viên cấp cao
-                </p>
+                <label className="text-sm font-semibold text-t-text" htmlFor={key}>{label}</label>
+                <p className="mt-1 text-xs text-t-text-3">{help}</p>
               </div>
-              <input
-                id="admin-setting-enforce-mfa"
-                name="enforceMfa"
-                type="checkbox"
-                checked={settings.enforceMfa}
-                onChange={(e) =>
-                  setSettings({ ...settings, enforceMfa: e.target.checked })
-                }
-                className="h-4 w-4 rounded border-t-border-strong dark:border-t-border text-t-accent focus:ring-t-accent cursor-pointer shrink-0"
-              />
+              <input className="w-28 rounded-xl border border-t-border bg-t-surface-2 px-3 py-2 text-t-text"
+                id={key} required type="number" min={1} max={max} disabled={busy}
+                value={settings[key]} onChange={(event) => {
+                  setSaved(false)
+                  setSettings({ ...settings, [key]: event.target.value === "" ? "" : event.target.valueAsNumber })
+                }} />
             </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label
-                  htmlFor="admin-setting-ip-whitelist"
-                  className="block text-t-text font-medium mb-1.5"
-                >
-                  Dải mạng tin cậy cho quyền Quản trị viên
-                </label>
-                <input
-                  id="admin-setting-ip-whitelist"
-                  name="ipWhitelist"
-                  type="text"
-                  value={settings.ipWhitelist}
-                  onChange={(e) =>
-                    setSettings({ ...settings, ipWhitelist: e.target.value })
-                  }
-                  className="w-full px-3 py-2 rounded-xl bg-t-surface-2 border border-t-border text-t-text font-mono-tech focus:outline-none focus:border-t-accent"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="admin-setting-rate-limit"
-                  className="block text-t-text font-medium mb-1.5"
-                >
-                  Giới hạn yêu cầu tối đa (lượt/IP/phút)
-                </label>
-                <input
-                  id="admin-setting-rate-limit"
-                  name="rateLimitRequests"
-                  type="number"
-                  min={10}
-                  max={2000}
-                  value={settings.rateLimitRequests}
-                  onChange={(e) =>
-                    setSettings({ ...settings, rateLimitRequests: e.target.value })
-                  }
-                  className="w-full px-3 py-2 rounded-xl bg-t-surface-2 border border-t-border text-t-text font-mono-tech focus:outline-none focus:border-t-accent"
-                />
-              </div>
-            </div>
+          ))}
+          <div className="flex justify-end pt-5">
+            <Button type="submit" disabled={busy} leftIcon={<Save className="h-4 w-4" />}>Lưu chính sách</Button>
           </div>
-        </Card>
-
-        {/* Phần 3: Tích hợp Webhook SIEM */}
-        <Card variant="flat" className="p-6 bg-t-surface border-t-border space-y-4">
-          <div className="flex items-center gap-3 pb-3 border-b border-t-border">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-t-surface-2 text-t-ok border border-t-border">
-              <Bell className="h-4 w-4" aria-hidden="true" />
-            </div>
-            <div>
-              <h2 className="text-sm font-semibold text-t-text">
-                Tích hợp Webhook Điều tra SIEM & Cảnh báo
-              </h2>
-              <p className="text-xs text-t-text-3">
-                Chuyển tiếp tức thì các sự kiện mức độ nghiêm trọng tới hệ thống SIEM tập trung
-              </p>
-            </div>
-          </div>
-
-          <div className="text-xs space-y-1.5">
-            <label
-              htmlFor="admin-setting-webhook-url"
-              className="block text-t-text font-medium"
-            >
-              Địa chỉ Webhook tiếp nhận cảnh báo
-            </label>
-            <input
-              id="admin-setting-webhook-url"
-              name="webhookUrl"
-              type="url"
-              value={settings.webhookUrl}
-              onChange={(e) =>
-                setSettings({ ...settings, webhookUrl: e.target.value })
-              }
-              className="w-full px-3 py-2 rounded-xl bg-t-surface-2 border border-t-border text-t-text font-mono-tech focus:outline-none focus:border-t-accent"
-            />
-          </div>
-        </Card>
-
-        <div className="flex items-center justify-end gap-2.5">
-          <Button
-            variant="outline"
-            size="md"
-            type="button"
-            onClick={handleResetDefaults}
-            leftIcon={<RotateCcw className="h-4 w-4" />}
-          >
-            Khôi phục mặc định
-          </Button>
-          <Button
-            variant="primary"
-            size="md"
-            type="submit"
-            leftIcon={<Save className="h-4 w-4" />}
-          >
-            Lưu toàn bộ cấu hình
-          </Button>
-        </div>
-      </form>
+        </form>
+      </Card>}
+      <p className="text-xs text-t-text-3">
+        Trang này chưa hỗ trợ cấu hình xác thực hai lớp, dải mạng tin cậy, cụm Sandbox và webhook SIEM.
+        Các tùy chọn từng lưu trên trình duyệt không có hiệu lực trên máy chủ.
+      </p>
     </div>
   )
 }
