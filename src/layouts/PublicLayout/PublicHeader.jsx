@@ -25,7 +25,7 @@ const NAV_LINKS = [
   { label: "Khóa học", to: "/learning", icon: BookOpen },
   { label: "Lộ trình", to: "/learning-paths", icon: Compass },
   { label: "Phòng Lab", to: "/labs", icon: FlaskConical },
-  { label: "AI Workbench", to: "/workbench", icon: Cpu },
+  { label: "Không gian AI", to: "/workbench", icon: Cpu },
   { label: "Xác thực", to: "/verify", icon: BadgeCheck },
   { label: "Bảng giá", to: "/pricing", icon: CreditCard },
 ]

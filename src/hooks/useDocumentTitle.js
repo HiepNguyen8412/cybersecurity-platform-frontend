@@ -15,7 +15,7 @@ const EXACT_ROUTE_TITLES = {
   "/labs": "Phòng Lab thực chiến | CyberPath",
   "/security-labs": "Phòng Lab thực chiến | CyberPath",
   "/pricing": "Bảng giá & Gói học | CyberPath",
-  "/workbench": "Phòng phân tích AI & Mã nguồn | CyberPath",
+  "/workbench": "Không gian AI | CyberPath",
   "/ai-workbench": "Phòng phân tích AI & Mã nguồn | CyberPath",
   "/verify": "Xác thực chứng chỉ | CyberPath",
   "/certificates": "Xác thực chứng chỉ | CyberPath",
@@ -39,6 +39,7 @@ const EXACT_ROUTE_TITLES = {
   "/admin/courses": "Quản trị khóa học | CyberPath",
   "/admin/capstones": "Duyệt đồ án tốt nghiệp | CyberPath",
   "/admin/audit-logs": "Nhật ký kiểm toán | CyberPath",
+  "/admin/ai": "Cấu hình AI | CyberPath",
   "/admin/settings": "Cấu hình quản trị | CyberPath",
 }
 

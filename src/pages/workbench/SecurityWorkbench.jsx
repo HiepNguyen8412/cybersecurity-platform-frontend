@@ -1,11 +1,8 @@
 import { useState, useRef } from "react"
 import { Link } from "react-router-dom"
 import {
-  Code2,
-  ScrollText,
-  Bug,
-  Layers,
-  MessageSquare,
+  Settings2,
+  Languages,
   ShieldCheck,
   ShieldAlert,
   AlertTriangle,
@@ -25,52 +22,9 @@ import {
 } from "lucide-react"
 import useAuth from "../../hooks/useAuth"
 import aiService from "../../services/aiService"
-
-// ============================================================================
-// CẤU HÌNH TAB, NGÔN NGỮ & MÔ HÌNH SUY LUẬN
-// ============================================================================
-const WORKBENCH_TABS = [
-  {
-    id: "audit",
-    code: "§01",
-    label: "Kiểm toán Mã nguồn",
-    shortLabel: "Mã nguồn",
-    icon: Code2,
-    subtitle: "Phân tích tĩnh (SAST) phát hiện lỗ hổng OWASP / CWE và đề xuất vá lỗi ở cấp mã nguồn.",
-  },
-  {
-    id: "logs",
-    code: "§02",
-    label: "Phân tích Log SOC",
-    shortLabel: "Log SOC",
-    icon: ScrollText,
-    subtitle: "Truy vết dấu hiệu xâm nhập từ nhật ký HTTP Access, WAF và Windows Sysmon.",
-  },
-  {
-    id: "cve",
-    code: "§03",
-    label: "Tình báo CVE",
-    shortLabel: "CVE",
-    icon: Bug,
-    subtitle: "Giải phẫu cơ chế khai thác, vector tấn công CVSS và chiến lược vá lỗi theo NVD.",
-  },
-  {
-    id: "threat",
-    code: "§04",
-    label: "Mô hình hóa Mối đe dọa",
-    shortLabel: "STRIDE",
-    icon: Layers,
-    subtitle: "Thiết kế ma trận STRIDE & chuỗi tấn công MITRE ATT&CK cho kiến trúc mục tiêu.",
-  },
-  {
-    id: "chat",
-    code: "§05",
-    label: "Nghiên cứu Socratic",
-    shortLabel: "Socratic",
-    icon: MessageSquare,
-    subtitle: "Đối thoại học thuật đa mô hình (Gemini, ChatGPT, Claude) theo phương pháp gợi mở.",
-  },
-]
+import useWorkbenchSettings from "../../hooks/useWorkbenchSettings"
+import { isAdminUser } from "../../utils/authRoles"
+import { modulesFrom, languages, modelLabel, providerNames } from "./modules"
 
 const AUDIT_LANGUAGES = [
   { value: "java", label: "Java (Spring Boot / JDBC)" },
@@ -181,30 +135,6 @@ const THREAT_PRESETS = [
   "Cổng thanh toán trực tuyến kết nối CSDL tài chính và dịch vụ Cloud IMDSv1",
 ]
 
-const CHAT_PROVIDERS = [
-  {
-    id: "gemini",
-    backendValue: "GEMINI_3_8_HIGH",
-    label: "Gemini",
-    badgeLabel: "GEMINI 3.8 HIGH",
-    description: "Phân tích kiến trúc, mô hình hóa hệ thống & đối chiếu chuẩn NIST/RFC",
-  },
-  {
-    id: "chatgpt",
-    backendValue: "CHATGPT",
-    label: "ChatGPT",
-    badgeLabel: "GPT-4O SOCRATIC",
-    description: "Huấn luyện Red Team Socratic, gợi mở từng bước tư duy khai thác",
-  },
-  {
-    id: "claude",
-    backendValue: "CLAUDE_OPUS",
-    label: "Claude",
-    badgeLabel: "CLAUDE OPUS",
-    description: "Kiểm toán mã nguồn chuyên sâu, giải mã log và chuẩn hóa vá lỗi",
-  },
-]
-
 const CHAT_SUGGESTIONS = [
   "Tại sao Prepared Statements ngăn chặn được SQL Injection ở cấp độ biên dịch truy vấn?",
   "So sánh cơ chế bảo vệ của SameSite=Lax và Anti-CSRF Token trước tấn công CSRF.",
@@ -276,10 +206,10 @@ function buildAuditFallback(sourceCode, language) {
 
   const elapsed = Math.max(12, Math.round(performance.now() - start))
   return {
-    provider: "ACADEMIC_HEURISTIC",
+    provider: "CyberPath",
     modelName: "CyberPath-SAST-Heuristic-v2",
     taskType: "CODE_AUDIT",
-    title: `Báo cáo Kiểm toán Mã nguồn (${language.toUpperCase()}) — Phân tích Mẫu Học Thuật`,
+    title: `Báo cáo Kiểm toán Mã nguồn (${language.toUpperCase()}) — Phân tích Mẫu trên trình duyệt`,
     analysisResult: `### Kết quả Phân tích Tĩnh Theo Chuẩn CWE / OWASP ASVS\n\n${sections.join("\n\n")}`,
     keyFindings: findings,
     recommendations,
@@ -337,7 +267,7 @@ function buildLogFallback(logContent) {
 
   const elapsed = Math.max(10, Math.round(performance.now() - start))
   return {
-    provider: "ACADEMIC_HEURISTIC",
+    provider: "CyberPath",
     modelName: "CyberPath-SOC-LogParser-v2",
     taskType: "LOG_ANALYSIS",
     title: `Báo cáo Truy vết Nhật ký SOC (${lines.length} dòng sự kiện)`,
@@ -400,7 +330,7 @@ function buildCveFallback(cveId) {
 
   if (matched) {
     return {
-      provider: "ACADEMIC_HEURISTIC",
+      provider: "CyberPath",
       modelName: "CyberPath-CVE-Archive-v2",
       taskType: "CVE_ANALYSIS",
       title: matched.title,
@@ -412,7 +342,7 @@ function buildCveFallback(cveId) {
   }
 
   return {
-    provider: "ACADEMIC_HEURISTIC",
+    provider: "CyberPath",
     modelName: "CyberPath-CVE-Archive-v2",
     taskType: "CVE_ANALYSIS",
     title: `Khung Thẩm định Tình báo ${normalized}`,
@@ -445,7 +375,7 @@ function buildThreatFallback(topic) {
       : "Phân tích ranh giới tin cậy (Trust Boundaries) giữa vùng DMZ công khai, tầng xử lý nghiệp vụ và tầng lưu trữ dữ liệu lõi."
 
   return {
-    provider: "ACADEMIC_HEURISTIC",
+    provider: "CyberPath",
     modelName: "CyberPath-STRIDE-Planner-v2",
     taskType: "THREAT_SCENARIO",
     title: `Mô hình hóa Mối đe dọa STRIDE & MITRE ATT&CK: ${cleanTopic}`,
@@ -464,9 +394,8 @@ function buildThreatFallback(topic) {
   }
 }
 
-function buildChatFallback(message, providerId) {
+function buildChatFallback(message) {
   const start = performance.now()
-  const providerMeta = CHAT_PROVIDERS.find((p) => p.id === providerId) || CHAT_PROVIDERS[0]
   const cleanMsg = (message || "").trim()
   const lower = cleanMsg.toLowerCase()
 
@@ -477,32 +406,32 @@ function buildChatFallback(message, providerId) {
 
   if (/sql|prepared|statement|injection/.test(lower)) {
     topicTitle = "Giải phẫu Cơ chế Prepared Statement & Cây Cú pháp AST"
-    body = `### Góc nhìn Socratic (${providerMeta.label})\n\n#### 1. Bản chất Tách biệt Mã lệnh và Dữ liệu\n- Khi sử dụng \`PreparedStatement\`, trình biên dịch SQL phân tích cú pháp (Parse) và lập kế hoạch thực thi (Execution Plan) **trước** khi giá trị tham số được truyền vào qua giao thức nhị phân.\n- Do đó, mọi ký tự đặc biệt như \`'\` hoặc \`--\` đều được xử lý thuần túy như một giá trị hằng (literal data), không bao giờ thay đổi cấu trúc cây cú pháp AST.\n\n#### 2. Câu hỏi Kiểm chứng Tư duy\n1. *Nếu lập trình viên dùng PreparedStatement cho mệnh đề \`WHERE\`, nhưng vẫn nối chuỗi ở tên cột trong \`ORDER BY\`, ứng dụng có còn bị SQL Injection không? Tại sao?*\n2. *Cơ chế nào thay thế tham số hóa khi cần truyền danh sách tên bảng hoặc thứ tự sắp xếp?* (Gợi ý: Strict Whitelist Mapping).`
+    body = `### Góc nhìn Socratic (Mẫu cục bộ)\n\n#### 1. Bản chất Tách biệt Mã lệnh và Dữ liệu\n- Khi sử dụng \`PreparedStatement\`, trình biên dịch SQL phân tích cú pháp (Parse) và lập kế hoạch thực thi (Execution Plan) **trước** khi giá trị tham số được truyền vào qua giao thức nhị phân.\n- Do đó, mọi ký tự đặc biệt như \`'\` hoặc \`--\` đều được xử lý thuần túy như một giá trị hằng (literal data), không bao giờ thay đổi cấu trúc cây cú pháp AST.\n\n#### 2. Câu hỏi Kiểm chứng Tư duy\n1. *Nếu lập trình viên dùng PreparedStatement cho mệnh đề \`WHERE\`, nhưng vẫn nối chuỗi ở tên cột trong \`ORDER BY\`, ứng dụng có còn bị SQL Injection không? Tại sao?*\n2. *Cơ chế nào thay thế tham số hóa khi cần truyền danh sách tên bảng hoặc thứ tự sắp xếp?* (Gợi ý: Strict Whitelist Mapping).`
     findings.push("PreparedStatement khóa cứng cấu trúc AST trước khi bind dữ liệu tham số")
     findings.push("Các định danh (Identifier: tên bảng, tên cột, ASC/DESC) không thể bind bằng placeholder `?`")
     recommendations.push("Áp dụng Whitelist ánh xạ cố định cho mọi tham số sắp xếp động (ORDER BY)")
   } else if (/csrf|samesite|cookie|token/.test(lower)) {
     topicTitle = "Đối chiếu Cơ chế Phòng vệ SameSite Cookie & Anti-CSRF Token"
-    body = `### Góc nhìn Socratic (${providerMeta.label})\n\n#### 1. Sự khác biệt trong Ranh giới Bảo vệ\n- **SameSite=Lax** ngăn trình duyệt đính kèm cookie phiên trong các yêu cầu \`POST/PUT/DELETE\` xuyên trang (cross-site), nhưng vẫn cho phép gửi cookie ở điều hướng top-level \`GET\`.\n- **Anti-CSRF Token (Synchronizer Token Pattern)** yêu cầu giá trị bí mật ngẫu nhiên gắn theo phiên nằm trong HTTP Header tùy chỉnh (\`X-XSRF-TOKEN\`) hoặc thân form — điều mà trang độc hại không thể đọc được nhờ **Same-Origin Policy (SOP)**.\n\n#### 2. Câu hỏi Phản biện\n- *Vì sao nếu hệ thống tồn tại một điểm yếu XSS trên cùng tên miền phụ, cả SameSite Cookie lẫn Anti-CSRF Token đều có thể bị vô hiệu hóa?*`
+    body = `### Góc nhìn Socratic (Mẫu cục bộ)\n\n#### 1. Sự khác biệt trong Ranh giới Bảo vệ\n- **SameSite=Lax** ngăn trình duyệt đính kèm cookie phiên trong các yêu cầu \`POST/PUT/DELETE\` xuyên trang (cross-site), nhưng vẫn cho phép gửi cookie ở điều hướng top-level \`GET\`.\n- **Anti-CSRF Token (Synchronizer Token Pattern)** yêu cầu giá trị bí mật ngẫu nhiên gắn theo phiên nằm trong HTTP Header tùy chỉnh (\`X-XSRF-TOKEN\`) hoặc thân form — điều mà trang độc hại không thể đọc được nhờ **Same-Origin Policy (SOP)**.\n\n#### 2. Câu hỏi Phản biện\n- *Vì sao nếu hệ thống tồn tại một điểm yếu XSS trên cùng tên miền phụ, cả SameSite Cookie lẫn Anti-CSRF Token đều có thể bị vô hiệu hóa?*`
     findings.push("SameSite hoạt động ở tầng vận chuyển cookie của trình duyệt; CSRF Token kiểm chứng ở tầng ứng dụng")
     findings.push("Chiều sâu phòng thủ (Defense-in-Depth) đòi hỏi kết hợp cả hai cùng kiểm tra Origin/Referer")
     recommendations.push("Cấu hình Cookie với HttpOnly, Secure, SameSite=Lax và bảo vệ Endpoint thay đổi trạng thái bằng X-XSRF-TOKEN")
   } else if (/stack|canary|aslr|buffer|overflow/.test(lower)) {
     topicTitle = "Hiệp đồng Phòng thủ Phần cứng & Trình biên dịch: Stack Canary + ASLR"
-    body = `### Góc nhìn Socratic (${providerMeta.label})\n\n#### 1. Cơ chế Phối hợp Lớp\n- **Stack Canary**: Trình biên dịch chèn một giá trị ngẫu nhiên ngay trước Saved Frame Pointer và Return Address. Trước khi hàm thực hiện lệnh \`ret\`, giá trị này được kiểm tra lại; nếu bị tràn bộ đệm ghi đè, tiến trình tự hủy ngay lập tức (\`__stack_chk_fail\`).\n- **ASLR (Address Space Layout Randomization)**: Ngẫu nhiên hóa địa chỉ nền của Stack, Heap và thư viện chia sẻ (libc) mỗi lần nạp tiến trình, ngăn kẻ tấn công đoán trước địa chỉ gadget cho ROP Chain.\n\n#### 2. Câu hỏi Phản biện\n- *Nếu một lỗ hổng Format String cho phép đọc rò rỉ bộ nhớ Stack, cả Stack Canary và ASLR có bị bẻ gãy cùng lúc không?*`
+    body = `### Góc nhìn Socratic (Mẫu cục bộ)\n\n#### 1. Cơ chế Phối hợp Lớp\n- **Stack Canary**: Trình biên dịch chèn một giá trị ngẫu nhiên ngay trước Saved Frame Pointer và Return Address. Trước khi hàm thực hiện lệnh \`ret\`, giá trị này được kiểm tra lại; nếu bị tràn bộ đệm ghi đè, tiến trình tự hủy ngay lập tức (\`__stack_chk_fail\`).\n- **ASLR (Address Space Layout Randomization)**: Ngẫu nhiên hóa địa chỉ nền của Stack, Heap và thư viện chia sẻ (libc) mỗi lần nạp tiến trình, ngăn kẻ tấn công đoán trước địa chỉ gadget cho ROP Chain.\n\n#### 2. Câu hỏi Phản biện\n- *Nếu một lỗ hổng Format String cho phép đọc rò rỉ bộ nhớ Stack, cả Stack Canary và ASLR có bị bẻ gãy cùng lúc không?*`
     findings.push("Stack Canary chặn ghi đè tuần tự Return Address trước khi thực thi lệnh ret")
     findings.push("ASLR khiến địa chỉ mục tiêu cho Shellcode/ROP không thể dự đoán tĩnh")
     recommendations.push("Biên dịch nhị phân với đầy đủ PIE, NX/DEP, Full RELRO và Stack Protector")
   } else {
-    body = `### Thảo luận Học thuật (${providerMeta.label} · Chế độ Socratic)\n\nĐối với vấn đề: **"${cleanMsg}"**\n\n#### 1. Ba Trụ cột Thẩm định Bảo mật\n1. **Xác định Ranh giới Tin cậy (Trust Boundary)**: Dữ liệu đi vào từ nguồn nào và có thể bị kiểm soát bởi tác nhân bên ngoài ở mức nào?\n2. **Nguyên tắc Đặc quyền Tối thiểu (Least Privilege)**: Nếu thành phần này bị xâm chiếm, phạm vi thiệt hại (Blast Radius) bị giới hạn ở đâu?\n3. **Kiểm chứng Bằng chứng (Empirical Verification)**: Làm thế nào để viết một ca kiểm thử tái hiện (Regression Test) chứng minh bản vá thực sự hiệu quả?\n\n#### 2. Gợi mở Tiếp theo\n- Bạn có thể chuyển sang tab **§01 Kiểm toán Mã nguồn** hoặc **§04 Mô hình hóa Mối đe dọa** để kiểm tra trực tiếp trên mã nguồn/kiến trúc cụ thể.`
-    findings.push(`Đã tiếp nhận câu hỏi theo phương pháp Socratic với hồ sơ mô hình ${providerMeta.badgeLabel}`)
+    body = `### Thảo luận Học thuật (Mẫu cục bộ · Chế độ Socratic)\n\nĐối với vấn đề: **"${cleanMsg}"**\n\n#### 1. Ba Trụ cột Thẩm định Bảo mật\n1. **Xác định Ranh giới Tin cậy (Trust Boundary)**: Dữ liệu đi vào từ nguồn nào và có thể bị kiểm soát bởi tác nhân bên ngoài ở mức nào?\n2. **Nguyên tắc Đặc quyền Tối thiểu (Least Privilege)**: Nếu thành phần này bị xâm chiếm, phạm vi thiệt hại (Blast Radius) bị giới hạn ở đâu?\n3. **Kiểm chứng Bằng chứng (Empirical Verification)**: Làm thế nào để viết một ca kiểm thử tái hiện (Regression Test) chứng minh bản vá thực sự hiệu quả?\n\n#### 2. Gợi mở Tiếp theo\n- Bạn có thể chuyển sang tab **§01 Kiểm toán Mã nguồn** hoặc **§04 Mô hình hóa Mối đe dọa** để kiểm tra trực tiếp trên mã nguồn/kiến trúc cụ thể.`
+    findings.push("Đây là câu trả lời mẫu trên trình duyệt.")
     findings.push("Định hướng phân tích theo 3 trục: Ranh giới tin cậy, Đặc quyền tối thiểu và Kiểm chứng thực nghiệm")
     recommendations.push("Cụ thể hóa câu hỏi bằng đoạn mã, giao thức (RFC) hoặc mã lỗi CWE để nhận phân tích sâu hơn")
   }
 
   return {
-    provider: providerMeta.backendValue,
-    modelName: `${providerMeta.badgeLabel} (Mẫu Học Thuật)`,
+    provider: "CyberPath",
+    modelName: "Mẫu cục bộ",
     taskType: "GENERAL_ASSISTANT",
     title: topicTitle,
     analysisResult: body,
@@ -545,7 +474,7 @@ function classifyBackendError(errorMessage) {
       kind: "QUOTA_EXCEEDED",
       title: "Đã chạm giới hạn Tần suất / Quota suy luận AI (429)",
       detail:
-        "Tài khoản hiện tại đã sử dụng hết hạn mức truy vấn trong chu kỳ ngắn. Bạn có thể chờ giây lát để gửi lại lên Backend hoặc chạy Phân tích Mẫu Học Thuật cục bộ bên dưới.",
+        "Tài khoản hiện tại đã sử dụng hết hạn mức truy vấn trong chu kỳ ngắn. Bạn có thể chờ giây lát để gửi lại lên Backend hoặc chạy Phân tích Mẫu trên trình duyệt cục bộ bên dưới.",
     }
   }
 
@@ -678,7 +607,7 @@ function StructuredMarkdownBody({ content }) {
           return (
             <h4
               key={index}
-              className="font-serif-editorial text-lg font-medium text-t-text pt-1 border-b border-t-border pb-1.5"
+              className="font-sans text-lg font-medium text-t-text pt-1 border-b border-t-border pb-1.5"
             >
               {renderInlineSegments(block.text, `h3-${index}`)}
             </h4>
@@ -749,8 +678,34 @@ function StructuredMarkdownBody({ content }) {
 // COMPONENT CHÍNH: SecurityWorkbench
 // ============================================================================
 export function SecurityWorkbench() {
+  const { settings, error, retry } = useWorkbenchSettings()
+  const { user } = useAuth()
+  const tabs = settings ? modulesFrom(settings).filter((tab) => tab.policy.enabled) : []
+  const adminLink = isAdminUser(user) && (
+    <Link to="/admin/ai" className="inline-flex items-center gap-2 text-sm font-medium text-t-accent hover:underline">
+      <Settings2 size={16} /> Cấu hình AI
+    </Link>
+  )
+  if (!tabs.length) {
+    return (
+      <div className="mx-auto max-w-3xl space-y-5 px-6 py-16 text-t-text">
+        <h1 className="page-title">Không gian AI</h1>
+        {error ? (
+          <div role="alert" className="space-y-3">
+            <p>{error}</p>
+            <button type="button" className="font-semibold text-t-accent" onClick={retry}>Thử lại</button>
+          </div>
+        ) : <p role="status">{settings ? "Các module AI đang tạm tắt." : "Đang tải không gian AI…"}</p>}
+        {adminLink}
+      </div>
+    )
+  }
+  return <WorkbenchContent tabs={tabs} adminLink={adminLink} />
+}
+
+function WorkbenchContent({ tabs, adminLink }) {
   const { isAuthenticated } = useAuth()
-  const [activeTab, setActiveTab] = useState("audit")
+  const [activeTab, setActiveTab] = useState(tabs[0].id)
 
   // Trạng thái đầu vào cho 5 tab
   const [auditLanguage, setAuditLanguage] = useState("java")
@@ -758,7 +713,11 @@ export function SecurityWorkbench() {
   const [logContent, setLogContent] = useState(LOG_PRESETS[0].content)
   const [cveId, setCveId] = useState("CVE-2021-44228")
   const [threatTopic, setThreatTopic] = useState(THREAT_PRESETS[0])
-  const [chatProvider, setChatProvider] = useState("gemini")
+  const chat = tabs.find((tab) => tab.id === "chat")
+  const [selectedModel, setSelectedModel] = useState("GEMINI_3_8_HIGH")
+  const chatProvider = chat?.policy.model === "AUTO"
+    ? chat.models.find((m) => m.id === selectedModel)?.id || chat.models[0]?.id
+    : chat?.models.find((m) => m.id === chat.policy.model)?.id ?? null
   const [chatMessage, setChatMessage] = useState("")
   const [chatHistory, setChatHistory] = useState([])
 
@@ -771,7 +730,10 @@ export function SecurityWorkbench() {
 
   const requestSeqRef = useRef(0)
 
-  const currentTabMeta = WORKBENCH_TABS.find((t) => t.id === activeTab) || WORKBENCH_TABS[0]
+  const currentTabMeta = tabs.find((t) => t.id === activeTab) || tabs[0]
+  const { policy, models } = currentTabMeta
+  const local = policy.model === "LOCAL"
+  const model = models.find((m) => m.id === (activeTab === "chat" ? chatProvider : policy.model)) || models[0]
   const currentResult = resultsByTab[activeTab] || null
   const currentExecutionMode = executionModeByTab[activeTab] || (isAuthenticated ? "idle" : "fallback")
 
@@ -788,7 +750,7 @@ export function SecurityWorkbench() {
     if (tabId === "threat") {
       return buildThreatFallback(overridePayload?.topic ?? threatTopic)
     }
-    return buildChatFallback(overridePayload?.message ?? chatMessage, overridePayload?.provider ?? chatProvider)
+    return buildChatFallback(overridePayload?.message ?? chatMessage)
   }
 
   const recordTabResult = (tabId, aiResponse, mode, userPromptForChat = null) => {
@@ -800,7 +762,7 @@ export function SecurityWorkbench() {
         {
           id: `${Date.now()}-${prev.length}`,
           question: userPromptForChat,
-          provider: chatProvider,
+          provider: mode === "live" ? aiResponse.modelName : "Mẫu cục bộ",
           response: aiResponse,
           mode,
         },
@@ -819,9 +781,7 @@ export function SecurityWorkbench() {
     const effectiveCve = (payloadOverride?.cveId ?? cveId).trim()
     const effectiveThreat = (payloadOverride?.topic ?? threatTopic).trim()
     const effectiveChatMsg = (payloadOverride?.message ?? chatMessage).trim()
-    const effectiveProviderKey = payloadOverride?.provider ?? chatProvider
-    const mappedProvider =
-      CHAT_PROVIDERS.find((p) => p.id === effectiveProviderKey)?.backendValue || "GEMINI_3_8_HIGH"
+    const mappedProvider = payloadOverride?.provider ?? chatProvider
 
     // Kiểm tra đầu vào rỗng
     if (targetTab === "audit" && !effectiveAuditCode.trim()) {
@@ -952,8 +912,8 @@ export function SecurityWorkbench() {
     if (!currentResult) return
     const isLocalRules = currentResult.source === "LOCAL_RULES"
     const displayProvider = isLocalRules
-      ? "Backend Local Rules"
-      : currentResult.provider || "Bộ định tuyến AI"
+      ? "Quy tắc cục bộ"
+      : providerNames[currentResult.provider] || currentResult.provider || "Bộ định tuyến AI"
     const displayModel = isLocalRules
       ? "local-rules-engine"
       : currentResult.modelName || "Mô hình tiêu chuẩn"
@@ -980,57 +940,25 @@ export function SecurityWorkbench() {
   }
 
   const lineCount = auditCode ? auditCode.split(/\r?\n/).length : 0
-  const isAuthenticatedLocalRules =
-    isAuthenticated &&
-    (currentResult?.source === "LOCAL_RULES" || currentExecutionMode === "fallback")
+  const isAuthenticatedLocalRules = isAuthenticated && currentExecutionMode === "fallback"
   const showFallbackBanner = !isAuthenticated || isAuthenticatedLocalRules
 
   return (
-    <div className="w-full bg-t-bg text-t-text transition-colors duration-200 py-10 sm:py-14">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
+    <div className="w-full bg-t-bg text-t-text transition-colors duration-200 py-6 sm:py-9">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
         {/* ====================================================================
             TIÊU ĐỀ BÀN NGHIÊN CỨU HỌC THUẬT
            ==================================================================== */}
-        <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-t-border">
-          <div className="space-y-3 max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-t-surface-2 border border-t-border font-mono-tech text-[11px] uppercase tracking-[0.12em] text-t-accent">
-              <Cpu className="h-3.5 w-3.5" strokeWidth={1.75} />
-              <span>TRẠM NGHIÊN CỨU AI BẢO MẬT // v2</span>
+        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-t-border pb-5">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 font-mono-tech text-xs uppercase tracking-wider text-t-accent">
+              <Cpu size={16} /> AI Workbench
             </div>
-
-            <h1 className="page-title">
-              Bàn Nghiên Cứu &amp; Kiểm Toán Bảo Mật AI
-            </h1>
-
-            <p className="font-sans text-sm sm:text-base text-t-text-3 leading-relaxed">
-              Không gian thực nghiệm đa mô hình tích hợp bộ định tuyến AI Security Router: kiểm toán mã nguồn tĩnh, truy vết nhật ký SOC, tình báo CVE, mô hình hóa STRIDE/ATT&amp;CK và đối thoại Socratic.
-            </p>
+            <h1 className="page-title">Không gian AI</h1>
+            <p className="text-sm text-t-text-3">{tabs.length > 1 ? "Chọn một trong " + tabs.length + " module để bắt đầu." : "Module đang mở · " + tabs[0].label}</p>
           </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <div
-              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border font-mono-tech text-xs ${
-                isAuthenticated
-                  ? "bg-t-ok-bg border-t-ok/25 text-t-ok"
-                  : "bg-t-surface-2 border-t-border text-t-text-3"
-              }`}
-            >
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  isAuthenticated ? "bg-t-ok" : "bg-t-warn"
-                }`}
-              />
-              <span>
-                {!isAuthenticated
-                  ? "Chế độ Khách · Phân tích Mẫu"
-                  : currentResult?.source === "LIVE_AI"
-                    ? "Phiên đã xác thực · Backend Live AI"
-                    : currentResult?.source === "LOCAL_RULES"
-                      ? "Phiên đã xác thực · Backend Local Rules"
-                      : "Phiên đã xác thực · AI Router Sẵn sàng"}
-              </span>
-            </div>
-
+          <div className="flex flex-wrap items-center gap-5">
+            {adminLink}
             <Link
               to="/labs"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-t-surface border border-t-border hover:border-t-accent-hover text-xs font-medium text-t-text transition-colors"
@@ -1053,13 +981,13 @@ export function SecurityWorkbench() {
               <div className="space-y-0.5">
                 <p className="text-xs sm:text-sm font-medium text-t-text">
                   {!isAuthenticated
-                    ? "Chế độ Phân Tích Mẫu Học Thuật — Đăng nhập để chạy suy luận AI Backend trực tiếp"
-                    : "Máy chủ đang sử dụng Backend Local Rules (chế độ quy tắc cục bộ)"}
+                    ? "Bạn đang xem bản mẫu"
+                    : "Kết quả từ quy tắc cục bộ"}
                 </p>
                 <p className="text-xs text-t-text-3">
                   {!isAuthenticated
-                    ? "Hệ thống tự động sử dụng bộ phân tích heuristic chuẩn hóa (SQLi, XSS, SSRF/IMDS, Log4Shell, STRIDE) khi chưa đăng nhập."
-                    : "Phiên đã đăng nhập đang dùng bộ quy tắc an toàn trên máy chủ do chưa cấu hình khóa API cho nhà cung cấp AI bên ngoài."}
+                    ? "Dữ liệu mẫu được xử lý trong trình duyệt. Đăng nhập để dùng cấu hình của máy chủ."
+                    : "Kết quả này dùng quy tắc có sẵn và giữ nguyên ngôn ngữ gốc."}
                 </p>
               </div>
             </div>
@@ -1122,7 +1050,7 @@ export function SecurityWorkbench() {
           role="tablist"
           className="flex flex-wrap items-center gap-2"
         >
-          {WORKBENCH_TABS.map((tab, idx) => {
+          {tabs.map((tab, idx) => {
             const Icon = tab.icon
             const isActive = activeTab === tab.id
             return (
@@ -1130,6 +1058,7 @@ export function SecurityWorkbench() {
                 key={tab.id}
                 type="button"
                 role="tab"
+                tabIndex={isActive ? 0 : -1}
                 aria-selected={isActive}
                 onClick={() => {
                   setActiveTab(tab.id)
@@ -1138,12 +1067,14 @@ export function SecurityWorkbench() {
                 onKeyDown={(e) => {
                   if (e.key === "ArrowRight") {
                     e.preventDefault()
-                    const next = WORKBENCH_TABS[(idx + 1) % WORKBENCH_TABS.length]
+                    const next = tabs[(idx + 1) % tabs.length]
+                    e.currentTarget.parentElement.children[(idx + 1) % tabs.length].focus()
                     setActiveTab(next.id)
                     setGuardrailAlert(null)
                   } else if (e.key === "ArrowLeft") {
                     e.preventDefault()
-                    const prev = WORKBENCH_TABS[(idx - 1 + WORKBENCH_TABS.length) % WORKBENCH_TABS.length]
+                    const prev = tabs[(idx - 1 + tabs.length) % tabs.length]
+                    e.currentTarget.parentElement.children[(idx - 1 + tabs.length) % tabs.length].focus()
                     setActiveTab(prev.id)
                     setGuardrailAlert(null)
                   }
@@ -1154,13 +1085,6 @@ export function SecurityWorkbench() {
                     : "bg-t-surface text-t-text-3 border-t-border hover:text-t-text hover:bg-t-hover"
                 }`}
               >
-                <span
-                  className={`font-mono-tech text-[10px] ${
-                    isActive ? "text-blue-100" : "text-t-text-3"
-                  }`}
-                >
-                  {tab.code}
-                </span>
                 <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
                 <span>{tab.label}</span>
               </button>
@@ -1175,15 +1099,19 @@ export function SecurityWorkbench() {
           {/* CỘT TRÁI: VÙNG NHẬP LIỆU & MẪU NGHIÊN CỨU */}
           <section className="lg:col-span-6 rounded-xl bg-t-surface border border-t-border p-5 sm:p-6 space-y-5">
             <div className="space-y-1.5 border-b border-t-border pb-4">
-              <div className="font-mono-tech text-[11px] uppercase tracking-[0.12em] text-t-accent">
-                {currentTabMeta.code} // ĐẦU VÀO THỰC NGHIỆM
+              <h2 className="text-xl font-semibold text-t-text">{currentTabMeta.label}</h2>
+              <p className="text-sm text-t-text-3">{currentTabMeta.subtitle}</p>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 text-xs text-t-text-3">
+                <span className="inline-flex min-w-0 items-center gap-2 break-all font-mono-tech">
+                  <Cpu size={15} className="shrink-0 text-t-accent" />
+                  {!isAuthenticated ? "Mẫu trên trình duyệt" : local ? "Quy tắc cục bộ" : model ? modelLabel(model) : "Tự động"}
+                </span>
+                {isAuthenticated && !local && (
+                  <span className="inline-flex items-center gap-2">
+                    <Languages size={15} className="text-t-accent" /> {languages[policy.language]}
+                  </span>
+                )}
               </div>
-              <h2 className="font-serif-editorial text-xl sm:text-2xl font-medium text-t-text">
-                {currentTabMeta.label}
-              </h2>
-              <p className="text-xs sm:text-sm text-t-text-3">
-                {currentTabMeta.subtitle}
-              </p>
             </div>
 
             {/* TAB 1: KIỂM TOÁN MÃ NGUỒN */}
@@ -1432,33 +1360,18 @@ export function SecurityWorkbench() {
             {/* TAB 5: NGHIÊN CỨU SOCRATIC & HỎI ĐÁP */}
             {activeTab === "chat" && (
               <div className="space-y-4">
-                <div className="space-y-2">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <label
-                      htmlFor="workbench-chat-provider"
-                      className="font-mono-tech text-[11px] uppercase tracking-wider text-t-text-3"
-                    >
-                      Chọn mô hình suy luận AI
+                {isAuthenticated && policy.model === "AUTO" && (
+                  <div className="space-y-2">
+                    <label htmlFor="workbench-chat-provider" className="text-sm font-medium text-t-text">
+                      Mô hình ngôn ngữ
                     </label>
-                    <select
-                      id="workbench-chat-provider"
-                      name="chatProvider"
-                      value={chatProvider}
-                      onChange={(e) => setChatProvider(e.target.value)}
-                      className="sm:w-64 rounded-lg border border-t-border bg-t-bg dark:bg-t-surface-2 px-3 py-2 text-xs font-medium text-t-text focus:outline-none focus:border-t-accent"
-                    >
-                      {CHAT_PROVIDERS.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.label} ({p.badgeLabel})
-                        </option>
-                      ))}
+                    <select id="workbench-chat-provider" name="chatProvider"
+                      value={chatProvider} onChange={(e) => setSelectedModel(e.target.value)}
+                      className="w-full rounded-lg border border-t-border bg-t-surface-2 px-3 py-2 text-sm text-t-text">
+                      {models.map((m) => <option key={m.id} value={m.id}>{modelLabel(m)}</option>)}
                     </select>
                   </div>
-
-                  <p className="text-[11px] text-t-text-3 px-3 py-2 rounded-lg bg-t-bg dark:bg-t-surface-2 border border-t-border">
-                    {CHAT_PROVIDERS.find((p) => p.id === chatProvider)?.description}
-                  </p>
-                </div>
+                )}
 
                 <div className="space-y-2">
                   <span className="block font-mono-tech text-[10px] uppercase tracking-wider text-t-text-3">
@@ -1577,7 +1490,7 @@ export function SecurityWorkbench() {
                         {activeTab === "logs" && "Phân tích Nhật ký SOC"}
                         {activeTab === "cve" && "Tra cứu Tình báo CVE"}
                         {activeTab === "threat" && "Xây dựng Mô hình STRIDE"}
-                        {activeTab === "chat" && "Gửi Câu hỏi Socratic"}
+                        {activeTab === "chat" && "Gửi câu hỏi"}
                       </span>
                     </>
                   )}
@@ -1593,7 +1506,7 @@ export function SecurityWorkbench() {
                 <div className="flex items-center justify-between gap-2 pb-4 border-b border-t-border">
                   <span className="inline-flex items-center gap-2 font-mono-tech text-xs text-t-accent">
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    <span>Đang tổng hợp phân tích từ AI Router...</span>
+                    <span>Đang xử lý yêu cầu…</span>
                   </span>
                   <div className="h-5 w-24 rounded bg-t-surface-2" />
                 </div>
@@ -1613,12 +1526,12 @@ export function SecurityWorkbench() {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-t-accent/10 dark:bg-t-accent/15 border border-t-accent/20 dark:border-t-accent/30 font-mono-tech text-[11px] font-semibold text-t-accent">
                       {currentResult.source === "LOCAL_RULES"
-                        ? "Backend Local Rules"
-                        : currentResult.provider || "AI_ROUTER"}
+                        ? "Quy tắc cục bộ"
+                        : providerNames[currentResult.provider] || currentResult.provider || "AI_ROUTER"}
                     </span>
                     <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-t-surface-2 border border-t-border font-mono-tech text-[11px] text-t-text-3">
                       {currentResult.source === "LOCAL_RULES"
-                        ? "local-rules-engine"
+                        ? "CyberPath"
                         : currentResult.modelName || "Mô hình tiêu chuẩn"}
                     </span>
                     <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-t-bg border border-t-border font-mono-tech text-[11px] text-t-text-3">
@@ -1636,10 +1549,10 @@ export function SecurityWorkbench() {
                       }`}
                     >
                       {currentResult.source === "LIVE_AI"
-                        ? "Backend Live AI"
+                        ? "Phản hồi từ LLM"
                         : currentResult.source === "LOCAL_RULES"
-                          ? "Backend Local Rules"
-                          : "Mẫu Học Thuật"}
+                          ? "Máy chủ"
+                          : "Mẫu trên trình duyệt"}
                     </span>
 
                     <button
@@ -1664,7 +1577,7 @@ export function SecurityWorkbench() {
 
                 {/* Tiêu đề báo cáo */}
                 <div>
-                  <h3 className="font-serif-editorial text-xl sm:text-2xl font-medium text-t-text leading-snug">
+                  <h3 className="font-sans text-xl sm:text-2xl font-medium text-t-text leading-snug">
                     {currentResult.title}
                   </h3>
                 </div>
@@ -1726,10 +1639,10 @@ export function SecurityWorkbench() {
                 <div className="space-y-4">
                   <div className="flex items-center justify-between pb-4 border-b border-t-border">
                     <span className="font-mono-tech text-[11px] uppercase tracking-[0.12em] text-t-text-3">
-                      TRÌNH HIỂN THỊ KẾT QUẢ AI // CHỜ LỆNH
+                      Kết quả
                     </span>
                     <span className="font-mono-tech text-[11px] text-t-text-3">
-                      Định dạng báo cáo chuẩn hóa
+                      Chưa có dữ liệu
                     </span>
                   </div>
 
@@ -1737,11 +1650,13 @@ export function SecurityWorkbench() {
                     <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-t-surface-2 border border-t-border text-t-accent">
                       <Cpu className="h-6 w-6" strokeWidth={1.6} />
                     </div>
-                    <h3 className="font-serif-editorial text-xl font-medium text-t-text">
-                      Sẵn sàng tiếp nhận dữ liệu phân tích
+                    <h3 className="font-sans text-xl font-medium text-t-text">
+                      {activeTab === "chat" ? "Bạn muốn tìm hiểu điều gì?" : "Sẵn sàng phân tích"}
                     </h3>
                     <p className="text-xs sm:text-sm text-t-text-3 leading-relaxed">
-                      Kết quả sẽ được cấu trúc thành 4 phần chuẩn hóa: Thông số mô hình, Phát hiện trọng tâm, Giải phẫu kỹ thuật và Khuyến nghị vá lỗi.
+                      {activeTab === "chat"
+                        ? "Nhập câu hỏi hoặc chọn một gợi ý để bắt đầu trao đổi."
+                        : "Nhập dữ liệu hoặc dùng mẫu có sẵn để xem kết quả và khuyến nghị tại đây."}
                     </p>
                     <button
                       type="button"
@@ -1756,7 +1671,7 @@ export function SecurityWorkbench() {
                       }}
                       className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-t-surface-2 hover:bg-t-hover border border-t-border text-xs font-semibold text-t-text cursor-pointer transition-colors"
                     >
-                      <span>Chạy thử ngay với dữ liệu mẫu hiện tại</span>
+                      <span>{activeTab === "chat" ? (chatMessage.trim() ? "Gửi câu hỏi" : "Thử câu hỏi mẫu") : "Phân tích dữ liệu hiện tại"}</span>
                       <ArrowRight className="h-3.5 w-3.5 text-t-accent" />
                     </button>
                   </div>

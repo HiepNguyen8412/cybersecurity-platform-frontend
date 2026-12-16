@@ -23,6 +23,14 @@ function normalizeAiResponse(data) {
 }
 
 export const aiService = {
+  async getWorkbenchSettings() {
+    const { data } = await api.get("/public/ai-workbench")
+    if (!Array.isArray(data?.modules) || !Array.isArray(data?.models)) {
+      throw new Error("Cấu hình AI không hợp lệ.")
+    }
+    return data
+  },
+
   /**
    * Get exploit hints for lab challenge
    */

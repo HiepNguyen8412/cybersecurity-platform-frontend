@@ -40,6 +40,7 @@ const AdminLabs = lazy(() => import("../pages/admin/AdminLabs"))
 const AdminCourses = lazy(() => import("../pages/admin/AdminCourses"))
 const AdminCapstones = lazy(() => import("../pages/admin/AdminCapstones"))
 const AdminAuditLogs = lazy(() => import("../pages/admin/AdminAuditLogs"))
+const AdminAi = lazy(() => import("../pages/admin/AdminAi"))
 const AdminSettings = lazy(() => import("../pages/admin/AdminSettings"))
 
 function AppRoutes() {
@@ -100,6 +101,7 @@ function AppRoutes() {
                 <Route path="/admin/courses" element={<AdminCourses />} />
                 <Route path="/admin/capstones" element={<AdminCapstones />} />
                 <Route path="/admin/audit-logs" element={<AdminAuditLogs />} />
+                <Route path="/admin/ai" element={<AdminAi />} />
                 <Route path="/admin/settings" element={<AdminSettings />} />
               </Route>
             </Route>

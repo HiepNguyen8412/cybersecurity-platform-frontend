@@ -248,6 +248,8 @@ export function Navbar() {
           { label: "Quản trị SOC", href: "/admin" },
           { label: "Nhật ký kiểm toán" },
         ]
+      case "/admin/ai":
+        return [{ label: "Quản trị SOC", href: "/admin" }, { label: "Cấu hình AI" }]
       case "/admin/settings":
         return [
           { label: "Quản trị SOC", href: "/admin" },

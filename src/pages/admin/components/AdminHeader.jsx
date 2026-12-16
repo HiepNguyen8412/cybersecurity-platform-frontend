@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom"
 import {
   RiShieldCheckLine,
+  RiRobot2Line,
   RiDashboard3Line,
   RiUserSettingsLine,
   RiCpuLine,
@@ -24,6 +25,7 @@ export function AdminHeader({
     { label: "Quản trị phòng Lab", path: "/admin/labs", icon: RiCpuLine },
     { label: "Quản trị khóa học", path: "/admin/courses", icon: RiFolderShield2Line },
     { label: "Nhật ký kiểm toán", path: "/admin/audit-logs", icon: RiFileHistoryLine },
+    { label: "Cấu hình AI", path: "/admin/ai", icon: RiRobot2Line },
     { label: "Cấu hình hệ thống", path: "/admin/settings", icon: RiEqualizer3Line },
   ]
 
