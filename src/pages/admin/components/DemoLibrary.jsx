@@ -103,7 +103,7 @@ function Editor({ item, action, current, close, refresh }) {
           <div className="flex flex-wrap justify-end gap-2">
             <Button variant="ghost" disabled={busy} onClick={close}>Hủy</Button>
             <Button type="submit" variant={removing ? "danger" : "primary"} disabled={busy}>
-              {busy ? "Đang xử lý…" : removing ? "Xác nhận xóa" : "Lưu tình huống"}
+              {busy ? "Đang cập nhật kho…" : removing ? "Xác nhận xóa" : "Lưu tình huống"}
             </Button>
           </div>
         </footer>
@@ -161,21 +161,32 @@ export function TrainingPanel({ training, busy, onTrain }) {
     <section className="space-y-3 rounded-2xl border border-t-border bg-t-surface p-4 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 text-base font-semibold"><Database size={17} className="text-t-accent" /> Kho dữ liệu học</h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="flex items-center gap-2 text-base font-semibold"><Database size={17} className="text-t-accent" /> Kho dữ liệu học</h2>
+            <span className="rounded-full border border-t-ok/25 bg-t-ok-bg px-2 py-0.5 text-xs font-medium text-t-ok">
+              Tự động huấn luyện
+            </span>
+          </div>
           <p className="mt-1 text-sm text-t-text-3">{training.examples} tình huống kèm lời giải · {training.lessons} bài học đã xuất bản · {training.indexed} nguồn đã lập chỉ mục</p>
         </div>
         <Button disabled={busy} variant="outline" leftIcon={<RefreshCw size={15} />} onClick={onTrain}>
           {training.version ? "Huấn luyện lại" : "Huấn luyện kho dữ liệu"}
         </Button>
       </div>
-      <p className="text-xs text-t-text-3">
-        {training.trainedAt ? "Lần gần nhất " + new Date(training.trainedAt).toLocaleString("vi-VN") + " · Phiên bản " + training.version : "Chưa huấn luyện"}
-        {training.pending > 0 && <span className="text-t-warn"> · {training.pending} nguồn chờ cập nhật</span>}
+      <p className="text-sm leading-relaxed text-t-text-2">
+        Kho tự cập nhật khi bạn thêm, sửa hoặc xóa tình huống, lời giải mẫu hay bài học đã xuất bản.
+        Bản nháp và nội dung đã ẩn sẽ không xuất hiện trong gợi ý.
+      </p>
+      <p role="status" className="text-xs text-t-text-3">
+        {training.pending > 0
+          ? <span className="text-t-warn">{training.pending} nguồn chờ cập nhật</span>
+          : training.trainedAt ? <span className="text-t-ok">Đã đồng bộ</span> : "Chưa huấn luyện"}
+        {training.trainedAt && <> · {new Date(training.trainedAt).toLocaleString("vi-VN")} · Phiên bản {training.version}</>}
       </p>
       <details className="text-xs leading-relaxed text-t-text-3">
         <summary className="cursor-pointer font-medium text-t-accent">Gợi ý dựa trên dữ liệu nào?</summary>
         <p className="mt-2">TF-IDF xếp hạng từ và cụm từ theo mức độ đặc trưng trong kho. Tính năng, ứng dụng và từ khóa có trọng số cao hơn mô tả. Hệ thống cũng đọc lời giải, các bước gợi ý và nội dung bài học đã xuất bản.</p>
-        <p className="mt-1">Huấn luyện lại sau khi chỉnh sửa để cập nhật gợi ý. Hệ thống bỏ qua nguồn đã thay đổi, bị ẩn hoặc xóa. Chỉ mục phục vụ tìm kiếm, không gọi LLM.</p>
+        <p className="mt-1">Khi bạn bật lại module hoặc xuất bản lại khóa học, hệ thống tự đưa nội dung đủ điều kiện vào kho. Bạn vẫn có thể huấn luyện lại thủ công. Quá trình này không gọi LLM.</p>
       </details>
     </section>
   )
