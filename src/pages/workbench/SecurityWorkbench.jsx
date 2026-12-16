@@ -1,5 +1,5 @@
 import { useState, useRef } from "react"
-import { Link } from "react-router-dom"
+import { Link, useSearchParams } from "react-router-dom"
 import {
   Settings2,
   Languages,
@@ -705,7 +705,14 @@ export function SecurityWorkbench() {
 
 function WorkbenchContent({ tabs, adminLink }) {
   const { isAuthenticated } = useAuth()
-  const [activeTab, setActiveTab] = useState(tabs[0].id)
+  const [params, setParams] = useSearchParams()
+  const requestedTab = params.get("module")
+  const activeTab = tabs.find((tab) => tab.id === requestedTab)?.id || tabs[0].id
+  function setActiveTab(id) {
+    const next = new URLSearchParams(params)
+    next.set("module", id)
+    setParams(next, { replace: true, preventScrollReset: true })
+  }
 
   // Trạng thái đầu vào cho 5 tab
   const [auditLanguage, setAuditLanguage] = useState("java")
@@ -762,7 +769,7 @@ function WorkbenchContent({ tabs, adminLink }) {
         {
           id: `${Date.now()}-${prev.length}`,
           question: userPromptForChat,
-          provider: mode === "live" ? aiResponse.modelName : "Mẫu cục bộ",
+          provider: mode === "live" ? aiResponse.modelName : aiResponse.source === "LOCAL_RULES" ? "Quy tắc máy chủ" : "Mẫu trình duyệt",
           response: aiResponse,
           mode,
         },
@@ -771,6 +778,7 @@ function WorkbenchContent({ tabs, adminLink }) {
   }
 
   const runAnalysis = async (tabOverride = activeTab, payloadOverride = null) => {
+    if (isAnalyzing) return
     const targetTab = tabOverride
     const seq = ++requestSeqRef.current
     setGuardrailAlert(null)
@@ -919,7 +927,7 @@ function WorkbenchContent({ tabs, adminLink }) {
       : currentResult.modelName || "Mô hình tiêu chuẩn"
     const text = [
       `# ${currentResult.title}`,
-      `Nguồn: ${currentResult.source || (currentExecutionMode === "live" ? "LIVE_AI" : "LOCAL_RULES")} | Nhà cung cấp: ${displayProvider} | Mô hình: ${displayModel} | Độ trễ: ${currentResult.processingTimeMs} ms`,
+      `Nguồn: ${currentResult.source || (currentExecutionMode === "live" ? "LIVE_AI" : "BROWSER_SAMPLE")} | Nhà cung cấp: ${displayProvider} | Mô hình: ${displayModel} | Độ trễ: ${currentResult.processingTimeMs} ms`,
       "",
       "## Phát hiện trọng tâm",
       ...(currentResult.keyFindings || []).map((f) => `- ${f}`),
@@ -940,8 +948,9 @@ function WorkbenchContent({ tabs, adminLink }) {
   }
 
   const lineCount = auditCode ? auditCode.split(/\r?\n/).length : 0
-  const isAuthenticatedLocalRules = isAuthenticated && currentExecutionMode === "fallback"
-  const showFallbackBanner = !isAuthenticated || isAuthenticatedLocalRules
+  const live = currentResult?.source === "LIVE_AI"
+  const serverRules = currentResult?.source === "LOCAL_RULES"
+  const sourceLabel = live ? "Phản hồi từ LLM" : serverRules ? "Quy tắc cục bộ · Máy chủ" : "Mẫu trên trình duyệt"
 
   return (
     <div className="w-full bg-t-bg text-t-text transition-colors duration-200 py-6 sm:py-9">
@@ -972,7 +981,7 @@ function WorkbenchContent({ tabs, adminLink }) {
         {/* ====================================================================
             BIỂU NGỮ HỌC THUẬT (GUEST / FALLBACK) HOẶC CẢNH BÁO GUARDRAIL
            ==================================================================== */}
-        {showFallbackBanner && (
+        {!isAuthenticated && (
           <div className="rounded-xl bg-t-surface-2 border border-t-border px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start sm:items-center gap-3">
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-t-surface border border-t-border text-t-accent">
@@ -980,14 +989,10 @@ function WorkbenchContent({ tabs, adminLink }) {
               </div>
               <div className="space-y-0.5">
                 <p className="text-xs sm:text-sm font-medium text-t-text">
-                  {!isAuthenticated
-                    ? "Bạn đang xem bản mẫu"
-                    : "Kết quả từ quy tắc cục bộ"}
+                  Bạn đang xem bản mẫu
                 </p>
                 <p className="text-xs text-t-text-3">
-                  {!isAuthenticated
-                    ? "Dữ liệu mẫu được xử lý trong trình duyệt. Đăng nhập để dùng cấu hình của máy chủ."
-                    : "Kết quả này dùng quy tắc có sẵn và giữ nguyên ngôn ngữ gốc."}
+                  Dữ liệu mẫu được xử lý trong trình duyệt. Đăng nhập để dùng cấu hình của máy chủ.
                 </p>
               </div>
             </div>
@@ -1045,6 +1050,9 @@ function WorkbenchContent({ tabs, adminLink }) {
         {/* ====================================================================
             THANH CHỌN 5 CHUYÊN ĐỀ NGHIÊN CỨU
            ==================================================================== */}
+        {requestedTab && requestedTab !== activeTab && (
+          <p role="status" className="text-sm text-t-warn">Module bạn chọn hiện không khả dụng. Đang mở {currentTabMeta.label}.</p>
+        )}
         <nav
           aria-label="Chuyên đề nghiên cứu AI"
           role="tablist"
@@ -1097,21 +1105,33 @@ function WorkbenchContent({ tabs, adminLink }) {
            ==================================================================== */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* CỘT TRÁI: VÙNG NHẬP LIỆU & MẪU NGHIÊN CỨU */}
-          <section className="lg:col-span-6 rounded-xl bg-t-surface border border-t-border p-5 sm:p-6 space-y-5">
+          <section className="min-w-0 lg:col-span-5 rounded-2xl bg-t-surface border border-t-border p-4 sm:p-5 space-y-5">
             <div className="space-y-1.5 border-b border-t-border pb-4">
               <h2 className="text-xl font-semibold text-t-text">{currentTabMeta.label}</h2>
               <p className="text-sm text-t-text-3">{currentTabMeta.subtitle}</p>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 text-xs text-t-text-3">
-                <span className="inline-flex min-w-0 items-center gap-2 break-all font-mono-tech">
-                  <Cpu size={15} className="shrink-0 text-t-accent" />
-                  {!isAuthenticated ? "Mẫu trên trình duyệt" : local ? "Quy tắc cục bộ" : model ? modelLabel(model) : "Tự động"}
-                </span>
-                {isAuthenticated && !local && (
-                  <span className="inline-flex items-center gap-2">
-                    <Languages size={15} className="text-t-accent" /> {languages[policy.language]}
-                  </span>
-                )}
+            </div>
+            <div className="rounded-xl border border-t-border bg-t-surface-2/60 p-3.5 text-sm">
+              <div className="flex items-center gap-2 text-xs font-semibold text-t-text-3">
+                <Cpu size={15} className="text-t-accent" />
+                {isAuthenticated && !local ? "Mô hình đã chọn" : "Chế độ xử lý"}
               </div>
+              {isAuthenticated && activeTab === "chat" && policy.model === "AUTO" ? (
+                <select id="workbench-chat-provider" name="chatProvider" aria-label="Mô hình ngôn ngữ"
+                  value={chatProvider} disabled={isAnalyzing} onChange={(e) => setSelectedModel(e.target.value)}
+                  className="mt-2 w-full rounded-lg border border-t-border bg-t-surface px-3 py-2 text-sm text-t-text">
+                  {models.map((m) => <option key={m.id} value={m.id}>{modelLabel(m)}</option>)}
+                </select>
+              ) : (
+                <div className="mt-1.5 break-words font-semibold">
+                  {!isAuthenticated ? "Mẫu trên trình duyệt" : local ? "Quy tắc cục bộ" : model ? modelLabel(model) : "Tự động"}
+                </div>
+              )}
+              {isAuthenticated && !local && (
+                <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-t-text-3">
+                  <Languages size={15} /> Ngôn ngữ LLM
+                  <span className="ml-auto font-medium text-t-text">{languages[policy.language]}</span>
+                </div>
+              )}
             </div>
 
             {/* TAB 1: KIỂM TOÁN MÃ NGUỒN */}
@@ -1360,46 +1380,12 @@ function WorkbenchContent({ tabs, adminLink }) {
             {/* TAB 5: NGHIÊN CỨU SOCRATIC & HỎI ĐÁP */}
             {activeTab === "chat" && (
               <div className="space-y-4">
-                {isAuthenticated && policy.model === "AUTO" && (
-                  <div className="space-y-2">
-                    <label htmlFor="workbench-chat-provider" className="text-sm font-medium text-t-text">
-                      Mô hình ngôn ngữ
-                    </label>
-                    <select id="workbench-chat-provider" name="chatProvider"
-                      value={chatProvider} onChange={(e) => setSelectedModel(e.target.value)}
-                      className="w-full rounded-lg border border-t-border bg-t-surface-2 px-3 py-2 text-sm text-t-text">
-                      {models.map((m) => <option key={m.id} value={m.id}>{modelLabel(m)}</option>)}
-                    </select>
-                  </div>
-                )}
-
-                <div className="space-y-2">
-                  <span className="block font-mono-tech text-[10px] uppercase tracking-wider text-t-text-3">
-                    Câu hỏi Socratic gợi mở:
-                  </span>
-                  <div className="flex flex-col gap-1.5">
-                    {CHAT_SUGGESTIONS.map((q, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => {
-                          setChatMessage(q)
-                          runAnalysis("chat", { message: q, provider: chatProvider })
-                        }}
-                        className="text-left px-3 py-2 rounded-lg border border-t-border bg-t-bg dark:bg-t-surface-2 hover:border-t-accent-hover text-xs text-t-text transition-colors cursor-pointer"
-                      >
-                        {q}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
                 <div className="space-y-1.5">
                   <label
                     htmlFor="workbench-chat-message"
                     className="block font-mono-tech text-[11px] uppercase tracking-wider text-t-text-3"
                   >
-                    Câu hỏi Nghiên cứu
+                    Câu hỏi của bạn
                   </label>
                   <textarea
                     id="workbench-chat-message"
@@ -1413,11 +1399,26 @@ function WorkbenchContent({ tabs, adminLink }) {
                         runAnalysis("chat")
                       }
                     }}
-                    placeholder="Đặt câu hỏi về nguyên lý giao thức, cơ chế tấn công hoặc cách phòng vệ sâu..."
+                    placeholder="Nhập câu hỏi hoặc chọn một gợi ý bên dưới…"
                     className="w-full rounded-xl border border-t-border bg-t-bg p-3.5 text-xs sm:text-sm leading-relaxed text-t-text placeholder:text-t-text-3 focus:outline-none focus:border-t-accent resize-y"
                   />
                 </div>
 
+                <details className="group rounded-xl border border-t-border text-sm">
+                  <summary className="cursor-pointer px-3 py-2.5 font-medium text-t-text">Gợi ý câu hỏi</summary>
+                  <div className="space-y-1 p-2 pt-0">
+                    {CHAT_SUGGESTIONS.map((q) => (
+                      <button key={q} type="button" disabled={isAnalyzing}
+                        onClick={() => {
+                          setChatMessage(q)
+                          document.getElementById("workbench-chat-message")?.focus()
+                        }}
+                        className="w-full rounded-lg px-2 py-2 text-left text-xs text-t-text-3 hover:bg-t-hover hover:text-t-text">
+                        {q}
+                      </button>
+                    ))}
+                  </div>
+                </details>
                 {chatHistory.length > 0 && (
                   <div className="pt-2 border-t border-t-border space-y-2">
                     <span className="font-mono-tech text-[10px] uppercase tracking-wider text-t-text-3">
@@ -1453,7 +1454,7 @@ function WorkbenchContent({ tabs, adminLink }) {
             {/* THANH THỰC THI HÀNH ĐỘNG */}
             <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-t-border">
               <span className="font-mono-tech text-[11px] text-t-text-3">
-                Mẹo: Nhấn <kbd className="px-1.5 py-0.5 rounded bg-t-surface-2 border border-t-border">Ctrl + Enter</kbd> để chạy nhanh
+                <kbd className="px-1.5 py-0.5 rounded bg-t-surface-2 border border-t-border">Ctrl + Enter</kbd> để gửi
               </span>
 
               <div className="flex items-center gap-2">
@@ -1500,7 +1501,7 @@ function WorkbenchContent({ tabs, adminLink }) {
           </section>
 
           {/* CỘT PHẢI: TRÌNH HIỂN THỊ KẾT QUẢ CHUẨN AiResponse */}
-          <section className="lg:col-span-6 rounded-xl bg-t-surface border border-t-border p-5 sm:p-6 min-h-[520px] flex flex-col">
+          <section className="min-w-0 lg:col-span-7 rounded-2xl bg-t-surface border border-t-border p-4 sm:p-6 lg:min-h-[480px] flex flex-col">
             {isAnalyzing ? (
               <div className="space-y-4" aria-busy="true">
                 <div className="flex items-center justify-between gap-2 pb-4 border-b border-t-border">
@@ -1521,40 +1522,18 @@ function WorkbenchContent({ tabs, adminLink }) {
               </div>
             ) : currentResult ? (
               <div className="space-y-5 flex-1">
-                {/* Thanh Telemetry AiResponse */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-t-border">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-t-accent/10 dark:bg-t-accent/15 border border-t-accent/20 dark:border-t-accent/30 font-mono-tech text-[11px] font-semibold text-t-accent">
-                      {currentResult.source === "LOCAL_RULES"
-                        ? "Quy tắc cục bộ"
-                        : providerNames[currentResult.provider] || currentResult.provider || "AI_ROUTER"}
-                    </span>
-                    <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-t-surface-2 border border-t-border font-mono-tech text-[11px] text-t-text-3">
-                      {currentResult.source === "LOCAL_RULES"
-                        ? "CyberPath"
-                        : currentResult.modelName || "Mô hình tiêu chuẩn"}
-                    </span>
-                    <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-t-bg border border-t-border font-mono-tech text-[11px] text-t-text-3">
-                      <Clock className="h-3 w-3" />
-                      {currentResult.processingTimeMs ?? 0} ms
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-mono-tech font-medium ${
-                        currentResult.source === "LIVE_AI"
-                          ? "bg-t-ok-bg border-t-ok/25 text-t-ok"
-                          : "bg-t-warn-bg border-t-warn/25 text-t-warn"
-                      }`}
-                    >
-                      {currentResult.source === "LIVE_AI"
-                        ? "Phản hồi từ LLM"
-                        : currentResult.source === "LOCAL_RULES"
-                          ? "Máy chủ"
-                          : "Mẫu trên trình duyệt"}
-                    </span>
-
+                <div className="space-y-3 border-b border-t-border pb-4" role="status">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0 space-y-1.5">
+                      <div className="text-xs font-semibold text-t-text-3">Nguồn phản hồi</div>
+                      <div className={"flex items-center gap-2 text-sm font-semibold " + (live ? "text-t-ok" : "text-t-warn")}>
+                        <span className="size-2 rounded-full bg-current" /> {sourceLabel}
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="inline-flex items-center gap-1.5 font-mono-tech text-xs text-t-text-3">
+                        <Clock size={14} /> {currentResult.processingTimeMs ?? 0} ms
+                      </span>
                     <button
                       type="button"
                       onClick={handleCopyReport}
@@ -1572,13 +1551,25 @@ function WorkbenchContent({ tabs, adminLink }) {
                         </>
                       )}
                     </button>
+                    </div>
                   </div>
+                  {live ? (
+                    <p className="break-all font-mono-tech text-xs text-t-text-3">
+                      {providerNames[currentResult.provider] || currentResult.provider} · {currentResult.modelName}
+                    </p>
+                  ) : (
+                    <p className="text-sm leading-relaxed text-t-text-3">
+                      {serverRules
+                        ? "Máy chủ đã dùng quy tắc có sẵn. Mô hình và ngôn ngữ LLM không áp dụng cho kết quả này."
+                        : "Trình duyệt đã tạo kết quả mẫu. Đây không phải phản hồi từ LLM."}
+                    </p>
+                  )}
                 </div>
 
                 {/* Tiêu đề báo cáo */}
                 <div>
                   <h3 className="font-sans text-xl sm:text-2xl font-medium text-t-text leading-snug">
-                    {currentResult.title}
+                    {activeTab === "chat" && !live ? "Câu trả lời mẫu" : currentResult.title}
                   </h3>
                 </div>
 
@@ -1671,32 +1662,15 @@ function WorkbenchContent({ tabs, adminLink }) {
                       }}
                       className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-t-surface-2 hover:bg-t-hover border border-t-border text-xs font-semibold text-t-text cursor-pointer transition-colors"
                     >
-                      <span>{activeTab === "chat" ? (chatMessage.trim() ? "Gửi câu hỏi" : "Thử câu hỏi mẫu") : "Phân tích dữ liệu hiện tại"}</span>
+                      <span>{activeTab === "chat" ? (chatMessage.trim() ? "Gửi nội dung đã nhập" : "Thử câu hỏi mẫu") : "Phân tích dữ liệu hiện tại"}</span>
                       <ArrowRight className="h-3.5 w-3.5 text-t-accent" />
                     </button>
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-t-border grid grid-cols-3 gap-3 text-center">
-                  <div className="p-2.5 rounded-lg bg-t-bg dark:bg-t-surface-2 border border-t-border">
-                    <div className="font-mono-tech text-[10px] text-t-text-3">BỘ LỌC AN TOÀN</div>
-                    <div className="font-sans text-xs font-semibold text-t-text mt-0.5">
-                      Chống Prompt Injection
-                    </div>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-t-bg dark:bg-t-surface-2 border border-t-border">
-                    <div className="font-mono-tech text-[10px] text-t-text-3">TIÊU CHUẨN</div>
-                    <div className="font-sans text-xs font-semibold text-t-text mt-0.5">
-                      CWE · ATT&amp;CK
-                    </div>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-t-bg dark:bg-t-surface-2 border border-t-border">
-                    <div className="font-mono-tech text-[10px] text-t-text-3">NHẬT KÝ KIỂM TOÁN</div>
-                    <div className="font-sans text-xs font-semibold text-t-text mt-0.5">
-                      Theo dõi Quota
-                    </div>
-                  </div>
-                </div>
+                <p className="border-t border-t-border pt-4 text-center text-xs leading-relaxed text-t-text-3">
+                  Sau khi gửi, bạn sẽ thấy nguồn phản hồi và thời gian xử lý tại đây.
+                </p>
               </div>
             )}
           </section>

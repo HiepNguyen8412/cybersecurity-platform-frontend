@@ -1,6 +1,10 @@
 import api, { parseApiError } from "./api"
 
 export const adminService = {
+  async getAiSettings() {
+    return (await api.get("/admin/settings/ai")).data
+  },
+
   async updateAiModule(policy) {
     return (await api.put("/admin/settings/ai", policy)).data
   },

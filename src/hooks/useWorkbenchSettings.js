@@ -2,20 +2,20 @@ import { useEffect, useState } from "react"
 import aiService from "../services/aiService"
 import { parseApiError } from "../services/api"
 
-export default function useWorkbenchSettings() {
+export default function useWorkbenchSettings(load = aiService.getWorkbenchSettings) {
   const [settings, setSettings] = useState(null)
   const [error, setError] = useState("")
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let cancelled = false
-    aiService.getWorkbenchSettings().then((value) => {
+    load().then((value) => {
       if (!cancelled) setSettings(value)
     }).catch((err) => {
       if (!cancelled) setError(parseApiError(err, "Không tải được cấu hình AI."))
     })
     return () => { cancelled = true }
-  }, [attempt])
+  }, [attempt, load])
 
   function retry() {
     setSettings(null)
