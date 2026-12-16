@@ -6,6 +6,7 @@ import { Button } from "../../components/common"
 import useWorkbenchSettings from "../../hooks/useWorkbenchSettings"
 import adminService from "../../services/adminService"
 import { parseApiError } from "../../services/api"
+import { demoExamples } from "../workbench/demoExamples"
 import { modulesFrom, languages, providerNames } from "../workbench/modules"
 
 const languageNames = { ...languages, AUTO: "Mặc định" }
@@ -16,7 +17,7 @@ function modelName(item, value) {
   return item.models.find((m) => m.id === value)?.name || value
 }
 
-function ModuleList({ items, current, drafts, saving, onSelect }) {
+function ModuleList({ demo, items, current, drafts, saving, onSelect }) {
   const dirtyCount = items.filter((item) => drafts[item.id]).length
   return (
     <aside className="min-w-0 lg:border-r border-t-border bg-t-surface-2/40">
@@ -42,7 +43,8 @@ function ModuleList({ items, current, drafts, saving, onSelect }) {
               <span className="min-w-0 grow">
                 <span className="block text-sm font-semibold">{label}</span>
                 <span className="mt-1 block truncate text-xs text-t-text-3">
-                  {modelName(item, policy.model)}{policy.model !== "LOCAL" && " · " + languageNames[policy.language]}
+                  {demo ? "Demo · " + demoExamples[id].length + " ví dụ" :
+                    modelName(item, policy.model) + (policy.model !== "LOCAL" ? " · " + languageNames[policy.language] : "")}
                 </span>
               </span>
               {drafts[id] ? <span className="text-xs text-t-warn">Đã sửa</span> :
@@ -115,6 +117,7 @@ export default function AdminAi() {
   const [failure, setFailure] = useState("")
   const [saved, setSaved] = useState(false)
 
+  const demo = settings?.demoOnly === true
   const items = settings ? modulesFrom(settings) : []
   const current = items.find((item) => item.id === selected) || items[0]
   const draft = current && (drafts[current.id] || current.policy)
@@ -182,12 +185,13 @@ export default function AdminAi() {
   return (
     <div className="space-y-5 pb-10 text-t-text">
       <AdminHeader title="Cấu hình không gian AI"
-        subtitle="Quản lý quyền sử dụng, mô hình và ngôn ngữ trả lời của từng module."
+        subtitle={demo ? "Chế độ demo đang áp dụng cho tất cả module. Bạn có thể bật hoặc tắt từng module cho người học."
+          : "Quản lý quyền sử dụng, mô hình và ngôn ngữ trả lời của từng module."}
         statusLabel={loading ? "ĐANG TẢI" : error ? "CHƯA KẾT NỐI" : items.filter((item) => item.policy.enabled).length + " / " + items.length + " MODULE ĐANG BẬT"}
         statusTone={error ? "degraded" : "operational"}
         actions={<Link to={"/workbench?module=" + (current?.id || "chat")} target="_blank" rel="noopener"
           className="inline-flex items-center gap-2 rounded-lg border border-t-border bg-t-surface px-3 py-2 text-sm font-semibold text-t-accent hover:bg-t-hover">
-          Mở không gian AI <ArrowUpRight size={16} />
+          {demo ? "Mở bản demo" : "Mở không gian AI"} <ArrowUpRight size={16} />
         </Link>}
       />
       {loading && <div role="status" className="animate-pulse rounded-xl bg-t-surface p-8 text-sm text-t-text-3">Đang tải cấu hình…</div>}
@@ -195,7 +199,7 @@ export default function AdminAi() {
         <p>{error}</p><Button variant="outline" onClick={retry}>Thử lại</Button>
       </div>}
       {current && <div className="grid min-w-0 overflow-hidden rounded-2xl border border-t-border bg-t-surface lg:grid-cols-[minmax(16rem,29%)_minmax(0,1fr)]">
-        <ModuleList items={items} current={current} drafts={drafts} saving={saving}
+        <ModuleList demo={demo} items={items} current={current} drafts={drafts} saving={saving}
           onSelect={(id) => { setSelected(id); clearFeedback() }} />
         <form onSubmit={save} className="min-w-0 border-t border-t-border lg:border-t-0">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-t-border px-4 py-4 sm:px-6">
@@ -214,6 +218,33 @@ export default function AdminAi() {
           </div>
           <fieldset disabled={saving} className="min-w-0 space-y-5 p-4 sm:px-6 sm:py-5">
             {!draft.enabled && <p className="text-sm text-t-warn">Khi tắt, module bị ẩn với người học và máy chủ từ chối yêu cầu mới.</p>}
+            {demo ? (
+              <div className="space-y-4">
+                <div className="rounded-xl border border-t-accent/25 bg-t-accent/5 p-4">
+                  <h3 className="flex items-center gap-2 text-sm font-semibold text-t-accent">
+                    <Cpu size={17} /> Demo trên trình duyệt
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed">Người học chọn ví dụ để xem lời giải có sẵn bằng tiếng Việt. Không gọi LLM và không cần khóa API.</p>
+                </div>
+                <h3 className="text-sm font-semibold">Nội dung demo</h3>
+                <ol className="divide-y divide-t-border rounded-xl border border-t-border">
+                  {demoExamples[current.id].map((example, index) => (
+                    <li key={example.name} className="flex items-baseline gap-3 px-4 py-3">
+                      <span className="font-mono-tech text-xs text-t-text-3">0{index + 1}</span>
+                      <div>
+                        <p className="text-sm font-medium">{example.name}</p>
+                        <p className="mt-1 text-xs leading-relaxed text-t-text-3">{example.context}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+                <details className="text-sm text-t-text-3">
+                  <summary className="cursor-pointer font-medium">Cấu hình LLM được giữ lại</summary>
+                  <p className="mt-2 break-words">{modelName(current, draft.model)} · {languages[draft.language]}</p>
+                  <p className="mt-1 text-xs">Các lựa chọn này chỉ có hiệu lực khi máy chủ tắt chế độ demo.</p>
+                </details>
+              </div>
+            ) : <>
             <ModelOptions item={current} draft={draft} keys={settings.keyConfigured || {}} change={change} />
             <fieldset disabled={local} className="min-w-0">
               <legend className="mb-3 flex items-center gap-2 text-sm font-semibold"><Languages size={16} /> Ngôn ngữ trả lời của LLM</legend>
@@ -230,6 +261,7 @@ export default function AdminAi() {
               </div>
               <p className="mt-2 text-xs text-t-text-3">Chỉ áp dụng cho câu trả lời từ LLM. Mẫu cục bộ giữ nguyên ngôn ngữ gốc.</p>
             </fieldset>
+            </>}
           </fieldset>
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-t-border bg-t-surface-2/40 px-4 py-4 sm:px-6">
             <div className="min-w-0 flex-1 basis-44 text-xs leading-relaxed" role="status">

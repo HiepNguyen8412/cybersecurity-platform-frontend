@@ -22,6 +22,7 @@ import {
 } from "lucide-react"
 import useAuth from "../../hooks/useAuth"
 import aiService from "../../services/aiService"
+import DemoWorkbench from "./DemoWorkbench"
 import useWorkbenchSettings from "../../hooks/useWorkbenchSettings"
 import { isAdminUser } from "../../utils/authRoles"
 import { modulesFrom, languages, modelLabel, providerNames } from "./modules"
@@ -700,6 +701,7 @@ export function SecurityWorkbench() {
       </div>
     )
   }
+  if (settings.demoOnly) return <DemoWorkbench tabs={tabs} adminLink={adminLink} />
   return <WorkbenchContent tabs={tabs} adminLink={adminLink} />
 }
 
