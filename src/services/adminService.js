@@ -5,6 +5,22 @@ export const adminService = {
     return (await api.get("/admin/settings/ai")).data
   },
 
+  async createDemo(input) {
+    return (await api.post("/admin/settings/ai/examples", input)).data
+  },
+
+  async updateDemo(id, input) {
+    await api.put("/admin/settings/ai/examples/" + id, input)
+  },
+
+  async deleteDemo(id, revision) {
+    await api.delete("/admin/settings/ai/examples/" + id, { params: { revision } })
+  },
+
+  async trainDemo() {
+    return (await api.post("/admin/settings/ai/train")).data
+  },
+
   async updateAiModule(policy) {
     return (await api.put("/admin/settings/ai", policy)).data
   },

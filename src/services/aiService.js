@@ -23,6 +23,14 @@ function normalizeAiResponse(data) {
 }
 
 export const aiService = {
+  async suggestDemo(module, text) {
+    const { data } = await api.post("/public/ai-workbench/suggest", { module, text })
+    if (!Array.isArray(data?.examples) || !Array.isArray(data?.lessons)) {
+      throw new Error("Không đọc được gợi ý.")
+    }
+    return data
+  },
+
   async getWorkbenchSettings() {
     const { data } = await api.get("/public/ai-workbench")
     if (!Array.isArray(data?.modules) || !Array.isArray(data?.models)) {

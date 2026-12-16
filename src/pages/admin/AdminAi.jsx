@@ -6,7 +6,7 @@ import { Button } from "../../components/common"
 import useWorkbenchSettings from "../../hooks/useWorkbenchSettings"
 import adminService from "../../services/adminService"
 import { parseApiError } from "../../services/api"
-import { demoExamples } from "../workbench/demoExamples"
+import { DemoLibrary, TrainingPanel } from "./components/DemoLibrary"
 import { modulesFrom, languages, providerNames } from "../workbench/modules"
 
 const languageNames = { ...languages, AUTO: "Mặc định" }
@@ -43,7 +43,7 @@ function ModuleList({ demo, items, current, drafts, saving, onSelect }) {
               <span className="min-w-0 grow">
                 <span className="block text-sm font-semibold">{label}</span>
                 <span className="mt-1 block truncate text-xs text-t-text-3">
-                  {demo ? "Demo · " + demoExamples[id].length + " ví dụ" :
+                  {demo ? "Demo · " + item.examples.length + " ví dụ" :
                     modelName(item, policy.model) + (policy.model !== "LOCAL" ? " · " + languageNames[policy.language] : "")}
                 </span>
               </span>
@@ -116,6 +116,37 @@ export default function AdminAi() {
   const [saving, setSaving] = useState(false)
   const [failure, setFailure] = useState("")
   const [saved, setSaved] = useState(false)
+  const [syncing, setSyncing] = useState(false)
+  const [notice, setNotice] = useState("")
+  const [libraryError, setLibraryError] = useState("")
+  const busy = syncing || saving
+
+  async function refreshLibrary(message) {
+    setSyncing(true)
+    setNotice(message)
+    setLibraryError("")
+    try {
+      setSettings(await adminService.getAiSettings())
+    } catch {
+      setLibraryError("Đã ghi nhận thao tác nhưng chưa tải được dữ liệu mới.")
+    } finally {
+      setSyncing(false)
+    }
+  }
+
+  async function train() {
+    setSyncing(true)
+    setNotice("Đang lập chỉ mục học liệu…")
+    setLibraryError("")
+    try {
+      const status = await adminService.trainDemo()
+      await refreshLibrary("Đã huấn luyện kho dữ liệu với " + status.indexed + " nguồn.")
+    } catch (err) {
+      setNotice("")
+      setLibraryError(parseApiError(err, "Không thể cập nhật kho dữ liệu."))
+      setSyncing(false)
+    }
+  }
 
   const demo = settings?.demoOnly === true
   const items = settings ? modulesFrom(settings) : []
@@ -158,7 +189,7 @@ export default function AdminAi() {
 
   async function save(event) {
     event.preventDefault()
-    if (saving || !drafts[current.id]) return
+    if (busy || !drafts[current.id]) return
     setSaving(true)
     clearFeedback()
     try {
@@ -170,6 +201,7 @@ export default function AdminAi() {
       setSettings({ ...settings, modules: settings.modules.map((m) => m.module === updated.module ? updated : m) })
       setDrafts({ ...drafts, [current.id]: undefined })
       setSaved(true)
+      if (demo) await refreshLibrary("")
     } catch (err) {
       setFailure(parseApiError(err, "Không lưu được cấu hình AI. Hãy tải lại và thử lại."))
     } finally {
@@ -198,8 +230,13 @@ export default function AdminAi() {
       {error && <div role="alert" className="space-y-3 text-sm text-t-crit">
         <p>{error}</p><Button variant="outline" onClick={retry}>Thử lại</Button>
       </div>}
+      {demo && <TrainingPanel training={settings.training} busy={busy} onTrain={train} />}
+      {notice && <p className="text-sm text-t-text" role="status">{notice}</p>}
+      {libraryError && <p className="text-sm text-t-crit" role="alert">{libraryError}{" "}
+        <button type="button" onClick={() => refreshLibrary("")} className="text-t-accent underline">Tải lại dữ liệu</button>
+      </p>}
       {current && <div className="grid min-w-0 overflow-hidden rounded-2xl border border-t-border bg-t-surface lg:grid-cols-[minmax(16rem,29%)_minmax(0,1fr)]">
-        <ModuleList demo={demo} items={items} current={current} drafts={drafts} saving={saving}
+        <ModuleList demo={demo} items={items} current={current} drafts={drafts} saving={busy}
           onSelect={(id) => { setSelected(id); clearFeedback() }} />
         <form onSubmit={save} className="min-w-0 border-t border-t-border lg:border-t-0">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-t-border px-4 py-4 sm:px-6">
@@ -208,7 +245,7 @@ export default function AdminAi() {
               <p className="mt-1 text-xs text-t-text-3">{current.subtitle}</p>
             </div>
             <button type="button" role="switch" aria-label="Bật module" aria-checked={draft.enabled}
-              disabled={saving} onClick={() => change({ enabled: !draft.enabled })}
+              disabled={busy} onClick={() => change({ enabled: !draft.enabled })}
               className="flex items-center gap-2.5 text-sm font-medium">
               {draft.enabled ? "Đang bật" : "Đã tắt"}
               <span className={"flex w-10 rounded-full p-1 " + (draft.enabled ? "justify-end bg-t-accent" : "bg-t-text-3")}>
@@ -216,28 +253,11 @@ export default function AdminAi() {
               </span>
             </button>
           </div>
-          <fieldset disabled={saving} className="min-w-0 space-y-5 p-4 sm:px-6 sm:py-5">
+          <fieldset disabled={busy} className="min-w-0 space-y-5 p-4 sm:px-6 sm:py-5">
             {!draft.enabled && <p className="text-sm text-t-warn">Khi tắt, module bị ẩn với người học và máy chủ từ chối yêu cầu mới.</p>}
             {demo ? (
               <div className="space-y-4">
-                <div className="rounded-xl border border-t-accent/25 bg-t-accent/5 p-4">
-                  <h3 className="flex items-center gap-2 text-sm font-semibold text-t-accent">
-                    <Cpu size={17} /> Demo trên trình duyệt
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed">Người học chọn ví dụ để xem lời giải có sẵn bằng tiếng Việt. Không gọi LLM và không cần khóa API.</p>
-                </div>
-                <h3 className="text-sm font-semibold">Nội dung demo</h3>
-                <ol className="divide-y divide-t-border rounded-xl border border-t-border">
-                  {demoExamples[current.id].map((example, index) => (
-                    <li key={example.name} className="flex items-baseline gap-3 px-4 py-3">
-                      <span className="font-mono-tech text-xs text-t-text-3">0{index + 1}</span>
-                      <div>
-                        <p className="text-sm font-medium">{example.name}</p>
-                        <p className="mt-1 text-xs leading-relaxed text-t-text-3">{example.context}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
+                <DemoLibrary key={current.id} current={current} refresh={refreshLibrary} busy={busy} />
                 <details className="text-sm text-t-text-3">
                   <summary className="cursor-pointer font-medium">Cấu hình LLM được giữ lại</summary>
                   <p className="mt-2 break-words">{modelName(current, draft.model)} · {languages[draft.language]}</p>
@@ -275,7 +295,7 @@ export default function AdminAi() {
             </div>
             <div className="flex flex-wrap gap-2">
               {dirty && <Button variant="ghost" disabled={saving} leftIcon={<RotateCcw size={15} />} onClick={reset}>Hoàn tác</Button>}
-              <Button type="submit" disabled={saving || !dirty} leftIcon={<Save size={15} />}>
+              <Button type="submit" disabled={busy || !dirty} leftIcon={<Save size={15} />}>
                 {saving ? "Đang lưu…" : "Lưu module"}
               </Button>
             </div>

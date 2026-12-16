@@ -30,6 +30,7 @@ export function modulesFrom(settings) {
     const policy = settings.modules.find((entry) => entry.module === item.module)
     if (!policy) return []
     const models = settings.models.filter((model) => model.modules.includes(item.module))
-    return [{ ...item, policy, models }]
+    const examples = (settings.examples || []).filter((example) => example.module === item.module)
+    return [{ ...item, policy, models, examples }]
   })
 }
